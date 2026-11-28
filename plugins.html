@@ -598,7 +598,7 @@ async function fetchPlugin(p) {
   captured = null; new Function(code)();
   const d = captured; captured = null;
   const id = plugId(d && d.id); if (!id) throw new Error('el archivo no llama a GREENPAD.plugin({...}) con un id');
-  return { id, code };
+  return { id, code, v: txt(d.version, 12) };
 }
 const keyOf = (p) => plugId(p.id || p.archivo.replace(/\.js$/i, '')); // mientras no se instaló, se lo reconoce por el nombre del archivo
 function find(p, list) { return list.find(x => x.file === p.archivo || plugId(x.id) === keyOf(p)); }
@@ -606,9 +606,9 @@ function find(p, list) { return list.find(x => x.file === p.archivo || plugId(x.
 async function install(p, btn) {
   btn.disabled = true; btn.textContent = 'Instalando…';
   try {
-    const { id, code } = await fetchPlugin(p);
+    const { id, code, v } = await fetchPlugin(p);
     const list = installed().filter(x => plugId(x.id) !== id && x.file !== p.archivo), prev = find(p, installed());
-    list.push({ id, n: txt(p.nombre, 40) || id, a: txt(p.autor, 40), v: txt(p.version, 12) || '1.0', k: p.tipo, src: 'repo', file: p.archivo, on: prev ? prev.on !== false : true, code, t: Date.now() });
+    list.push({ id, n: txt(p.nombre, 40) || id, a: txt(p.autor, 40), v: v || txt(p.version, 12) || '1.0', k: p.tipo, src: 'repo', file: p.archivo, on: prev ? prev.on !== false : true, code, t: Date.now() });
     if (!store.set(LS_PLUG, list)) throw new Error('no hay espacio en este dispositivo');
     toast(`${p.nombre} quedó instalado.`, true);
   } catch (e) { toast(`No se pudo instalar ${p.nombre}: ${e && e.message ? e.message : e}`); }
@@ -642,7 +642,7 @@ function render() {
     el.querySelector('.tag').textContent = KIND[kind];
     el.querySelector('h3').textContent = p.nombre;
     el.querySelector('p').textContent = p.descripcion || '';
-    el.querySelector('.meta').textContent = [p.autor && 'de ' + p.autor, p.version && 'v' + p.version, cur && (cur.on === false ? 'instalado, apagado' : 'instalado'), inc && (off ? 'apagado en este equipo' : 'prendido')].filter(Boolean).join(' · ');
+    el.querySelector('.meta').textContent = [p.autor && 'de ' + p.autor, (cur && cur.v || p.version) && 'v' + (cur && cur.v || p.version), cur && (cur.on === false ? 'instalado, apagado' : 'instalado'), inc && (off ? 'apagado en este equipo' : 'prendido')].filter(Boolean).join(' · ');
     el.querySelector('.code').href = 'plugins/' + p.archivo;
     const b = el.querySelector('.btn'), acts = el.querySelector('.acts');
     if (inc) { b.textContent = 'Viene con GREENPAD'; b.disabled = true; b.title = off ? 'Se prende desde el menú de GREENPAD, en Plugins' : 'Ya está prendido. Se apaga desde el menú de GREENPAD, en Plugins'; }
