@@ -486,6 +486,20 @@ input.xf::-moz-range-thumb{width:30px;height:40px;border:0;border-radius:8px;bac
 .vwave canvas{width:100%;height:100%;display:block}
 #vTime{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 12px;font-size:12px;color:var(--ink);pointer-events:none;line-height:1.35}
 .vfx{display:flex;gap:8px;flex-wrap:wrap}
+.vtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.vtools .vchip{padding:8px 14px}
+#vLibB[aria-expanded="true"]{background:var(--cy);color:#06120c}
+.vknobs{display:flex;justify-content:space-between;gap:4px;margin-top:12px;flex-wrap:wrap}
+.vlib{margin:0 0 10px;padding:10px;border-radius:14px;background:var(--chip)}
+.vlib-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vlib ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto}
+.vlib li{display:flex;gap:6px;align-items:center}
+.vlib li input{flex:1;min-width:0;height:36px;border-radius:10px;border:0;padding:0 10px;background:var(--drawer);color:var(--ink);font:inherit;font-size:14px}
+.vlib li small{flex:none;font-size:11px;color:var(--ink2);min-width:30px;text-align:right}
+.vlib li button{flex:none;height:36px;min-width:40px;padding:0 10px;border-radius:10px;background:var(--drawer);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vlib li button.pri{background:var(--cy);color:#06120c}
+.vlib li button.sure{background:var(--red);color:#fff}
+.vlib .hint{margin:8px 0 0}
 .vchip{padding:10px 16px;border-radius:999px;background:var(--chip);font-size:13px;font-weight:700;color:var(--ink2);transition:background .15s,color .15s}
 .vchip.on{background:var(--cy);color:var(--acc-ink)}
 .vslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
@@ -1238,17 +1252,23 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <button id="vRec" class="vbtn" aria-label="Grabar o parar" title="Tocá para grabar y otra vez para parar, o mantenelo apretado mientras grabás"><span></span></button>
       <div class="vwave" id="vWave" title="Tocá un trozo para escucharlo. Arrastrá para elegir un pedazo."><canvas id="vCanvas"></canvas><span id="vTime"></span></div>
     </div>
+    <div class="vtools"><button class="vchip" id="vImpB">Importar audio</button><button class="vchip" id="vLibB" aria-expanded="false">Mis sonidos</button><input type="file" id="vImp" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.weba,.webm,.caf" hidden></div>
+    <div class="vlib" id="vLib" hidden>
+      <div class="vlib-h"><span class="lbl">MIS SONIDOS</span><button class="vchip" id="vLibSave">Guardar este</button></div>
+      <ul id="vLibL"></ul>
+      <p class="hint" id="vLibHint"></p>
+    </div>
     <div class="vcuts" id="vCuts"></div>
     <p class="vlink" id="vLink"></p>
     <div class="vdest" id="vDest"></div>
     <div class="vfx" id="vFx">
       <button class="vchip" data-fx="rev">Al revés</button>
-      <button class="vchip" data-fx="echo">Eco</button>
-      <button class="vchip" data-fx="robot">Robot</button>
+      <button class="vchip" data-fx="at" title="Si después cambiás el tempo, se estira o se achica sin cambiar el tono">Sigue el tempo</button>
     </div>
+    <div class="vknobs" id="vKnobs" aria-label="Efectos de la grabación"></div>
     <label class="sl">Tono: grave ↔ agudo <output id="vPitO"></output><input type="range" id="vPit" min="-12" max="12" step="1"></label>
     <div class="shrow"><button class="btn" id="vSplit" hidden>Repartir en batería</button><button class="btn pri" data-close>Listo</button></div>
-    <p class="hint">Sirve cualquier sonido: palmas, golpes, objetos, un instrumento. Cada instrumento del track puede usar un trozo distinto de la misma grabación. El número rojo dice cuál: 2·3 es la grabación 2, trozo 3. Quedan en este dispositivo; las que estén puestas en algún instrumento viajan en el .txt exportado.</p>
+    <p class="hint">Sirve cualquier sonido: palmas, golpes, objetos, un instrumento. Cada instrumento del track puede usar un trozo distinto de la misma grabación. El número rojo dice cuál: 2·3 es la grabación 2, trozo 3. Lo grabado con la música sonando sigue el tempo: si después lo cambiás, se estira o se achica sin cambiar el tono. Importar audio trae un sonido del teléfono y Mis sonidos guarda los tuyos para usarlos en cualquier tema. Quedan en este dispositivo; las que estén puestas en algún instrumento viajan en el .txt exportado.</p>
   </div>
 </div>
 
@@ -1464,7 +1484,7 @@ function normalize(o) {
   for (let t = 0; t < NT; t++) {
     const ns = NS(t); // los propios, el lugar de "Grabación" y los de plugins
     d.mutes[t] = !!(o.mutes && o.mutes[t]);
-    const sanSmp = (sm) => { if (!sm || typeof sm.id !== 'string') return null; const len = clamp(+sm.len || 1, .005, 1); return { id: sm.id, rev: !!sm.rev, echo: !!sm.echo, robot: !!sm.robot, len, a: clamp(+sm.a || 0, 0, len - .005), pit: Math.round(clamp(+sm.pit || 0, -12, 12)) }; };
+    const sanSmp = (sm) => { if (!sm || typeof sm.id !== 'string') return null; const len = clamp(+sm.len || 1, .005, 1); return Object.assign(fxSan(sm), { id: sm.id, len, a: clamp(+sm.a || 0, 0, len - .005), pit: Math.round(clamp(+sm.pit || 0, -12, 12)) }); };
     for (let p = 0; p < NP; p++) {
       const sp = srcPS(p), q = d.ps[p];
       let st0 = Array.isArray(sp.st) ? sp.st[t] | 0 : 0, ly0 = Array.isArray(sp.lay) ? sp.lay[t] | 0 : 0;
@@ -2402,7 +2422,7 @@ function plugApi(rec) {
           id = uid(); SMP.set(id, { b64: e.b64, pcm: e.pcm, buf: e.buf, rbuf: e.rbuf }); IDB.put(id, { b64: e.b64, t: Date.now() });
           sl.id = id; if (VE.slot === k) VE.id = id; saveSlotPrefs();
         }
-        S.smp[t] = { id, rev: sl.fx.rev, echo: sl.fx.echo, robot: sl.fx.robot, len: sl.len, a: sl.a || 0, pit: sl.pit || 0 };
+        S.smp[t] = Object.assign(fxSan(sl.fx), { id, len: sl.len, a: sl.a || 0, pit: sl.pit || 0 });
         S.st[t] = VC(t); S.lay[t] &= ~(1 << VC(t)); renderTracks(); markEdit();
         return true;
       });
@@ -2621,7 +2641,7 @@ async function plugRecStop(cancelar) {
   const k = r.k, b64 = pcmToB64(pcm);
   if (GP[k]) gpadStop(k);
   addSample(tmpKey(k), b64); IDB.put('vslot' + k, { b64, t: Date.now() });
-  VE.sl[k] = { pcm: SMP.get(tmpKey(k)).pcm, id: null, fx: { rev: false, echo: false, robot: false }, a: 0, len: 1, pit: 0 };
+  VE.sl[k] = { pcm: SMP.get(tmpKey(k)).pcm, id: null, fx: Object.assign(fx0(), { at: !!P.playing, bpm: S.bpm }), a: 0, len: 1, pit: 0 }; // grabada con la música sonando: sigue el tempo
   if (VE.slot === k) { loadSlot(k); VE.dest = -1; }
   saveSlotPrefs();
   renderGpads(); if ($('#voice').classList.contains('on')) { syncVoice(); drawVoice(); }
@@ -2799,6 +2819,7 @@ const IDB = {
     return this.p;
   },
   async put(id, v) { try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('samples', 'readwrite'); tx.objectStore('samples').put(v, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch { return false; } },
+  async del(id) { try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('samples', 'readwrite'); tx.objectStore('samples').delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch { return false; } },
   async get(id) { try { const db = await this.open(); return await new Promise((res, rej) => { const rq = db.transaction('samples').objectStore('samples').get(id); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }); } catch { return null; } },
 };
 const ULAW = new Float32Array(256);
@@ -2830,22 +2851,85 @@ function echoBus() {
   inp.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(AU.fxIn);
   AU.echo = inp; AU.echoD = d; return inp;
 }
-// toca una grabación: en los melódicos cambia de tono según la altura del paso
+/* ---- estirar al tempo: una grabación que sigue el tempo se estira o se achica sin cambiar el tono ----
+   WSOLA: se arma de nuevo con pedacitos de 40 ms que se pisan, cada uno buscado cerca de donde corresponde para
+   que empalme con el anterior. Se calcula una vez por tempo y queda guardado (se arma solo al cambiar el tempo). */
+function wsola(x, f) {
+  const N = 640, H = 320, T = 160, n = x.length, out = Math.max(1, Math.round(n * f)), y = new Float32Array(out + N), w = new Float32Array(out + N), win = new Float32Array(N);
+  for (let j = 0; j < N; j++) win[j] = .5 - .5 * Math.cos(2 * Math.PI * j / N);
+  let prev = -1;
+  for (let o = 0; o < out; o += H) {
+    let best = Math.min(Math.max(0, Math.round(o / f)), Math.max(0, n - N));
+    if (prev >= 0) {
+      const ref = prev + H, ideal = best; let bc = -Infinity;
+      for (let d = -T; d <= T; d += 4) {
+        const s0 = ideal + d; if (s0 < 0 || s0 + N > n || ref + N / 2 > n) continue;
+        let c = 0; for (let j = 0; j < N / 2; j += 4) c += x[ref + j] * x[s0 + j];
+        if (c > bc) { bc = c; best = s0; }
+      }
+    }
+    for (let j = 0; j < N; j++) { const k = best + j; y[o + j] += (k < n ? x[k] : 0) * win[j]; w[o + j] += win[j]; }
+    prev = best;
+  }
+  for (let i = 0; i < out; i++) if (w[i] > .05) y[i] /= w[i]; else y[i] *= 2;
+  const f2 = Math.min(out >> 1, 80); for (let i = 0; i < f2; i++) y[out - 1 - i] *= i / f2;
+  return y.subarray(0, out);
+}
+function stretchBuf(id, rev, f) {
+  const e = SMP.get(id); if (!e || !AU.ctx) return null;
+  const key = (rev ? 'r' : 'n') + f.toFixed(3); if (!e.st) e.st = new Map();
+  let b = e.st.get(key); if (b) return b;
+  let x = e.pcm; if (rev) { x = new Float32Array(e.pcm.length); for (let i = 0, n = x.length; i < n; i++) x[i] = e.pcm[n - 1 - i]; }
+  const y = wsola(x, f); b = AU.ctx.createBuffer(1, y.length, SR); b.getChannelData(0).set(y);
+  if (e.st.size >= 4) e.st.delete(e.st.keys().next().value);
+  e.st.set(key, b); return b;
+}
+const stFactor = (sm) => (sm.at && sm.bpm > 0 && Math.abs(sm.bpm / S.bpm - 1) > .01 ? sm.bpm / S.bpm : 1);
+// deja listas las grabaciones que siguen el tempo (después de cambiarlo, para no trabar la música en el momento de tocarlas)
+let stT = 0;
+function warmStretch() {
+  clearTimeout(stT);
+  stT = setTimeout(() => { try { for (const q of S.ps) for (const sm of q.smp) if (sm && SMP.has(sm.id) && stFactor(sm) !== 1) stretchBuf(sm.id, sm.rev, stFactor(sm)); } catch {} }, 180);
+}
+const RADIO_C = {};
+function radioCurve() { return RADIO_C.c || (RADIO_C.c = distCurve(3)); }
+// toca una grabación: en los melódicos cambia de tono según la altura del paso. Con las perillas: eco, robot, radio, coro y octava
 function voiceOut(c, o, t, v, sm, rates, maxLen) {
-  const buf = sampleBuf(sm.id, sm.rev); if (!buf) return null;
-  const off = buf.duration * (sm.a || 0), full = buf.duration * Math.max(.02, sm.len - (sm.a || 0)), pf = Math.pow(2, (sm.pit || 0) / 12); let g;
+  const f = stFactor(sm), buf = (f !== 1 && stretchBuf(sm.id, sm.rev, f)) || sampleBuf(sm.id, sm.rev); if (!buf) return null;
+  const off = buf.duration * (sm.a || 0), full = buf.duration * Math.max(.02, sm.len - (sm.a || 0)), pf = Math.pow(2, (sm.pit || 0) / 12);
+  const echo = knv(sm.echo), robot = knv(sm.robot), radio = knv(sm.radio), coro = knv(sm.coro), oct = knv(sm.oct);
+  let g;
   for (const rate of rates) {
     const r = rate * PF * pf, len = Math.min(full / r, maxLen);
-    const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = r;
-    g = c.createGain(); const pk = v * (sm.robot ? 1.5 : .95) / Math.sqrt(rates.length);
+    g = c.createGain(); const pk = v * (.95 + robot * .55 + radio * .2) / Math.sqrt(rates.length);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(pk, t + .006); g.gain.setValueAtTime(pk, t + Math.max(.008, len - .025)); g.gain.linearRampToValueAtTime(.0001, t + len);
-    let node = s;
-    if (sm.robot) { const rg = c.createGain(); rg.gain.value = 0; const osc = c.createOscillator(); osc.type = 'square'; osc.frequency.value = 55; const og = c.createGain(); og.gain.value = .9; osc.connect(og); og.connect(rg.gain); s.connect(rg); node = rg; osc.start(t); osc.stop(t + len + .05); }
+    const src = c.createGain(); // todas las copias (la original, las del coro y la octava) entran acá
+    const play = (rr, dt, det, lvl, pan) => {
+      const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rr; if (det) s.detune.value = det;
+      const sg = c.createGain(); sg.gain.value = lvl; s.connect(sg);
+      sg.connect(pan && typeof c.createStereoPanner === 'function' ? (() => { const p = c.createStereoPanner(); p.pan.value = pan; p.connect(src); return p; })() : src);
+      s.start(t + dt, off); s.stop(t + len + .02);
+    };
+    play(r, 0, 0, 1, 0);
+    if (coro > .01) { play(r, .016, 11, .55 * coro, -.6); play(r, .027, -13, .55 * coro, .6); }
+    if (oct > .01) play(r / 2, 0, 0, .9 * oct, 0); // una octava abajo, sumada (más grave y más gorda)
+    let node = src;
+    if (robot > .01) { // modulación en anillo: la voz de robot, mezclada según la perilla
+      const rg = c.createGain(); rg.gain.value = 0; const osc = c.createOscillator(); osc.type = 'square'; osc.frequency.value = 55; const og = c.createGain(); og.gain.value = .9; osc.connect(og); og.connect(rg.gain);
+      const mix = c.createGain(), dry = c.createGain(), wet = c.createGain(); dry.gain.value = 1 - robot; wet.gain.value = robot;
+      node.connect(dry); node.connect(rg); rg.connect(wet); dry.connect(mix); wet.connect(mix); node = mix; osc.start(t); osc.stop(t + len + .05);
+    }
+    if (radio > .01) { // radio vieja: sin graves ni agudos y un poco rota
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420 + radio * 380;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200 - radio * 1700; lp.Q.value = 1.2;
+      const ws = c.createWaveShaper(); ws.curve = radioCurve();
+      const mix = c.createGain(), dry = c.createGain(), wet = c.createGain(); dry.gain.value = 1 - radio; wet.gain.value = radio * .8;
+      node.connect(dry); node.connect(hp); hp.connect(lp); lp.connect(ws); ws.connect(wet); dry.connect(mix); wet.connect(mix); node = mix;
+    }
     node.connect(g); g.connect(o);
-    if (sm.echo && o.__vg) o.__echo = true;
-    if (!o.__vg) { if (sm.echo) g.connect(echoBus()); setTimeout(() => { try { g.disconnect(); } catch {} }, (t - c.currentTime + len) * 1000 + 3000); }
+    if (echo > .01) { const eg = c.createGain(); eg.gain.value = echo; g.connect(eg); eg.connect(echoBus()); }
+    if (!o.__vg) setTimeout(() => { try { g.disconnect(); } catch {} }, (t - c.currentTime + len) * 1000 + 3000);
     VLEN = Math.max(VLEN, len);
-    s.start(t, off); s.stop(t + len + .02);
   }
   return g;
 }
@@ -5470,7 +5554,7 @@ function soloToggle(t) {
 const bpmEl = $('#bpm');
 function setBpm(v, quiet) {
   v = Math.round(clamp(v, 40, 240)); if (v === S.bpm && !quiet) return;
-  S.bpm = v; bpmEl.textContent = v; if (!quiet) save(); vidDirty();
+  S.bpm = v; bpmEl.textContent = v; if (!quiet) save(); vidDirty(); warmStretch();
   if (AU.dly) AU.dly.delayTime.setTargetAtTime(Math.min(1.9, 60 / v * .75), AU.ctx.currentTime, .08);
   applyPfx();
 }
@@ -5837,7 +5921,13 @@ function setAllStyles(i) {
 /* ================= text format ================= */
 const tok = (s) => s.replace(/\s+/g, '_');
 const moodName = (sc) => (MOODS.find(m => m.sc === sc) || SCALES[sc] || SCALES[0]).n;
-const grabTok = (ref, sm) => [ref, sm.rev && 'reves', sm.echo && 'eco', sm.robot && 'robot', `L${+(sm.len * 100).toFixed(1)}`, sm.a > 0 && `I${+(sm.a * 100).toFixed(1)}`, sm.pit && `T${sm.pit}`].filter(Boolean).join('+');
+const fxTok = (n, v) => { v = knv(v); return v > .01 ? (v > .995 ? n : n + Math.round(v * 100)) : ''; };
+function grabFx(f) { // los efectos escritos en una línea GRABACION: reves, eco, eco40, robot, radio60, coro, octava50, a120 (sigue el tempo desde 120)
+  const amt = (n) => { if (f.includes(n)) return 1; const m = f.map(y => new RegExp('^' + n + '(\\d+)$').exec(y)).find(Boolean); return m ? clamp(+m[1] / 100, 0, 1) : 0; };
+  const at = f.map(y => /^a(\d+)$/.exec(y)).find(Boolean);
+  return { rev: f.includes('reves'), echo: amt('eco'), robot: amt('robot'), radio: amt('radio'), coro: amt('coro'), oct: amt('octava'), at: !!at, bpm: at ? +at[1] : 0 };
+}
+const grabTok = (ref, sm) => [ref, sm.rev && 'reves', fxTok('eco', sm.echo), fxTok('robot', sm.robot), fxTok('radio', sm.radio), fxTok('coro', sm.coro), fxTok('octava', sm.oct), sm.at && sm.bpm && `A${sm.bpm}`, `L${+(sm.len * 100).toFixed(1)}`, sm.a > 0 && `I${+(sm.a * 100).toFixed(1)}`, sm.pit && `T${sm.pit}`].filter(Boolean).join('+');
 function patLines(p, refs) {
   CP = p;
   try {
@@ -5911,7 +6001,7 @@ function parseText(txt) {
       else if (k === 'ESTILOS' || k === 'ESTILO') pairs(v, stInto(H0));
       else if (k === 'AFINACION') pairs(v, (t, x) => { o.tune[t] = parseInt(x, 10) || 0; });
       else if (k === 'VOLUMEN' || k === 'NIVEL') pairs(v, (t, x) => { const n = parseFloat(x); if (isFinite(n)) o.lvl[t] = n / 100; });
-      else if (k === 'VOZ' || k === 'GRABACION') pairs(v, (t, x) => { const f = x.toLowerCase().split('+'), lm = f.find(y => /^l\d+(\.\d+)?$/.test(y)), im = f.find(y => /^i\d+(\.\d+)?$/.test(y)), tm = f.find(y => /^t-?\d+$/.test(y)); vfx[t] = { rev: f.includes('reves'), echo: f.includes('eco'), robot: f.includes('robot'), len: lm ? +lm.slice(1) / 100 : 1, a: im ? +im.slice(1) / 100 : 0, pit: tm ? +tm.slice(1) : 0 }; })
+      else if (k === 'VOZ' || k === 'GRABACION') pairs(v, (t, x) => { const f = x.toLowerCase().split('+'), lm = f.find(y => /^l\d+(\.\d+)?$/.test(y)), im = f.find(y => /^i\d+(\.\d+)?$/.test(y)), tm = f.find(y => /^t-?\d+$/.test(y)); vfx[t] = { ...grabFx(f), len: lm ? +lm.slice(1) / 100 : 1, a: im ? +im.slice(1) / 100 : 0, pit: tm ? +tm.slice(1) : 0 }; })
       else if (k === 'EFECTOS' || k === 'FX') v.split(/[\s,]+/).forEach(x => { const [a, b] = x.split(/[=:]/); const n = norm(a), val = b || ''; const pc = clamp((parseFloat(val) || 0) / 100, 0, 1);
         if (n === 'REVERB') o.fx.rev = pc; else if (n === 'ECO' || n === 'DELAY') o.fx.eco = pc; else if (n === 'LOFI') o.fx.lofi = pc; else if (n === 'VINILO') o.fx.vin = /^(si|sí|1|yes|on)/i.test(val) ? 1 : 0; })
       else if (k === 'CADENA' || k === 'CHAIN') o.chain = /^(si|sí|yes|1|true)/i.test(v);
@@ -5930,7 +6020,7 @@ function parseText(txt) {
       else if (k === 'ESTILOS' || k === 'ESTILO' || k === 'SONIDO') pairs(v, stInto(q));
       else if (k === 'AMBIENTE' || k === 'ESCALA') q.sc = scaleOf(v);
       else if (k === 'MEZCLA' || k === 'MIX') { q.mix = 0; v.toUpperCase().split(/[\s,]+/).forEach(x => { const i = LET.indexOf(x); if (i >= 0) q.mix |= 1 << i; }); }
-      else if (k === 'GRABACION') pairs(v, (t, x) => { const f = x.toLowerCase().split('+'), lm = f.find(y => /^l\d+(\.\d+)?$/.test(y)), im = f.find(y => /^i\d+(\.\d+)?$/.test(y)), tm = f.find(y => /^t-?\d+$/.test(y)); q.gr[t] = { ref: f[0], rev: f.includes('reves'), echo: f.includes('eco'), robot: f.includes('robot'), len: lm ? +lm.slice(1) / 100 : 1, a: im ? +im.slice(1) / 100 : 0, pit: tm ? +tm.slice(1) : 0 }; });
+      else if (k === 'GRABACION') pairs(v, (t, x) => { const f = x.toLowerCase().split('+'), lm = f.find(y => /^l\d+(\.\d+)?$/.test(y)), im = f.find(y => /^i\d+(\.\d+)?$/.test(y)), tm = f.find(y => /^t-?\d+$/.test(y)); q.gr[t] = { ref: f[0], ...grabFx(f), len: lm ? +lm.slice(1) / 100 : 1, a: im ? +im.slice(1) / 100 : 0, pit: tm ? +tm.slice(1) : 0 }; });
       continue;
     }
     if (p < 0) continue;
@@ -6219,7 +6309,7 @@ function renderStyles(anim) {
   shSts.innerHTML = '';
   const cards = VOICES[t].map((vo, i) => ({ i, n: vo.n, d: vo.d, bars: WAVES[i], c: `var(--s${i})` }));
   const sm = S.smp[t], e = sm && SMP.get(sm.id);
-  cards.push(e ? { i: VC(t), n: 'Grabación', d: [sm.rev && 'al revés', sm.echo && 'eco', sm.robot && 'robot'].filter(Boolean).join(', ') || 'Tu grabación', bars: pcmBars(e.pcm, 12), c: 'var(--red)' }
+  cards.push(e ? { i: VC(t), n: 'Grabación', d: fxText(sm) || 'Tu grabación', bars: pcmBars(e.pcm, 12), c: 'var(--red)' }
                : { i: VC(t), rec: true, n: 'Grabar', d: 'Tocá para grabar un sonido', bars: [20, 45, 80, 55, 95, 40, 70, 30, 60, 25, 40, 15], c: 'var(--red)' });
   PLG.pv[t].forEach((vo, k) => { const i = VC(t) + 1 + k; cards.push({ i, n: vo.n, d: vo.d, bars: WAVES[(i * 5 + 3) % 12], c: stColor(i), plug: vo.plug.n }); });
   cards.forEach((cd, k) => {
@@ -6296,11 +6386,20 @@ function styleKeys(e) {
 // 5 grabaciones. El audio de cada una queda en IndexedDB ('vslot0' a 'vslot4') y sus ajustes en las preferencias.
 // Cada grabación se separa sola en trozos (por los silencios y los golpes fuertes). Cada instrumento del track puede
 // usar un trozo distinto de la misma grabación: comparten el mismo audio y solo cambia el pedazo que suena.
+/* efectos de una grabación: AL REVÉS (sí o no) y perillas de 0 a 1 (eco, robot, radio, coro, octava).
+   at: que siga el tempo (se estira o se achica sin cambiar el tono); bpm: el tempo con que se grabó (o desde el que sigue) */
+function knv(v) { return v === true ? 1 : clamp(+v || 0, 0, 1); }
+function fx0() { return { rev: false, echo: 0, robot: 0, radio: 0, coro: 0, oct: 0, at: false, bpm: 0 }; }
+function fxSan(o) { o = o || {}; return { rev: !!o.rev, echo: knv(o.echo), robot: knv(o.robot), radio: knv(o.radio), coro: knv(o.coro), oct: knv(o.oct), at: !!o.at, bpm: Math.round(clamp(+o.bpm || 0, 0, 300)) }; }
+function fxSame(a, b) { const x = fxSan(a), y = fxSan(b); return Object.keys(x).every(k => x[k] === y[k]); }
+const FXN = { echo: 'eco', robot: 'robot', radio: 'radio', coro: 'coro', oct: 'octava' };
+function fxText(sm) { return [sm.rev && 'al revés', ...Object.keys(FXN).filter(k => knv(sm[k]) > .01).map(k => FXN[k]), sm.at && sm.bpm && 'sigue el tempo'].filter(Boolean).join(', '); }
 const MAXS = 8; // segundos máximos por grabación
 const NSL = 5; // cantidad de grabaciones
 const MINL = .005; // pedazo más corto que se puede elegir (fracción de la grabación)
 const GPKEYS = ['O', 'P', 'L', 'Ñ', '´']; // teclas de GRABACIONES en las bandejas
-const VE = { slot: 0, sl: Array(NSL).fill(null), ready: null, pcm: null, id: null, fx: { rev: false, echo: false, robot: false }, a: 0, len: 1, pit: 0, dest: -1, auto: -1, prev: {}, rec: null, starting: false, live: [], playT: 0, playDur: 0, raf: 0 };
+const VE = { slot: 0, sl: Array(NSL).fill(null), ready: null, pcm: null, id: null, fx: fx0(), a: 0, len: 1, pit: 0, dest: -1, auto: -1, prev: {}, rec: null, starting: false, live: [], playT: 0, playDur: 0, raf: 0 };
+const VK = {}; // perillas de efectos del editor de grabaciones
 const vDest = $('#vDest'), vCanvas = $('#vCanvas'), vctx = vCanvas.getContext('2d'), vDs = [], vSl = [...document.querySelectorAll('#vSlots .vslot')], vCutsEl = $('#vCuts'), vWaveEl = $('#vWave');
 const trName = (t) => TR[t].name[0] + TR[t].name.slice(1).toLowerCase();
 TR.forEach((tr, t) => { const b = document.createElement('button'); b.className = 'vd'; b.innerHTML = svgIcon(tr.ic) + `<span>${tr.name}</span><em hidden></em>`; b.addEventListener('click', () => vAssign(t)); vDest.appendChild(b); vDs.push(b); });
@@ -6308,7 +6407,7 @@ const tmpKey = (k) => '__ve' + k;
 const veKey = () => VE.id || tmpKey(VE.slot);
 const pitF = () => Math.pow(2, VE.pit / 12);
 const veDur = () => (VE.pcm ? VE.pcm.length / SR : 0);
-const slotMeta = (s) => s && { id: s.id, a: s.a, len: s.len, pit: s.pit, rev: s.fx.rev, echo: s.fx.echo, robot: s.fx.robot };
+const slotMeta = (s) => s && Object.assign(fxSan(s.fx), { id: s.id, a: s.a, len: s.len, pit: s.pit });
 function saveSlotPrefs() { PREF.vs = VE.sl.map(slotMeta); store.set(LS_PREF, PREF); }
 function storeSlot() { // copia el editor a la grabación elegida y guarda sus ajustes
   VE.sl[VE.slot] = VE.pcm ? { pcm: VE.pcm, id: VE.id, fx: Object.assign({}, VE.fx), a: VE.a, len: VE.len, pit: VE.pit } : null;
@@ -6316,7 +6415,7 @@ function storeSlot() { // copia el editor a la grabación elegida y guarda sus a
 }
 function loadSlot(k) {
   const s = VE.sl[k]; VE.slot = k;
-  VE.pcm = s ? s.pcm : null; VE.id = s ? s.id : null; VE.fx = s ? Object.assign({}, s.fx) : { rev: false, echo: false, robot: false };
+  VE.pcm = s ? s.pcm : null; VE.id = s ? s.id : null; VE.fx = s ? fxSan(s.fx) : fx0();
   VE.a = s ? s.a : 0; VE.len = s ? s.len : 1; VE.pit = s ? s.pit : 0;
 }
 function loadSlots() {
@@ -6328,7 +6427,7 @@ function loadSlots() {
       let id = typeof m.id === 'string' ? m.id : null;
       if (id && !SMP.has(id)) { const r2 = await IDB.get(id); if (r2 && r2.b64) addSample(id, r2.b64); else id = null; }
       const len = clamp(+m.len || 1, MINL, 1);
-      VE.sl[k] = { pcm: e.pcm, id, fx: { rev: !!m.rev, echo: !!m.echo, robot: !!m.robot }, a: clamp(+m.a || 0, 0, len - MINL), len, pit: Math.round(clamp(+m.pit || 0, -12, 12)) };
+      VE.sl[k] = { pcm: e.pcm, id, fx: fxSan(m), a: clamp(+m.a || 0, 0, len - MINL), len, pit: Math.round(clamp(+m.pit || 0, -12, 12)) };
     }
     if (!VE.pcm && !VE.rec && !VE.starting) loadSlot(VE.slot);
   })().catch(() => {});
@@ -6344,7 +6443,7 @@ function loadDestVoice(t) {
   if (k < 0) return false;
   loadSlot(k);
   if (VE.id !== sm.id) { const e = SMP.get(sm.id); VE.pcm = e.pcm; VE.id = sm.id; IDB.put('vslot' + k, { b64: e.b64, t: Date.now() }); }
-  VE.fx = { rev: sm.rev, echo: sm.echo, robot: sm.robot }; VE.len = sm.len; VE.a = sm.a || 0; VE.pit = sm.pit || 0;
+  VE.fx = fxSan(sm); VE.len = sm.len; VE.a = sm.a || 0; VE.pit = sm.pit || 0;
   storeSlot();
   return true;
 }
@@ -6449,6 +6548,7 @@ function syncVoice() {
     thumb(b.querySelector('canvas'), pcm);
   });
   document.querySelectorAll('#vFx .vchip').forEach(b => b.classList.toggle('on', !!VE.fx[b.dataset.fx]));
+  for (const k in VK) VK[k].set(knv(VE.fx[k]), true);
   $('#vPit').value = VE.pit; $('#vPitO').textContent = VE.pit ? `${VE.pit > 0 ? '+' : ''}${VE.pit} (más ${VE.pit > 0 ? 'agudo' : 'grave'})` : 'normal';
   if (vCutsEl._p !== VE.pcm || vCutsEl._r !== VE.fx.rev || vCutsEl._n !== cs.length) {
     vCutsEl._p = VE.pcm; vCutsEl._r = VE.fx.rev; vCutsEl._n = cs.length;
@@ -6554,16 +6654,21 @@ async function finishRec(r) {
     } catch {}
   }
   if (!pcm) { syncVoice(); drawVoice(); return toast('No se escuchó nada. Probá más cerca del micrófono.'); }
+  putRec(pcm, Object.assign({}, VE.fx, { at: !!P.playing, bpm: S.bpm }));
+  if (!RM) bump(vCanvas, 1.04, 220);
+}
+// deja un audio (grabado, importado o de Mis sonidos) en la grabación elegida. fx: sus efectos; m: recorte y tono (opcional)
+function putRec(pcm, fx, m) {
   const k = VE.slot, b64 = pcmToB64(pcm);
   addSample(tmpKey(k), b64); IDB.put('vslot' + k, { b64, t: Date.now() });
-  VE.pcm = SMP.get(tmpKey(k)).pcm; VE.id = null; VE.a = 0; VE.len = 1; VE.pit = 0; VE.dest = -1;
+  VE.pcm = SMP.get(tmpKey(k)).pcm; VE.id = null; VE.fx = fxSan(fx); m = m || {};
+  VE.len = clamp(+m.len || 1, MINL, 1); VE.a = clamp(+m.a || 0, 0, VE.len - MINL); VE.pit = Math.round(clamp(+m.pit || 0, -12, 12)); VE.dest = -1;
   storeSlot(); renderGpads();
   if (VE.auto >= 0 && $('#voice').classList.contains('on')) { // abierto desde un instrumento: queda puesta ahí
     const t = VE.auto; vAssign(t, true); vPing(t);
     toast(`Lista: suena en ${trName(t).toLowerCase()}`, 1600);
   } else previewVoice();
   syncVoice(); drawVoice();
-  if (!RM) bump(vCanvas, 1.04, 220);
 }
 function previewVoice() {
   if (!VE.pcm) return;
@@ -6630,7 +6735,7 @@ function vAssign(t, quiet) {
   if (!VE.pcm) { toast('Primero grabá algo con el botón rojo'); return; }
   vEnsureId();
   const sm = S.smp[t], on = S.st[t] === VC(t) && sm && sm.id === VE.id, pk = S.cur + ':' + t;
-  const same = on && Math.abs((sm.a || 0) - VE.a) < .001 && Math.abs(sm.len - VE.len) < .001 && (sm.pit || 0) === VE.pit && sm.rev === VE.fx.rev && sm.echo === VE.fx.echo && sm.robot === VE.fx.robot;
+  const same = on && Math.abs((sm.a || 0) - VE.a) < .001 && Math.abs(sm.len - VE.len) < .001 && (sm.pit || 0) === VE.pit && fxSame(sm, VE.fx);
   if (same && !quiet) {
     const back = VE.prev[pk]; S.st[t] = back != null && back !== VC(t) && back < NS(t) ? back : 0;
     if (VE.dest === t) VE.dest = -1;
@@ -6639,7 +6744,7 @@ function vAssign(t, quiet) {
     return;
   }
   if (S.st[t] !== VC(t)) VE.prev[pk] = S.st[t];
-  S.smp[t] = { id: VE.id, rev: VE.fx.rev, echo: VE.fx.echo, robot: VE.fx.robot, len: VE.len, a: VE.a, pit: VE.pit };
+  S.smp[t] = Object.assign(fxSan(VE.fx), { id: VE.id, len: VE.len, a: VE.a, pit: VE.pit });
   S.st[t] = VC(t); S.lay[t] &= ~(1 << VC(t));
   VE.dest = t;
   renderTracks(); markEdit(); syncVoice(); drawVoice();
@@ -6671,7 +6776,7 @@ function vSplit() {
 function bindVoice(moving) {
   if (!moving) storeSlot();
   const t = VE.dest, sm = t >= 0 ? S.smp[t] : null;
-  if (VE.id && sm && sm.id === VE.id) { Object.assign(sm, { rev: VE.fx.rev, echo: VE.fx.echo, robot: VE.fx.robot, len: VE.len, a: VE.a, pit: VE.pit }); if (!moving) markEdit(); }
+  if (VE.id && sm && sm.id === VE.id) { Object.assign(sm, fxSan(VE.fx), { len: VE.len, a: VE.a, pit: VE.pit }); if (!moving) markEdit(); }
 }
 // botón rojo: tocar para empezar y otra vez para parar, o mantenerlo apretado mientras se graba
 const vRecB = $('#vRec'); let vHold = 0;
@@ -6717,10 +6822,86 @@ vWaveEl.addEventListener('pointerup', () => {
 vWaveEl.addEventListener('pointercancel', () => { if (VW.mode && VW.moved) bindVoice(); VW.mode = ''; });
 $('#vSplit').addEventListener('click', vSplit);
 document.querySelectorAll('#vFx .vchip').forEach(b => b.addEventListener('click', () => {
+  if (!VE.pcm) return toast('Primero grabá o importá un sonido');
   const f = b.dataset.fx; VE.fx[f] = !VE.fx[f];
   if (f === 'rev') { const a = VE.a; VE.a = 1 - VE.len; VE.len = 1 - a; } // el mismo pedazo, dado vuelta
+  if (f === 'at') { if (VE.fx.at && !VE.fx.bpm) VE.fx.bpm = S.bpm; toast(VE.fx.at ? `Sigue el tempo: grabada a ${VE.fx.bpm}, si cambiás el tempo se estira o se achica sin cambiar el tono` : 'Ya no sigue el tempo: suena siempre igual de larga', 2600); }
   bindVoice(); syncVoice(); drawVoice(); previewVoice();
 }));
+// perillas de efectos: se escuchan en vivo en el instrumento que la usa y, al soltar, suena la grabación
+let vKT = 0;
+[['echo', 'ECO', '#b49cff'], ['robot', 'ROBOT', '#6fc3ff'], ['radio', 'RADIO', '#ffae5c'], ['coro', 'CORO', '#3ee08a'], ['oct', 'OCTAVA', '#ff8fb1']].forEach(([k, n, col]) => {
+  VK[k] = knob($('#vKnobs'), { label: n, val: 0, def: 0, color: col, onInput: (v) => { VE.fx[k] = v; bindVoice(true); clearTimeout(vKT); vKT = setTimeout(() => { bindVoice(); if (VE.pcm) previewVoice(); }, 280); } });
+});
+// importar un audio del teléfono: mp3, m4a, wav, notas de voz. Se usa desde el primer sonido, hasta MAXS segundos
+$('#vImpB').addEventListener('click', () => { if (VE.rec || VE.starting) return; $('#vImp').click(); });
+$('#vImp').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const c = ensureAudio(); if (!c) return;
+  if (f.size > 60e6) return toast('Ese archivo es muy grande. Probá con uno más corto.');
+  toast('Abriendo el audio…', 1200);
+  let b; try { const ab = await f.arrayBuffer(); b = await new Promise((res, rej) => { const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.catch) pr.catch(rej); }); }
+  catch { return toast('No pude abrir ese audio. Probá con mp3, m4a o wav. Si es una nota de voz de WhatsApp en iPhone, compartila como archivo y probá de nuevo.', 5600); }
+  const sr = b.sampleRate, n = b.length, ch = b.numberOfChannels, mono = new Float32Array(n);
+  for (let k = 0; k < ch; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+  let pk = 0; for (let i = 0; i < n; i += 4) pk = Math.max(pk, Math.abs(mono[i]));
+  let a0 = 0; const th = Math.max(.01, pk * .06); while (a0 < n && Math.abs(mono[a0]) < th) a0++;
+  a0 = Math.max(0, a0 - Math.round(sr * .012));
+  const end = Math.min(n, a0 + Math.round(sr * MAXS)), pcm = processRec(mono.subarray(a0, end), sr);
+  if (!pcm) return toast('Ese audio está en silencio');
+  putRec(pcm, fx0());
+  toast(end < n - sr * .3 ? `Importado en la grabación ${VE.slot + 1}: se usaron los primeros ${MAXS} segundos. Arrastrá sobre la onda para elegir un pedazo.` : `Importado en la grabación ${VE.slot + 1}. Tocá un instrumento para ponérselo.`, 3400);
+});
+/* ---- Mis sonidos: grabaciones guardadas en este equipo para usarlas en cualquier tema ----
+   La lista (nombre, recorte, tono y efectos) va en LS_MIS; el audio en IndexedDB, con la clave 'mis:' + id */
+const LS_MIS = 'greenpad.missonidos.v1';
+const misList = () => { const l = store.get(LS_MIS); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string') : []; };
+function misSet(l) { if (!store.set(LS_MIS, l)) toast('No hay espacio para guardar la lista de Mis sonidos'); }
+async function misSave() {
+  if (!VE.pcm || VE.rec || VE.starting) return toast('Primero grabá o importá un sonido');
+  const e = SMP.get(veKey()), b64 = e ? e.b64 : pcmToB64(VE.pcm), id = uid(), l = misList();
+  if (!(await IDB.put('mis:' + id, { b64, t: Date.now() }))) return toast('No se pudo guardar en este equipo');
+  const d = new Date();
+  l.unshift({ id, n: `Sonido ${l.length + 1} · ${d.getDate()}/${d.getMonth() + 1}`, t: Date.now(), s: +(VE.pcm.length / SR).toFixed(1), a: VE.a, len: VE.len, pit: VE.pit, fx: fxSan(VE.fx) });
+  misSet(l); renderMis(true); toast('Guardado en Mis sonidos. Le podés cambiar el nombre tocándolo.', 2400);
+}
+async function misAudio(x) { const k = 'mis:' + x.id; if (SMP.has(k)) return SMP.get(k); const r = await IDB.get(k); return r && r.b64 ? addSample(k, r.b64) : null; }
+async function misPlay(x) {
+  const e = await misAudio(x), c = ensureAudio(); if (!e || !c) return toast('No encontré ese sonido en este equipo');
+  voiceOut(c, AU.master, c.currentTime + .02, 1, Object.assign(fxSan(x.fx), { id: 'mis:' + x.id, a: x.a || 0, len: x.len || 1, pit: x.pit || 0 }), [1], 30);
+}
+async function misUse(x) {
+  if (VE.rec || VE.starting) return;
+  const e = await misAudio(x); if (!e) return toast('No encontré ese sonido en este equipo');
+  putRec(e.pcm, x.fx, x);
+  toast(`${x.n} quedó en la grabación ${VE.slot + 1}. Tocá un instrumento para ponérselo.`, 2400);
+}
+function renderMis(open) {
+  const box = $('#vLib'), ul = $('#vLibL'), l = misList();
+  if (open != null) { box.hidden = !open; $('#vLibB').setAttribute('aria-expanded', open); }
+  if (box.hidden) return;
+  ul.innerHTML = '';
+  for (const x of l) {
+    const li = document.createElement('li');
+    li.innerHTML = '<input maxlength="40" aria-label="Nombre del sonido"><small></small><button data-a="oir" aria-label="Escuchar">▶</button><button class="pri" data-a="usar">Usar</button><button data-a="borrar" aria-label="Borrar de Mis sonidos">✕</button>';
+    const inp = li.querySelector('input'); inp.value = x.n; li.querySelector('small').textContent = x.s ? x.s + ' s' : '';
+    inp.addEventListener('change', () => { const ls = misList(), y = ls.find(z => z.id === x.id); if (y) { y.n = inp.value.trim().slice(0, 40) || y.n; misSet(ls); } });
+    let armT = 0;
+    li.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'oir') misPlay(x);
+      else if (b.dataset.a === 'usar') misUse(x);
+      else if (b.dataset.a === 'borrar') {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Borrar'; clearTimeout(armT); armT = setTimeout(() => renderMis(), 2600); return; }
+        misSet(misList().filter(z => z.id !== x.id)); IDB.del && IDB.del('mis:' + x.id); SMP.delete('mis:' + x.id); renderMis();
+      }
+    });
+    ul.appendChild(li);
+  }
+  $('#vLibHint').textContent = l.length ? 'Usar lo pone en la grabación elegida (arriba), con su recorte y sus efectos.' : 'Todavía no guardaste sonidos. Grabá o importá uno y tocá Guardar este: después lo vas a poder usar en cualquier tema.';
+}
+$('#vLibB').addEventListener('click', () => renderMis($('#vLib').hidden));
+$('#vLibSave').addEventListener('click', misSave);
 let vLenT = 0;
 $('#vPit').addEventListener('input', (e) => { VE.pit = +e.target.value; bindVoice(); syncVoice(); drawVoice(); clearTimeout(vLenT); vLenT = setTimeout(previewVoice, 160); });
 $('#micBtn').addEventListener('click', () => openVoice());
