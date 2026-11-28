@@ -8,7 +8,7 @@ GREENPAD.plugin({
   id: 'shadow',
   nombre: 'Shadow',
   autor: 'GREENPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'herramienta',
   descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca qué botones tocar.',
 
@@ -74,7 +74,7 @@ GREENPAD.plugin({
       const r = { total: 0, done: 0, wrong: 0, per: {} };
       for (const L of sh.tracks) {
         const t = ti(L); let tot = 0, dn = 0, wr = 0;
-        for (let p = 0; p < 8; p++) for (let s = 0; s < 16; s++) {
+        for (let p = 0; p < 8; p++) for (let s = 0, m = Math.max(sh.snap[t][p].length, n[t][p].length); s < m; s++) {   // 16 o 32 pasos
           const want = sh.snap[t][p][s], has = n[t][p][s];
           if (want) { tot++; if (has) dn++; if (has && has !== want) wr++; } else if (has) wr++;
         }
@@ -94,7 +94,7 @@ GREENPAD.plugin({
         gp.limpiarMarcas();
         if (sh.tracks.includes(cur)) {
           let first = true;
-          for (let s = 0; s < 16; s++) for (let p = 0; p < 8; p++) {
+          for (let s = 0; s < sh.snap[t][0].length; s++) for (let p = 0; p < 8; p++) {
             if (sh.snap[t][p][s] && !n[t][p][s]) { gp.marcar(PIS[p], s, sh.marcas + (first ? ' sig' : '')); first = false; }
           }
         }
