@@ -243,7 +243,7 @@ gp.visual({ id, nombre, detalle, dibujar(g, v) })
 - gp.analizador(): AnalyserNode con lo que suena, o null hasta que suena algo.
 - Notas: gp.notas() da [track][pista][paso] (0 vacío, 1 a 8 altura); gp.ponerNotas(notas); gp.poner(pista, paso, nota, corrimiento) (corrimiento -50 a 50 % del paso); gp.cancion() da [{ track, veces }]; gp.irATrack(letra).
 - gp.alTocar(fn): al marcar un paso, fn(pista, paso, track) devuelve la nota (1 a 8), 0 para no dejar, o nada para lo normal.
-- Tocar y grabar: gp.enVivo(pista, nota) toca como el ícono (y queda en la grilla si gp.grabarEnVivo(true) está prendido); gp.play(); gp.parar(); gp.modoCancion(true o false).
+- Tocar y grabar: gp.enVivo(pista, nota) toca como el ícono (y queda en la grilla si gp.grabarEnVivo(true) está prendido); gp.play(); gp.parar(); gp.modoCancion(true o false); gp.marcarDeshacer() guarda el estado para que gp.deshacer() vuelva ahí (gp.rehacer() lo vuelve a hacer); gp.alTiempo(pista) acomoda lo grabado en vivo justo en los pasos.
 - Tracks y sonido: gp.siguiente(letra, copiarSonido) (el track que entra al terminar el compás); gp.estilos(pista) da [{ indice, nombre }]; gp.estiloDe(pista); gp.elegirEstilo(pista, indice).
 - Canción y nombre: gp.ponerCancion([{ track, veces }], prender); gp.sumarACancion(letra, veces); gp.guardarComo(nombre) (guarda en Mis beats).
 - Micrófono: gp.grabar(1 a 5) y gp.pararGrabacion(cancelar, callado); gp.ultimaGrabacion() da { numero, recorte, dur }; gp.misGrabaciones() (promesa con [true, false...]); gp.tocarGrabacion(numero); gp.usarGrabacion(numero, pista) (la pone como sonido de ese instrumento).
@@ -451,6 +451,8 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.enVivo(pista, nota)</code></td><td>Toca un instrumento como si se tocara su ícono (en bajo, guitarra, acordes y melodía, con la altura de 1 a 8). Con la grabación en vivo prendida, queda en la grilla en el paso más cercano.</td></tr>
           <tr><td><code>gp.grabarEnVivo(true / false)</code></td><td>Prende o apaga la grabación en vivo, sin carteles. Prenderla arranca la música.</td></tr>
           <tr><td><code>gp.play()</code>, <code>gp.parar()</code></td><td>Arranca o frena la música.</td></tr>
+          <tr><td><code>gp.marcarDeshacer()</code>, <code>gp.deshacer()</code>, <code>gp.rehacer()</code></td><td>Guarda cómo está el tema (antes de cambiarlo), vuelve al último guardado (Deshacer) y lo vuelve a hacer (Rehacer).</td></tr>
+          <tr><td><code>gp.alTiempo(pista)</code></td><td>Saca los corrimientos de lo grabado en vivo para que caiga justo en los pasos. Sin pista, todo el track que se edita.</td></tr>
           <tr><td><code>gp.modoCancion(true / false)</code></td><td>Prende o apaga CANCIÓN.</td></tr>
           <tr><td><code>gp.siguiente(letra, copiarSonido)</code></td><td>El track que entra al terminar el compás, sin cartel. Con <code>copiarSonido</code>, si está vacío le pasa los instrumentos y el ambiente del que suena.</td></tr>
           <tr><td><code>gp.estilos(pista)</code></td><td>Los estilos de un instrumento: <code>[{ indice, nombre }]</code>.</td></tr>
@@ -537,7 +539,7 @@ const PLUGINS = [
   { archivo: 'shadow.js',    tipo: 'herramienta', nombre: 'Shadow',   autor: 'GREENPAD', version: '1.0', descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca en el centro qué botones tocar. Al tocarlos pone la nota exacta, con su altura, y avisa qué track sigue. El original queda guardado hasta que salgas.' },
   { archivo: 'boombox.js',   tipo: 'visual',  nombre: 'Boombox',       autor: 'GREENPAD', version: '1.0', descripcion: 'Un radiograbador de los 80: parlantes que empujan con el bombo, cassette que gira, dial que avanza con el tema y luces que siguen al sonido.' },
   { archivo: 'liquida.js',   tipo: 'visual',  nombre: 'Liquid A',      autor: 'GREENPAD', version: '4.0', descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.' },
-  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Mano',     autor: 'GREENPAD', version: '3.3', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un LOOP por instrumento y para tu voz, 3 sonidos propios con el micrófono y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
+  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Mano',     autor: 'GREENPAD', version: '4.1', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un solo botón LOOP que graba lo que tocás y queda sonando, BORRAR para corregir una parte sin ver la grilla, deshacer y rehacer, 3 sonidos propios con el micrófono y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
 ];
 
 /* Adónde va el botón "Mandar mi plugin": el correo, el asunto y el texto con el que arranca el mail */

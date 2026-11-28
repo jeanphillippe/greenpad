@@ -2416,6 +2416,12 @@ function plugApi(rec) {
     },
     play() { if (!P.playing) play(); },
     parar() { if (P.playing || P.paused) stop(); },
+    // deshacer: marcarDeshacer guarda el estado de ahora (la grabación en vivo que sigue ya no guarda otro), deshacer vuelve al último guardado
+    marcarDeshacer() { pushUndo(); P.recUndo = true; },
+    deshacer() { undo(); },
+    rehacer() { redo(); },
+    // alTiempo: saca los corrimientos de lo grabado en vivo (todo el track que se edita, o una pista) para que caiga justo en los pasos
+    alTiempo(pista) { pushUndo(); mtClear(S.cur, pista ? plugTrk(pista) : null); renderPads(); markEdit(); },
     // CANCIÓN prendido (Play toca la línea de tiempo) o apagado (Play repite el track que se edita)
     modoCancion(on) { S.songOn = !!on; SG.jump = -1; renderSong(); save(); },
     // siguiente: el track que entra al terminar el compás (o ya, si no está sonando), sin cartel.
@@ -3294,7 +3300,23 @@ function stop() {
   if (DJ.on) { DJ.els.forEach(E => { if (E.lit != null) E.leds[E.lit].classList.remove('on'); E.lit = null; }); renderDJ(); djKick(); }
 }
 function togglePlay() { if (VD.on && VD.url) return vidToggle(); P.playing ? pause() : play(); }
+// mientras suena, la pantalla no se apaga (Wake Lock). Al parar se suelta y el teléfono vuelve a lo normal.
+// Si se sale de la página el navegador la suelta solo: al volver, si sigue sonando, se pide de nuevo.
+const WL = { s: null, pide: false };
+function wakeSync() {
+  const quiere = !!(P.playing || VD.run);
+  if (!quiere) { const s = WL.s; WL.s = null; if (s) s.release().catch(() => {}); return; }
+  if (WL.s || WL.pide || document.hidden || !navigator.wakeLock) return;
+  WL.pide = true;
+  navigator.wakeLock.request('screen').then((s) => {
+    WL.pide = false;
+    if (!(P.playing || VD.run)) { s.release().catch(() => {}); return; }
+    WL.s = s; s.addEventListener('release', () => { if (WL.s === s) WL.s = null; });
+  }, () => { WL.pide = false; });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeSync(); });
 function setLever(st) {
+  wakeSync();
   const b = $('#playBtn'), on = st === 'play';
   b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Pausa (Espacio)' : 'Play (Espacio)');
 }
