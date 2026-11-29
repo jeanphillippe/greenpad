@@ -536,6 +536,30 @@ input.xf::-moz-range-thumb{width:30px;height:40px;border:0;border-radius:8px;bac
 .st .mi svg{width:22px;height:22px}
 
 /* ---------- drawer ---------- */
+.guia{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:19;max-width:520px;margin:0 auto;background:var(--drawer);border-radius:18px;box-shadow:var(--shadow),inset 0 0 0 1px var(--line);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.guia[hidden]{display:none}
+.gu-h{display:flex;align-items:center;gap:10px}
+.gu-h b{flex:1;font-size:16px}
+.gu-n{flex:none;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--cy)}
+.gu-x{flex:none;height:30px;padding:0 12px;border-radius:15px;background:var(--chip);color:var(--ink2);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.gu-p{margin:0;font-size:13px;line-height:1.35;color:var(--ink2)}
+.gu-op{display:flex;flex-wrap:wrap;gap:6px;max-height:34vh;overflow:auto}
+.gu-op .gu-lbl{flex-basis:100%;font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--ink2);margin-top:4px}
+.gu-row{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gu-row::-webkit-scrollbar{display:none}
+.gu-row button{flex:none}
+.gu-op button{height:34px;padding:0 12px;border-radius:17px;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gu-op button small{font-weight:600;opacity:.65;margin-left:5px;font-size:11px}
+.gu-op button.on{background:var(--cy);color:#06120c}
+.gu-op button.idea{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cy);color:var(--cy)}
+.gu-op input{flex:1;min-width:0;height:44px;border-radius:12px;border:0;padding:0 14px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px}
+.gu-ft{display:flex;align-items:center;gap:8px}
+.gu-ft .btn{flex:none;min-width:96px}
+.gu-ft .btn[hidden]{visibility:hidden;display:inline-flex}
+.gu-dots{flex:1;display:flex;justify-content:center;gap:6px}
+.gu-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.gu-dots i.on{background:var(--cy)}
+.in-guia{margin-top:6px;background:none;border:0;color:var(--cy);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 #scrim.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);background:var(--drawer);z-index:21;transform:translateX(105%);
@@ -1074,6 +1098,13 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
 <div id="notes" role="dialog" aria-label="Elegir nota"></div>
 
+<div id="guia" class="guia" role="dialog" aria-label="Tu primer tema, paso a paso" hidden>
+  <div class="gu-h"><span class="gu-n" id="guN"></span><b id="guT"></b><button class="gu-x" id="guX">Salir</button></div>
+  <p class="gu-p" id="guP"></p>
+  <div class="gu-op" id="guOp"></div>
+  <div class="gu-ft"><button class="btn" id="guAtras">Atrás</button><span class="gu-dots" id="guDots"><i></i><i></i><i></i><i></i></span><button class="btn pri" id="guSig">Siguiente</button></div>
+</div>
+
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menú">
   <div class="dh"><b>GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></b><button class="rb" data-close aria-label="Cerrar menú"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
@@ -1085,6 +1116,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <h3>Beat</h3>
     <input id="name" maxlength="60" placeholder="Nombre del beat" autocomplete="off">
     <div class="row"><button class="btn pri" id="saveLib">Guardar en Mis beats</button><button class="btn" id="newBeat">Nuevo</button></div>
+    <button class="btn wide" id="guiaMenu" style="margin-top:8px">Guía: mi primer tema, paso a paso</button>
     <p class="hint" id="syncHint"></p>
   </section>
   <section>
@@ -1326,6 +1358,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <div class="in-logo">GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="in-txt" id="inTxt"></div>
     <button class="in-play" id="inPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.2v15.6c0 .8.9 1.3 1.6.9l12.4-7.8c.6-.4.6-1.4 0-1.8L8.1 3.3c-.7-.4-1.6.1-1.6.9z"/></svg>PLAY</button>
+    <button class="in-guia" id="inGuia">Armar mi primer tema, paso a paso</button>
     <span class="in-lbl">O ELEGÍ UN ESTILO</span>
     <div class="in-sty" id="inSty" role="radiogroup" aria-label="Estilo para empezar"></div>
   </div>
@@ -8157,6 +8190,95 @@ $('#plugIn').addEventListener('change', (e) => {
 });
 renderPlugs(); renderTools();
 
+/* ================= guía del primer tema =================
+   Cuatro pasos sobre un tema nuevo: ritmo (la batería de un ejemplo), bajo (con el ambiente), melodía (con su
+   instrumento) y guardar. Todo suena mientras se elige y se puede salir en cualquier momento: lo armado queda. */
+const GU = { k: 0, pr: null, H: null };
+const GU_RITMOS = ['Trap', 'Boom bap', 'Rock', 'Rock nacional', 'Cumbia', 'Dembow', 'Funk', 'Lo-fi', 'Pop', 'Reggae'];
+const guOpen = () => !$('#guia').hidden;
+function guiaAbrir() {
+  ensureAudio(); closeAll();
+  if (P.playing || P.paused) stop();
+  if (FRESH0 && !S.id && !S.dirty) addToLib(S, S.name); else stash(); // lo que había queda en Mis beats
+  const vol = S.vol; S = blank(); S.vol = vol; S.name = 'Mi primer tema'; H.u = []; H.r = [];
+  applyAll(); saveNow();
+  Object.assign(GU, { k: 0, pr: null, H: pick(PROGS) });
+  $('#guia').hidden = false; guiaPintar();
+}
+function guiaCerrar(fin) {
+  $('#guia').hidden = true;
+  if (!fin) toast('Lo que armaste quedó. La guía está en el menú, arriba de todo.', 2600);
+}
+const guRow = (t) => S.pats[S.cur][t];
+function guGen(t) { pushUndo(); S.pats[S.cur][t] = genTrack(t, S.pats[S.cur], GU.H); mtClear(S.cur, t); fit2(S.cur); renderPads(); renderPats(); markEdit(); if (!P.playing) play(); }
+function guClear(t) { pushUndo(); S.pats[S.cur][t] = Array(STEPS).fill(0); mtClear(S.cur, t); renderPads(); renderPats(); markEdit(); }
+function guRitmo(n) {
+  const pr = presetByName(n); if (!pr) return;
+  GU.pr = n; loadPreset(pr);
+  for (let t = 4; t < NT; t++) S.pats[S.cur][t] = Array(STEPS).fill(0); // solo la batería: lo demás se arma en los pasos que siguen
+  mtClear(S.cur); GU.H = pick(PROGS); renderPads(true); renderPats(); markEdit();
+  if (!P.playing) play();
+}
+function guiaPintar() {
+  const k = GU.k, op = $('#guOp'), sig = $('#guSig'), at = $('#guAtras');
+  $('#guN').textContent = k < 4 ? `PASO ${k + 1} DE 4` : 'LISTO';
+  [...$('#guDots').children].forEach((d, i) => d.classList.toggle('on', i <= k));
+  at.hidden = k === 0 || k === 4; sig.disabled = false;
+  let row = op; // con título, cada grupo va en una fila que se desliza al costado (ocupa menos alto en el teléfono)
+  const btn = (txt, on, fn, cls, sub) => { const b = document.createElement('button'); b.innerHTML = escH(txt) + (sub ? `<small>${escH(sub)}</small>` : ''); if (on) b.classList.add('on'); if (cls) b.classList.add(cls); b.addEventListener('click', () => { ensureAudio(); fn(); guiaPintar(); }); row.appendChild(b); return b; };
+  const lbl = (txt) => { const x = document.createElement('span'); x.className = 'gu-lbl'; x.textContent = txt; op.appendChild(x); row = document.createElement('div'); row.className = 'gu-row'; op.appendChild(row); };
+  op.innerHTML = '';
+  if (k === 0) {
+    $('#guT').textContent = 'El ritmo'; $('#guP').textContent = 'Elegí una batería. Suena enseguida: probá varias hasta que una te guste.';
+    GU_RITMOS.filter(presetByName).forEach(n => btn(n, GU.pr === n, () => guRitmo(n), '', presetByName(n).bpm + ''));
+    sig.textContent = 'Siguiente'; sig.disabled = !GU.pr;
+  } else if (k === 1) {
+    if (!guRow(4).some(Boolean)) guGen(4);
+    $('#guT').textContent = 'El bajo'; $('#guP').textContent = 'Elegí cómo suena el tema (el ambiente) y tocá Otra idea hasta que el bajo te guste.';
+    lbl('AMBIENTE');
+    MOODS.forEach(m => btn(m.n, S.scale === m.sc, () => { pushUndo(); S.scale = m.sc; AMB.asked.add(S.cur); renderPads(); renderTone(); markEdit(); }));
+    lbl('BAJO');
+    btn('Otra idea', false, () => guGen(4), 'idea');
+    btn('Sin bajo', !guRow(4).some(Boolean), () => guClear(4));
+    sig.textContent = 'Siguiente';
+  } else if (k === 2) {
+    if (!guRow(7).some(Boolean)) guGen(7);
+    $('#guT').textContent = 'La melodía'; $('#guP').textContent = 'Elegí con qué suena y tocá Otra idea para escuchar otra. Los acordes le dan más cuerpo.';
+    lbl('SUENA CON');
+    VOICES[7].forEach((v, i) => btn(v.n, effSt(7) === i, () => { pushUndo(); S.st[7] = i; S.lay[7] &= ~(1 << i); renderTracks(); bankWarm(); markEdit(); playTrack(7, null, 1, 5, .4); }));
+    lbl('MELODÍA');
+    btn('Otra idea', false, () => guGen(7), 'idea');
+    btn('Sin melodía', !guRow(7).some(Boolean), () => guClear(7));
+    btn(guRow(6).some(Boolean) ? 'Sacar acordes' : 'Sumar acordes', guRow(6).some(Boolean), () => (guRow(6).some(Boolean) ? guClear(6) : guGen(6)));
+    sig.textContent = 'Siguiente';
+  } else if (k === 3) {
+    $('#guT').textContent = 'Guardalo'; $('#guP').textContent = 'Ponele un nombre. Queda en Mis beats y lo podés seguir cambiando cuando quieras.';
+    const inp = document.createElement('input'); inp.maxLength = 60; inp.value = S.name; inp.setAttribute('aria-label', 'Nombre del tema'); op.appendChild(inp);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sig.click(); } });
+    sig.textContent = 'Guardar';
+  } else {
+    $('#guT').textContent = '¡Tu primer tema!'; $('#guP').textContent = `"${S.name}" quedó en Mis beats. Para seguir: una variación arma otra parte parecida, y AUTO junta las partes en una canción.`;
+    btn('Hacer una variación', false, () => makeVariation());
+    btn('Armar la canción (AUTO)', false, () => autoSong());
+    btn('Descargar', false, () => { guiaCerrar(true); openExport(); });
+    sig.textContent = 'Cerrar';
+  }
+}
+$('#guSig').addEventListener('click', () => {
+  if (GU.k === 3) {
+    const v = ($('#guOp input') || {}).value; S.name = (v || '').trim().slice(0, 60) || S.name; $('#name').value = S.name;
+    saveNow(); if (!S.id) { S.id = addToLib(S); S.dirty = false; saveNow(); }
+    syncDrawer(); renderLib();
+  }
+  if (GU.k >= 4) return guiaCerrar(true);
+  GU.k++; guiaPintar();
+});
+$('#guAtras').addEventListener('click', () => { if (GU.k > 0) { GU.k--; guiaPintar(); } });
+$('#guX').addEventListener('click', () => guiaCerrar(GU.k >= 4));
+$('#inGuia').addEventListener('click', guiaAbrir);
+$('#guiaMenu').addEventListener('click', guiaAbrir);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && guOpen() && !document.querySelector('.modal.on')) { e.preventDefault(); guiaCerrar(GU.k >= 4); } });
+
 /* ================= instalar como app =================
    En Android (y en Chrome o Edge de la compu) el navegador avisa que se puede instalar y el botón abre su ventana.
    En iPhone y iPad no hay ventana: el botón muestra los pasos para agregarla a la pantalla de inicio.
@@ -8207,6 +8329,24 @@ else if (!store.get(LS_PREF + '.seen1')) { store.set(LS_PREF + '.seen1', 1); set
   if (bad.length) setTimeout(() => toast(`El plugin ${bad.map(r => r.n).join(', ')} no se pudo cargar. Está en el menú, en Plugins.`, 4600), 1400);
   else if (PLG.miss.size) setTimeout(plugMissToast, 1400);
 }
+// plugins instalados desde la lista: con internet, se fija si el archivo del repo cambió y guarda la versión nueva
+// (se usa la próxima vez que se abre GREENPAD). Los que se prueban desde un archivo propio no se tocan.
+setTimeout(async () => {
+  if (PLG.safe || !navigator.onLine || location.protocol === 'file:') return;
+  const hechos = [];
+  for (const e of plugStored()) {
+    if (e.src !== 'repo' || typeof e.file !== 'string' || !/^[\w.-]+\.js$/.test(e.file)) continue;
+    try {
+      const r = await fetch('plugins/' + e.file, { cache: 'no-store' }); if (!r.ok) continue;
+      const code = await r.text(); if (!code || code === e.code) continue;
+      const d = plugRun(code); if (d.id !== plugId(e.id)) continue;
+      const l = plugStored(), x = l.find(y => plugId(y.id) === d.id && y.src === 'repo'); if (!x) continue;
+      Object.assign(x, { code, v: d.v || x.v, t: Date.now() });
+      if (store.set(LS_PLUG, l)) hechos.push(`${d.n} v${d.v}`);
+    } catch {}
+  }
+  if (hechos.length) toast(`Plugins al día: ${hechos.join(', ')}. ${hechos.length > 1 ? 'Se usan' : 'Se usa'} la próxima vez que abras GREENPAD.`, 4200);
+}, 5000);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 
 // sin zoom con dos dedos (iPhone y iPad no respetan user-scalable=no)

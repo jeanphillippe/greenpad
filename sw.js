@@ -2,7 +2,7 @@
 // No hace falta tocar VERSION en cada cambio: las páginas van por red primero (cada visita con internet trae la
 // última) y la app abierta se fija sola si el index.html publicado cambió. VERSION es el nombre de la caché:
 // subilo solo cuando cambies este archivo, para que se renueve todo lo guardado.
-const VERSION = 'greenpad-v1.32.0';
+const VERSION = 'greenpad-v1.33.0';
 const CACHE = VERSION;
 const SOUNDS = 'greenpad-sonidos-v1'; // las grabaciones de Banda (no cambian entre versiones)
 // lo justo para abrir sin conexión. El resto (mini.html, plugins.html, el conversor a MP3) se guarda la primera vez que se usa.

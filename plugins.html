@@ -655,6 +655,22 @@ function render() {
   }
 }
 render();
+// los instalados de la lista que tienen una versión nueva se actualizan solos (los de prueba, desde un archivo propio, no)
+(async () => {
+  if (!navigator.onLine) return;
+  let n = 0;
+  for (const p of PLUGINS) {
+    const cur = p.incluido ? null : find(p, installed());
+    if (!cur || cur.src === 'archivo' || !txt(p.version, 12) || cur.v === txt(p.version, 12)) continue;
+    try {
+      const { id, code, v } = await fetchPlugin(p);
+      const list = installed().filter(x => plugId(x.id) !== id && x.file !== p.archivo);
+      list.push(Object.assign({}, cur, { id, code, v: v || txt(p.version, 12), file: p.archivo, src: 'repo', t: Date.now() }));
+      if (store.set(LS_PLUG, list)) n++;
+    } catch {}
+  }
+  if (n) { toast(n === 1 ? 'Se actualizó 1 plugin a su versión nueva.' : `Se actualizaron ${n} plugins a su versión nueva.`); render(); }
+})();
 addEventListener('storage', (e) => { if (e.key === LS_PLUG || e.key === LS_OFF) render(); });
 addEventListener('pageshow', render);
 })();
