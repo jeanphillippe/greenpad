@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plugins · GREENPAD</title>
-<meta name="description" content="Plugins para GREENPAD: instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes lo usan. También cómo hacer el tuyo.">
+<title>Plugins · PAMPAD</title>
+<meta name="description" content="Plugins para PAMPAD: instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes lo usan. También cómo hacer el tuyo.">
 <meta name="theme-color" content="#0f1612">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -156,13 +156,13 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="index.html" aria-label="GREENPAD, volver a la app">GREEN<span>PAD</span></a>
-    <a class="btn" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a GREENPAD</span></a>
+    <a class="logo" href="index.html" aria-label="PAMPAD, volver a la app">PAM<span>PAD</span></a>
+    <a class="btn" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a PAMPAD</span></a>
   </header>
 
   <div class="hero">
     <span class="lbl">Plugins</span>
-    <h1>Sumale cosas a <em>GREENPAD</em></h1>
+    <h1>Sumale cosas a <em>PAMPAD</em></h1>
     <p class="lead">Instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes lo usan. Se instalan con un toque y quedan guardados en tu equipo.</p>
     <div class="row">
       <a class="btn pri" href="#catalogo">Ver los plugins</a>
@@ -179,7 +179,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
   <section id="catalogo">
     <h2>Plugins disponibles</h2>
-    <p class="sub">Instalá los que quieras. Después se prenden, apagan o quitan desde el menú de GREENPAD, en Plugins.</p>
+    <p class="sub">Instalá los que quieras. Después se prenden, apagan o quitan desde el menú de PAMPAD, en Plugins.</p>
     <div class="filt" id="filt" role="tablist" aria-label="Filtrar por tipo"></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -188,7 +188,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <h2>Cómo se usan</h2>
     <ol class="steps">
       <li><b>Instalá</b> el plugin desde esta página. Queda guardado en este equipo y sigue andando sin conexión.</li>
-      <li><b>Volvé a GREENPAD.</b> Los instrumentos aparecen al mantener apretado el ícono de cada uno, las perillas y botones en las bandejas (debajo de los dos canales), los visuales en Descargar, en el estilo del video, y las herramientas en el menú, en Herramientas.</li>
+      <li><b>Volvé a PAMPAD.</b> Los instrumentos aparecen al mantener apretado el ícono de cada uno, las perillas y botones en las bandejas (debajo de los dos canales), los visuales en Descargar, en el estilo del video, y las herramientas en el menú, en Herramientas.</li>
       <li><b>Administralos</b> desde el menú, en Plugins: ahí se prenden, se apagan o se quitan.</li>
     </ol>
   </section>
@@ -199,15 +199,15 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <ol class="steps">
       <li><b>Copiá las instrucciones</b> de abajo y pegalas en la IA que uses.</li>
       <li><b>Abajo de todo, contá qué querés</b> con tus palabras. Por ejemplo: "un bombo de reggaetón más grave" o "un visual con fuegos artificiales que exploten con la caja".</li>
-      <li><b>Guardá lo que te devuelve</b> como <code>mi-plugin.js</code> y probalo: en GREENPAD, menú, Plugins, <b>Probar un plugin propio</b>. Si algo falla, pasale el error a la IA.</li>
+      <li><b>Guardá lo que te devuelve</b> como <code>mi-plugin.js</code> y probalo: en PAMPAD, menú, Plugins, <b>Probar un plugin propio</b>. Si algo falla, pasale el error a la IA.</li>
     </ol>
 
     <div class="prompt">
       <div class="ph"><div><b>Instrucciones para la IA</b><small>Todo lo que necesita saber, en un solo texto</small></div><button class="btn pri" id="copyPrompt" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 5V3.8A1.3 1.3 0 009.2 2.5H3.8a1.3 1.3 0 00-1.3 1.3v5.4a1.3 1.3 0 001.3 1.3H5"/></svg>Copiar</button></div>
-      <pre id="promptTxt" tabindex="0">Escribí un plugin para GREENPAD, una caja de ritmos web (16 pasos, 8 instrumentos, tracks A a H). Devolvé UN solo archivo .js completo, listo para guardar, y después explicá en 2 o 3 líneas cómo probarlo. Respondé en mi idioma. Si algo de lo que pido no se puede con lo de abajo, decilo y proponé lo más parecido.
+      <pre id="promptTxt" tabindex="0">Escribí un plugin para PAMPAD, una caja de ritmos web (16 pasos, 8 instrumentos, tracks A a H). Devolvé UN solo archivo .js completo, listo para guardar, y después explicá en 2 o 3 líneas cómo probarlo. Respondé en mi idioma. Si algo de lo que pido no se puede con lo de abajo, decilo y proponé lo más parecido.
 
 REGLAS
-- Todo va en: GREENPAD.plugin({ id, nombre, autor, version: &#x27;1.0&#x27;, tipo, descripcion, setup(gp) { ... } })
+- Todo va en: PAMPAD.plugin({ id, nombre, autor, version: &#x27;1.0&#x27;, tipo, descripcion, setup(gp) { ... } })
   id: minúsculas, sin espacios. tipo: &#x27;sonido&#x27;, &#x27;bandeja&#x27;, &#x27;visual&#x27; o &#x27;herramienta&#x27;. Un plugin puede sumar varias cosas.
 - Solo JavaScript del navegador y Web Audio. Sin librerías, sin pedir nada a internet, sin guardar ni leer datos de la persona. Código legible y comentado.
 - El sonido se conecta a `salida` (nunca a ctx.destination) y se programa con el tiempo `t` (nada de setTimeout). Todo oscilador o fuente que arranca tiene su stop.
@@ -235,7 +235,7 @@ gp.instrumento(pista, { id, nombre, detalle, tocar(ctx, salida, t, fuerza, nota,
 gp.visual({ id, nombre, detalle, dibujar(g, v) })
 - dibujar se llama 30 veces por segundo. g: contexto 2D de un canvas de 720 x 1280. Para 3D se puede usar WebGL en un canvas propio y pasarlo con g.drawImage.
 - v: W, H, ahora y dur (segundos), pulsos (tiempo en negras), bombo y caja (0 a 1, saltan a 1 en cada golpe y bajan solos), graves, medios, niveles (8 valores, uno por instrumento), bandas(n) (n valores 0 a 1, de graves a agudos), frecuencias y onda (0 a 255), color, color2, colores, paso (0 a 15), track (letra), titulo, bpm, memoria (objeto que se conserva entre cuadros).
-- El logo de GREENPAD se dibuja solo abajo; logo: false lo saca.
+- El logo de PAMPAD se dibuja solo abajo; logo: false lo saca.
 
 4. HERRAMIENTA (tipo &#x27;herramienta&#x27;)
 - gp.herramienta({ id, nombre, detalle, abrir() }): un botón en el menú, en Herramientas.
@@ -246,14 +246,14 @@ gp.visual({ id, nombre, detalle, dibujar(g, v) })
 - Tocar y grabar: gp.enVivo(pista, nota) toca como el ícono (y queda en la grilla si gp.grabarEnVivo(true) está prendido); gp.play(); gp.parar(); gp.modoCancion(true o false); gp.marcarDeshacer() guarda el estado para que gp.deshacer() vuelva ahí (gp.rehacer() lo vuelve a hacer); gp.alTiempo(pista) acomoda lo grabado en vivo justo en los pasos.
 - Tracks y sonido: gp.siguiente(letra, copiarSonido) (el track que entra al terminar el compás); gp.estilos(pista) da [{ indice, nombre }]; gp.estiloDe(pista); gp.elegirEstilo(pista, indice).
 - Canción y nombre: gp.ponerCancion([{ track, veces }], prender); gp.sumarACancion(letra, veces); gp.guardarComo(nombre) (guarda en Mis beats).
-- Micrófono: gp.grabar(1 a 5) y gp.pararGrabacion(cancelar, callado); gp.ultimaGrabacion() da { numero, recorte, dur }; gp.misGrabaciones() (promesa con [true, false...]); gp.tocarGrabacion(numero); gp.usarGrabacion(numero, pista) (la pone como sonido de ese instrumento).
+- Micrófono: gp.grabar(1 a 5) y gp.pararGrabacion(cancelar, callado); gp.ultimaGrabacion() da { numero, recorte, dur }; gp.misGrabaciones() (promesa con [true, false...]); gp.tocarGrabacion(numero); gp.usarGrabacion(numero, pista, donde) (la pone como sonido de ese instrumento; donde: otro track 'B', varios ['A','C'] o 'todos'); gp.grabacionDe(pista, letra) (qué grabación suena ahí: 1 a 5, 0 ninguna); gp.ondaGrabacion(numero, barras) (su forma, de 0 a 1); gp.abrirGrabaciones(numero) (abre el editor).
 - Efectos de todo el tema: gp.efectos() da { reverb, eco, lofi, vinilo, filtro }; gp.efectos({ filtro: -0.5 }) cambia los que vengan (filtro de -1 solo graves a 1 solo agudos, 0 apagado).
 - Lo grabado con gp.enVivo queda en el paso más cercano pero suena en el momento exacto en que se tocó.
 - Marcas: gp.marcar(pista, paso, tipo), gp.marcarTrack(letra, tipo), gp.limpiarMarcas(); se dibujan con gp.estilo usando .pad[data-guia] y .pb[data-guia].
 
 PARA TODOS
 - gp.cuando(evento, fn): &#x27;paso&#x27; ({ paso, track }), &#x27;play&#x27;, &#x27;stop&#x27;, &#x27;toque&#x27; ({ pista, paso, valor, antes, track }), &#x27;track&#x27; ({ track }), &#x27;cambio&#x27;.
-- gp.tocar(pista, nota): toca un instrumento de GREENPAD. gp.aviso(texto): un cartel corto. gp.estado(): tempo, si suena, track y nombre (después de setup).
+- gp.tocar(pista, nota): toca un instrumento de PAMPAD. gp.aviso(texto): un cartel corto. gp.estado(): tempo, si suena, track y nombre (después de setup).
 - Audios propios: const s = gp.sonido(&#x27;plugins/&lt;id&gt;/golpe.mp3&#x27;) en setup, y gp.tocarSonido(ctx, salida, t, fuerza, s, { velocidad }).
 
 LO QUE QUIERO:
@@ -271,8 +271,8 @@ LO QUE QUIERO:
     <div class="doc">
       <div>
         <h3>1. La forma del archivo</h3>
-        <p>Todo va dentro de una llamada a <code>GREENPAD.plugin</code>. Los datos de arriba son los que se muestran en esta página y en el menú. En <code>setup</code> se registra lo que el plugin suma, usando el objeto <code>gp</code>.</p>
-<pre><code>GREENPAD.plugin({
+        <p>Todo va dentro de una llamada a <code>PAMPAD.plugin</code>. Los datos de arriba son los que se muestran en esta página y en el menú. En <code>setup</code> se registra lo que el plugin suma, usando el objeto <code>gp</code>.</p>
+<pre><code>PAMPAD.plugin({
   id: 'mi-plugin',          <span class="c">// en minúsculas, sin espacios. No se cambia más</span>
   nombre: 'Mi plugin',
   autor: 'Tu nombre',
@@ -315,7 +315,7 @@ LO QUE QUIERO:
           <tr><td><code>info</code></td><td>Un séptimo dato, opcional: <code>{ bpm, paso }</code>, el tempo y cuánto dura un paso en segundos. Sirve para redobles y ecos a tiempo (con <code>enVivo: true</code> en la batería).</td></tr>
         </table></div>
         <p style="margin-top:10px">En caja, hi-hat y percu el sonido se arma una vez y después se repite, para que el teléfono no se trabe. Si el tuyo tiene que armarse en cada golpe, agregá <code>enVivo: true</code>.</p>
-        <p><b>Con las grabaciones de GREENPAD.</b> Un plugin puede usar los instrumentos grabados que ya trae la app (guitarras, bajo, piano, batería, percusión) y pasarlos por sus propios efectos. Se avisa cuáles con <code>usa</code>, así se bajan antes de sonar:</p>
+        <p><b>Con las grabaciones de PAMPAD.</b> Un plugin puede usar los instrumentos grabados que ya trae la app (guitarras, bajo, piano, batería, percusión) y pasarlos por sus propios efectos. Se avisa cuáles con <code>usa</code>, así se bajan antes de sonar:</p>
 <pre><code>gp.instrumento('GT', {
   id: 'octavada', nombre: 'Octavada', detalle: 'Eléctrica con su octava',
   usa: ['gt_electrica'],
@@ -403,12 +403,12 @@ LO QUE QUIERO:
           <tr><td><code>niveles</code></td><td>8 valores, uno por instrumento (en el orden de las pistas): 1 cuando suena, y se va apagando.</td></tr>
           <tr><td><code>bandas(n)</code></td><td>Devuelve <code>n</code> valores de 0 a 1, de graves a agudos (de 2 a 64).</td></tr>
           <tr><td><code>frecuencias</code>, <code>onda</code></td><td>Los datos crudos del sonido (de 0 a 255), por si hacen falta.</td></tr>
-          <tr><td><code>color</code>, <code>color2</code>, <code>colores</code></td><td>Los colores de la parte que suena y la paleta de GREENPAD.</td></tr>
+          <tr><td><code>color</code>, <code>color2</code>, <code>colores</code></td><td>Los colores de la parte que suena y la paleta de PAMPAD.</td></tr>
           <tr><td><code>paso</code>, <code>track</code></td><td>El paso (0 a 15) y la letra del track que suena.</td></tr>
           <tr><td><code>titulo</code>, <code>bpm</code></td><td>El nombre del tema y el tempo.</td></tr>
           <tr><td><code>memoria</code></td><td>Un objeto vacío que se conserva de un cuadro al otro, para guardar partículas, posiciones o lo que haga falta.</td></tr>
         </table></div>
-        <p style="margin-top:10px">El logo de GREENPAD se dibuja solo, abajo. Con <code>logo: false</code> no aparece.</p>
+        <p style="margin-top:10px">El logo de PAMPAD se dibuja solo, abajo. Con <code>logo: false</code> no aparece.</p>
       </div>
 
       <div class="k-herramienta">
@@ -463,7 +463,10 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.guardarComo(nombre)</code></td><td>Le pone nombre al tema y lo guarda en Mis beats. Devuelve el nombre que quedó.</td></tr>
           <tr><td><code>gp.misGrabaciones()</code></td><td>Promesa con cuáles de las 5 grabaciones tienen sonido: <code>[true, false, ...]</code>.</td></tr>
           <tr><td><code>gp.tocarGrabacion(numero)</code></td><td>Toca una grabación (de 1 a 5) una vez.</td></tr>
-          <tr><td><code>gp.usarGrabacion(numero, pista)</code></td><td>Pone esa grabación como sonido de un instrumento en el track que se edita (queda en el tema y sale en Descargar). Devuelve una promesa.</td></tr>
+          <tr><td><code>gp.usarGrabacion(numero, pista, donde)</code></td><td>Pone esa grabación como sonido de un instrumento en el track que se edita (queda en el tema y sale en Descargar). Con <code>donde</code> va en otro track (<code>'B'</code>), en varios (<code>['A', 'C']</code>) o en <code>'todos'</code>. Devuelve una promesa.</td></tr>
+          <tr><td><code>gp.grabacionDe(pista, letra)</code></td><td>Qué grabación (1 a 5) suena en ese instrumento, en el track que se edita o en el de la letra. 0 si ninguna.</td></tr>
+          <tr><td><code>gp.ondaGrabacion(numero, barras)</code></td><td>La forma de una grabación para dibujarla: una lista de barras de 0 a 1 (null si está vacía).</td></tr>
+          <tr><td><code>gp.abrirGrabaciones(numero)</code></td><td>Abre el editor de grabaciones (trozos, efectos y tono) en esa grabación.</td></tr>
           <tr><td><code>gp.pararGrabacion(cancelar, callado)</code></td><td>Con <code>cancelar</code> en <code>true</code>, termina de grabar sin guardar (no pisa la que había). Con <code>callado</code>, sin cartel.</td></tr>
           <tr><td><code>gp.ultimaGrabacion()</code></td><td>La última grabación guardada: <code>{ numero, recorte, dur }</code> (<code>recorte</code>: segundos de silencio que se sacaron al principio, para ubicarla en el tiempo).</td></tr>
           <tr><td><code>gp.efectos({...})</code></td><td>Los efectos de todo el tema: <code>{ reverb, eco, lofi, vinilo, filtro }</code> (de 0 a 1; vinilo sí o no; filtro de -1, solo graves, a 1, solo agudos, con 0 apagado). Sin datos devuelve cómo están; con datos cambia los que vengan. Quedan guardados con el tema y salen en Descargar.</td></tr>
@@ -477,7 +480,7 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.cuando('paso', fn)</code></td><td>Avisa en cada paso que suena: <code>fn({ paso, track })</code>. También hay <code>'play'</code> y <code>'stop'</code>.</td></tr>
           <tr><td><code>gp.ruido()</code></td><td>Un segundo de ruido blanco, para platillos, soplidos y golpes.</td></tr>
           <tr><td><code>gp.sonido(url)</code></td><td>Carga un archivo de audio. Se usa con <code>gp.tocarSonido</code>.</td></tr>
-          <tr><td><code>gp.tocar(pista, nota)</code></td><td>Toca un instrumento de GREENPAD, con el estilo que tenga elegido.</td></tr>
+          <tr><td><code>gp.tocar(pista, nota)</code></td><td>Toca un instrumento de PAMPAD, con el estilo que tenga elegido.</td></tr>
           <tr><td><code>gp.aviso(texto)</code></td><td>Muestra un cartel corto abajo.</td></tr>
           <tr><td><code>gp.estado()</code></td><td>Tempo, si está sonando, track y nombre del tema. Se usa después de <code>setup</code>, no adentro.</td></tr>
         </table></div>
@@ -486,7 +489,7 @@ requestAnimationFrame(cuadro);</code></pre>
       <div>
         <h3>7. Probarlo</h3>
         <ul>
-          <li>Abrí GREENPAD, menú, <b>Plugins</b>, <b>Probar un plugin propio (.js)</b> y elegí tu archivo. La página se recarga con el plugin puesto.</li>
+          <li>Abrí PAMPAD, menú, <b>Plugins</b>, <b>Probar un plugin propio (.js)</b> y elegí tu archivo. La página se recarga con el plugin puesto.</li>
           <li>Cada vez que cambies el archivo, cargalo de nuevo: reemplaza al anterior.</li>
           <li>Si algo falla, el menú muestra el error al lado del plugin. Si la página queda rota, abrila con <code>?sinplugins</code> al final de la dirección y quitalo.</li>
           <li>Probá también Descargar (audio y video): tiene que sonar igual que en vivo.</li>
@@ -524,29 +527,30 @@ requestAnimationFrame(cuadro);</code></pre>
         "tipo" es sonido, bandeja, visual o herramienta. El "id" no se escribe: sale del propio archivo.
      3. Si más adelante el plugin cambia, subí el número de "version": a quien lo tenga instalado
         le aparece el botón Actualizar.
-   incluido: true marca los que vienen prendidos con GREENPAD (los que se cargan en index.html, en PLUG_BASE).
-   Esos no se instalan: se apagan desde el menú de GREENPAD, en Plugins.
+   incluido: true marca los que vienen prendidos con PAMPAD (los que se cargan en index.html, en PLUG_BASE).
+   Esos no se instalan: se apagan desde el menú de PAMPAD, en Plugins.
    ========================================================================================== */
 const PLUGINS = [
-  { archivo: 'guitarra.js', incluido: true, tipo: 'sonido',  nombre: 'Guitarra',      autor: 'GREENPAD', version: '1.0', descripcion: 'Guitarras de verdad con pedales: crunch, metal, wah, chorus, trémolo, arpegio, 12 cuerdas, rasgueo eléctrico y solo con vibrato. Trae ejemplos que las combinan.' },
-  { archivo: 'tuchacha.js', incluido: true, tipo: 'sonido',  nombre: 'Tu Cha Cha',    autor: 'GREENPAD', version: '1.0', descripcion: 'Funk brasileño: tum, cha, atabaques, agogô, lata, grave distorsionado, golpe de orquesta y puntito. Con los ritmos tum cha cha ya armados en Ejemplos.' },
-  { archivo: 'boombap.js', incluido: true, tipo: 'sonido',  nombre: 'Boom Bap',      autor: 'GREENPAD', version: '1.0', descripcion: 'Hip hop de los 90: bombo y caja polvorientos, hi-hat crujiente, scratch, bajo redondo, piano eléctrico y el silbido agudo del G-funk.' },
-  { archivo: 'trap.js', incluido: true, tipo: 'sonido',  nombre: 'Trap',          autor: 'GREENPAD', version: '1.0', descripcion: 'Bombo corto, clap, hi-hat que redobla solo, un 808 que resbala de nota en nota, cuerdas cortas y campana oscura.' },
-  { archivo: 'arcade.js',    tipo: 'sonido',  nombre: 'Arcade',        autor: 'GREENPAD', version: '1.0', descripcion: 'Una consola de 8 bits completa: batería de ruido, bajo de triángulo, acordes en arpegio rápido y melodía de onda cuadrada con vibrato.' },
-  { archivo: 'djkit.js',     tipo: 'bandeja', nombre: 'DJ Kit',        autor: 'GREENPAD', version: '2.1', descripcion: 'Micrófono en vivo con tres voces (limpia, con eco y robot), dos botones para grabar encima de las grabaciones 1 y 2, bocina, sirena, láser, subida, bomba y scratch con eco de dub, y las perillas bombeo, jet y radio.' },
-  { archivo: 'envivo.js',    tipo: 'bandeja', nombre: 'En vivo',       autor: 'GREENPAD', version: '1.0', descripcion: 'Seis botones para mantener apretados sobre toda la mezcla: corte en 1/8 y 1/16, freno de cinta, filtro que cierra, filtro que sube y un eco que atrapa lo que suena.' },
-  { archivo: 'cassette.js',  tipo: 'visual',  nombre: 'Cassette',      autor: 'GREENPAD', version: '1.0', descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.' },
-  { archivo: 'onda.js',      tipo: 'herramienta', nombre: 'Onda',     autor: 'GREENPAD', version: '1.0', descripcion: 'La onda de lo que suena, sobre la barra de la canción, mientras armás el tema. Corre al ritmo del tempo, con el color de cada track, y también muestra los golpes que vas probando en la grilla.' },
-  { archivo: 'shadow.js',    tipo: 'herramienta', nombre: 'Shadow',   autor: 'GREENPAD', version: '1.1', descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca en el centro qué botones tocar. Al tocarlos pone la nota exacta, con su altura, y avisa qué track sigue. El original queda guardado hasta que salgas.' },
-  { archivo: 'boombox.js',   tipo: 'visual',  nombre: 'Boombox',       autor: 'GREENPAD', version: '1.0', descripcion: 'Un radiograbador de los 80: parlantes que empujan con el bombo, cassette que gira, dial que avanza con el tema y luces que siguen al sonido.' },
-  { archivo: 'liquida.js',   tipo: 'visual',  nombre: 'Liquid A',      autor: 'GREENPAD', version: '4.0', descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.' },
-  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Mano',     autor: 'GREENPAD', version: '4.3', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un solo botón LOOP que graba mientras lo mantenés (y sigue en el track siguiente si dura más de un compás), los tracks con el nombre de su parte, BORRAR para corregir una parte sin ver la grilla, deshacer y rehacer, 3 sonidos propios con el micrófono y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
+  { archivo: 'guitarra.js', incluido: true, tipo: 'sonido',  nombre: 'Guitarra',      autor: 'PAMPAD', version: '1.0', descripcion: 'Guitarras de verdad con pedales: crunch, metal, wah, chorus, trémolo, arpegio, 12 cuerdas, rasgueo eléctrico y solo con vibrato. Trae ejemplos que las combinan.' },
+  { archivo: 'tuchacha.js', incluido: true, tipo: 'sonido',  nombre: 'Tu Cha Cha',    autor: 'PAMPAD', version: '1.0', descripcion: 'Funk brasileño: tum, cha, atabaques, agogô, lata, grave distorsionado, golpe de orquesta y puntito. Con los ritmos tum cha cha ya armados en Ejemplos.' },
+  { archivo: 'boombap.js', incluido: true, tipo: 'sonido',  nombre: 'Boom Bap',      autor: 'PAMPAD', version: '1.0', descripcion: 'Hip hop de los 90: bombo y caja polvorientos, hi-hat crujiente, scratch, bajo redondo, piano eléctrico y el silbido agudo del G-funk.' },
+  { archivo: 'trap.js', incluido: true, tipo: 'sonido',  nombre: 'Trap',          autor: 'PAMPAD', version: '1.0', descripcion: 'Bombo corto, clap, hi-hat que redobla solo, un 808 que resbala de nota en nota, cuerdas cortas y campana oscura.' },
+  { archivo: 'arcade.js',    tipo: 'sonido',  nombre: 'Arcade',        autor: 'PAMPAD', version: '1.0', descripcion: 'Una consola de 8 bits completa: batería de ruido, bajo de triángulo, acordes en arpegio rápido y melodía de onda cuadrada con vibrato.' },
+  { archivo: 'djkit.js',     tipo: 'bandeja', nombre: 'DJ Kit',        autor: 'PAMPAD', version: '2.1', descripcion: 'Micrófono en vivo con tres voces (limpia, con eco y robot), dos botones para grabar encima de las grabaciones 1 y 2, bocina, sirena, láser, subida, bomba y scratch con eco de dub, y las perillas bombeo, jet y radio.' },
+  { archivo: 'envivo.js',    tipo: 'bandeja', nombre: 'En vivo',       autor: 'PAMPAD', version: '1.0', descripcion: 'Seis botones para mantener apretados sobre toda la mezcla: corte en 1/8 y 1/16, freno de cinta, filtro que cierra, filtro que sube y un eco que atrapa lo que suena.' },
+  { archivo: 'cassette.js',  tipo: 'visual',  nombre: 'Cassette',      autor: 'PAMPAD', version: '1.0', descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.' },
+  { archivo: 'onda.js',      tipo: 'herramienta', nombre: 'Onda',     autor: 'PAMPAD', version: '1.0', descripcion: 'La onda de lo que suena, sobre la barra de la canción, mientras armás el tema. Corre al ritmo del tempo, con el color de cada track, y también muestra los golpes que vas probando en la grilla.' },
+  { archivo: 'shadow.js',    tipo: 'herramienta', nombre: 'Shadow',   autor: 'PAMPAD', version: '1.1', descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca en el centro qué botones tocar. Al tocarlos pone la nota exacta, con su altura, y avisa qué track sigue. El original queda guardado hasta que salgas.' },
+  { archivo: 'grabadora.js', tipo: 'herramienta', nombre: 'Grabadora', autor: 'PAMPAD', version: '1.0', descripcion: 'Las 5 grabaciones del micrófono siempre a mano abajo de la grilla: mantené un número para grabar, tocalo para escuchar y tocá un instrumento para usarla, en este track o en todos los tracks. Ideal para temas largos.' },
+  { archivo: 'boombox.js',   tipo: 'visual',  nombre: 'Boombox',       autor: 'PAMPAD', version: '1.0', descripcion: 'Un radiograbador de los 80: parlantes que empujan con el bombo, cassette que gira, dial que avanza con el tema y luces que siguen al sonido.' },
+  { archivo: 'liquida.js',   tipo: 'visual',  nombre: 'Liquid A',      autor: 'PAMPAD', version: '4.0', descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.' },
+  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Mano',     autor: 'PAMPAD', version: '4.3', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un solo botón LOOP que graba mientras lo mantenés (y sigue en el track siguiente si dura más de un compás), los tracks con el nombre de su parte, BORRAR para corregir una parte sin ver la grilla, deshacer y rehacer, 3 sonidos propios con el micrófono y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
 ];
 
 /* Adónde va el botón "Mandar mi plugin": el correo, el asunto y el texto con el que arranca el mail */
 const ENVIAR = 'hello@jeanphillippe.com';
-const ASUNTO = 'Plugin para GREENPAD';
-const TEXTO = 'Hola, te mando mi plugin para GREENPAD.\n\nNombre del plugin:\nQué hace (una línea):\nMi nombre o apodo:\n\n(Adjunto el archivo .js)';
+const ASUNTO = 'Plugin para PAMPAD';
+const TEXTO = 'Hola, te mando mi plugin para PAMPAD.\n\nNombre del plugin:\nQué hace (una línea):\nMi nombre o apodo:\n\n(Adjunto el archivo .js)';
 
 /* ============================== de acá para abajo no hace falta tocar ============================== */
 (() => {
@@ -562,7 +566,7 @@ const plugId = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^
 const txt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const installed = () => { const l = store.get(LS_PLUG); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && typeof x.code === 'string') : []; };
 
-// mismo tema (oscuro o claro) que se eligió en GREENPAD
+// mismo tema (oscuro o claro) que se eligió en PAMPAD
 const pref = store.get(LS_PREF);
 if (pref && pref.theme === 'day') { document.documentElement.dataset.theme = 'day'; document.querySelector('meta[name="theme-color"]').content = '#e7ece8'; }
 $('#sendBtn').href = `mailto:${ENVIAR}?subject=${encodeURIComponent(ASUNTO)}&body=${encodeURIComponent(TEXTO)}`; $('#sendBtn').removeAttribute('target');
@@ -585,20 +589,20 @@ let toastT = 0;
 })();
 function toast(msg, link) {
   const t = $('#toast'); t.textContent = msg;
-  if (link) { const a = document.createElement('a'); a.href = 'index.html'; a.textContent = 'Abrir GREENPAD'; t.appendChild(a); }
+  if (link) { const a = document.createElement('a'); a.href = 'index.html'; a.textContent = 'Abrir PAMPAD'; t.appendChild(a); }
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), link ? 6000 : 3200);
 }
 
-// lee el archivo del plugin y saca su id (el archivo llama a GREENPAD.plugin({...}); acá no se ejecuta su setup)
+// lee el archivo del plugin y saca su id (el archivo llama a PAMPAD.plugin({...}); acá no se ejecuta su setup)
 let captured = null;
-window.GREENPAD = { version: 1, plugin(def) { captured = def; } };
+window.PAMPAD = window.GREENPAD = { version: 1, plugin(def) { captured = def; } };
 async function fetchPlugin(p) {
   const r = await fetch('plugins/' + p.archivo, { cache: 'no-store' });
   if (!r.ok) throw new Error('no encontré plugins/' + p.archivo);
   const code = await r.text();
   captured = null; new Function(code)();
   const d = captured; captured = null;
-  const id = plugId(d && d.id); if (!id) throw new Error('el archivo no llama a GREENPAD.plugin({...}) con un id');
+  const id = plugId(d && d.id); if (!id) throw new Error('el archivo no llama a PAMPAD.plugin({...}) con un id');
   return { id, code, v: txt(d.version, 12) };
 }
 const keyOf = (p) => plugId(p.id || p.archivo.replace(/\.js$/i, '')); // mientras no se instaló, se lo reconoce por el nombre del archivo
@@ -646,7 +650,7 @@ function render() {
     el.querySelector('.meta').textContent = [p.autor && 'de ' + p.autor, (cur && cur.v || p.version) && 'v' + (cur && cur.v || p.version), cur && (cur.on === false ? 'instalado, apagado' : 'instalado'), inc && (off ? 'apagado en este equipo' : 'prendido')].filter(Boolean).join(' · ');
     el.querySelector('.code').href = 'plugins/' + p.archivo;
     const b = el.querySelector('.btn'), acts = el.querySelector('.acts');
-    if (inc) { b.textContent = 'Viene con GREENPAD'; b.disabled = true; b.title = off ? 'Se prende desde el menú de GREENPAD, en Plugins' : 'Ya está prendido. Se apaga desde el menú de GREENPAD, en Plugins'; }
+    if (inc) { b.textContent = 'Viene con PAMPAD'; b.disabled = true; b.title = off ? 'Se prende desde el menú de PAMPAD, en Plugins' : 'Ya está prendido. Se apaga desde el menú de PAMPAD, en Plugins'; }
     else if (!cur) { b.classList.add('pri'); b.textContent = 'Instalar'; b.addEventListener('click', () => install(p, b)); }
     else if (txt(p.version, 12) && cur.v !== txt(p.version, 12)) {
       b.classList.add('pri'); b.textContent = 'Actualizar a v' + p.version; b.addEventListener('click', () => install(p, b));

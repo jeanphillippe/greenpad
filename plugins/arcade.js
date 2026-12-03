@@ -2,7 +2,7 @@
 GREENPAD.plugin({
   id: 'arcade',
   nombre: 'Arcade',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'sonido',
   descripcion: 'Una consola de 8 bits completa: batería de ruido, bajo de triángulo, acordes en arpegio rápido y melodía de onda cuadrada con vibrato.',

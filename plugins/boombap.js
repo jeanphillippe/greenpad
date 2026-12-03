@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'boombap',
   nombre: 'Boom Bap',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'sonido',
   descripcion: 'Hip hop de los 90: bombo y caja polvorientos, hi-hat crujiente, scratch, bajo redondo, piano eléctrico y el silbido agudo del G-funk.',

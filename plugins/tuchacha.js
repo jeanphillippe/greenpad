@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'tuchacha',
   nombre: 'Tu Cha Cha',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'sonido',
   descripcion: 'Funk brasileño: tum, cha, atabaques, agogô, lata, grave distorsionado, golpe de orquesta y puntito. Con los ritmos tum cha cha ya armados en Ejemplos.',

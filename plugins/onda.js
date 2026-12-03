@@ -6,7 +6,7 @@
 GREENPAD.plugin({
   id: 'onda',
   nombre: 'Onda',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'herramienta',
   descripcion: 'La onda de lo que suena, sobre la barra de la canción, con el color de cada track.',

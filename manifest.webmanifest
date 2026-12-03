@@ -1,6 +1,6 @@
 {
-  "name": "Greenpad",
-  "short_name": "Greenpad",
+  "name": "PAMPAD",
+  "short_name": "PAMPAD",
   "description": "Caja de ritmos y secuenciador con batería, bajo, guitarra, acordes y melodía. Funciona offline y guarda en el dispositivo.",
   "lang": "es",
   "start_url": "./mini.html",

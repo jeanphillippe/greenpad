@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<title>GREENPAD</title>
-<meta name="description" content="GREENPAD: armá canciones con batería, bajo, guitarras, piano y vientos grabados de verdad. Funciona offline y guarda tus temas en el dispositivo.">
+<title>PAMPAD</title>
+<meta name="description" content="PAMPAD: armá canciones con batería, bajo, guitarras, piano y vientos grabados de verdad. Funciona offline y guarda tus temas en el dispositivo.">
 <meta name="theme-color" content="#0f1612">
 <link rel="manifest" href="banda.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GREENPAD">
+<meta name="apple-mobile-web-app-title" content="PAMPAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
@@ -1068,7 +1068,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <div class="mp-sec mptools" id="mpTools"></div>
     </div>
     <div class="spacer"></div>
-    <div class="logo">GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
+    <div class="logo">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="grille gr" aria-hidden="true"></div>
     <div class="ambpop" id="ambPop" role="dialog" aria-label="Elegir ambiente" hidden></div>
   </header>
@@ -1077,7 +1077,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <span id="songTime">0:00</span>
     <div class="sgwrap"><div id="songTrk"></div></div>
     <div class="sgtools" id="songTools"></div>
-    <div class="logo logo-s">GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
+    <div class="logo logo-s">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="sgpop" id="songPop" hidden></div>
   </nav>
   <main id="stage"><div id="board" role="grid" aria-label="Secuenciador de 16 pasos"><div id="fx"></div></div><section id="dj" hidden aria-label="Bandejas"></section><section id="vid" hidden aria-label="Video">
@@ -1107,9 +1107,9 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menú">
-  <div class="dh"><b>GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></b><button class="rb" data-close aria-label="Cerrar menú"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+  <div class="dh"><b>PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></b><button class="rb" data-close aria-label="Cerrar menú"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
   <section id="instSec" hidden>
-    <button class="btn pri wide" id="instBtn">Instalar GREENPAD</button>
+    <button class="btn pri wide" id="instBtn">Instalar PAMPAD</button>
     <p class="hint" style="margin:8px 0 0">Queda como una app: se abre desde el inicio del teléfono, a pantalla completa y sin conexión.</p>
   </section>
   <section>
@@ -1171,12 +1171,12 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   </section>
   <section>
     <h3>Temas</h3>
-    <p class="hint" style="margin:0 0 10px">Temas hechos con GREENPAD por quienes lo usan. Se abren con un toque y los podés cambiar.</p>
+    <p class="hint" style="margin:0 0 10px">Temas hechos con PAMPAD por quienes lo usan. Se abren con un toque y los podés cambiar.</p>
     <a class="btn pri" href="temas.html">Escuchar temas de la comunidad</a>
   </section>
   <section>
     <h3>Plugins</h3>
-    <p class="hint" style="margin:0 0 10px">Instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes usan GREENPAD.</p>
+    <p class="hint" style="margin:0 0 10px">Instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes usan PAMPAD.</p>
     <a class="btn pri" id="plugGo" href="plugins.html">Ver todos los plugins</a>
     <ul id="plugs"></ul>
     <button class="btn wide" id="plugFile">Probar un plugin propio (.js)</button>
@@ -1196,9 +1196,9 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <div id="help" class="modal" aria-hidden="true">
   <div class="card">
     <h2>Cómo se usa</h2>
-    <p class="tips" style="margin-top:0"><b style="color:var(--cy)">GREEN<span style="color:var(--ink)">PAD</span>:</b> los instrumentos son grabaciones de verdad (batería, bajo, guitarras, piano, saxo, vibráfono y más). <b>DESTIEMPO</b> hace que cada golpe salga un poco corrido y con fuerza distinta, como tocado por una persona. SONIDO cambia todo el track a Banda, Acústico (con aire de sala), Noventa (grabación gastada) o Electro (los sintetizados).<br><br><b>Canción:</b> la barra de abajo de la cabecera es la línea de tiempo. Elegí un track y tocá <b>+</b> (o la tecla G) para sumarlo; cada bloque dice cuántas veces se repite. Tocá un bloque para elegirlo: aparecen botones para moverlo, repetirlo más o menos veces, duplicarlo o quitarlo, y Play arranca desde ahí. <b>AUTO</b> arma una canción con intro, verso y estribillo usando los tracks que tengan notas. Con <b>CANCIÓN</b> prendido (tecla L), Play toca el tema entero; mientras suena, tocar un bloque salta a ese bloque al terminar el compás. El botón de las flechas repite la canción; si está apagado, termina con el último compás y se frena.<br><br><b>Descargar</b> (botón verde de la flecha; en el teléfono, en el menú): elegí la canción completa o un track, y bajala como audio MP3, WAV o como video vertical 9:16 con visualización. El tema queda guardado en Mis beats con el título que pongas. El video tarda lo mismo que dura la canción.<br><br><b>No hace falta saber música.</b> Elegí un ejemplo del menú o tocá el dado para inventar un track, y después cambiá lo que quieras.<br><br>
+    <p class="tips" style="margin-top:0"><b style="color:var(--cy)">PAM<span style="color:var(--ink)">PAD</span>:</b> los instrumentos son grabaciones de verdad (batería, bajo, guitarras, piano, saxo, vibráfono y más). <b>DESTIEMPO</b> hace que cada golpe salga un poco corrido y con fuerza distinta, como tocado por una persona. SONIDO cambia todo el track a Banda, Acústico (con aire de sala), Noventa (grabación gastada) o Electro (los sintetizados).<br><br><b>Canción:</b> la barra de abajo de la cabecera es la línea de tiempo. Elegí un track y tocá <b>+</b> (o la tecla G) para sumarlo; cada bloque dice cuántas veces se repite. Tocá un bloque para elegirlo: aparecen botones para moverlo, repetirlo más o menos veces, duplicarlo o quitarlo, y Play arranca desde ahí. <b>AUTO</b> arma una canción con intro, verso y estribillo usando los tracks que tengan notas. Con <b>CANCIÓN</b> prendido (tecla L), Play toca el tema entero; mientras suena, tocar un bloque salta a ese bloque al terminar el compás. El botón de las flechas repite la canción; si está apagado, termina con el último compás y se frena.<br><br><b>Descargar</b> (botón verde de la flecha; en el teléfono, en el menú): elegí la canción completa o un track, y bajala como audio MP3, WAV o como video vertical 9:16 con visualización. El tema queda guardado en Mis beats con el título que pongas. El video tarda lo mismo que dura la canción.<br><br><b>No hace falta saber música.</b> Elegí un ejemplo del menú o tocá el dado para inventar un track, y después cambiá lo que quieras.<br><br>
     <b>Instrumentos:</b> arriba la batería (bombo, caja, hi-hat, percusión) y abajo los melódicos (bajo, guitarra, acordes, melodía). Tocá un ícono para escucharlo; mantenelo apretado (o clic derecho) para elegir su estilo, volumen, inventar una línea nueva o usar una grabación. El <b>+</b> de cada estilo lo suma como capa.<br><br>
-    <b>Altura:</b> en los melódicos, cuanto más lleno está el círculo, más agudo suena. Mantené apretado un paso (o clic derecho) para elegir la altura; en la compu también con la rueda del mouse o Shift + ↑ ↓. <b>AMBIENTE</b> elige qué notas usan bajo, guitarra, acordes y melodía: el mismo track suena oscuro, triste, alegre, etc. La batería no cambia, y todas las alturas combinan entre sí. Cada track (A a H) guarda su propio AMBIENTE y su propio SONIDO, igual que los estilos que elijas para cada instrumento. El botón <b>AMBIENTE</b>, al lado de las letras de los tracks, muestra el del track que estás editando; tocalo para cambiarlo, junto con SONIDO, DESTIEMPO, la mezcla, grabar y borrar el track. Al poner la primera nota de bajo, guitarra, acordes o melodía en un track vacío, GREENPAD te pregunta qué ambiente querés.<br><br>
+    <b>Altura:</b> en los melódicos, cuanto más lleno está el círculo, más agudo suena. Mantené apretado un paso (o clic derecho) para elegir la altura; en la compu también con la rueda del mouse o Shift + ↑ ↓. <b>AMBIENTE</b> elige qué notas usan bajo, guitarra, acordes y melodía: el mismo track suena oscuro, triste, alegre, etc. La batería no cambia, y todas las alturas combinan entre sí. Cada track (A a H) guarda su propio AMBIENTE y su propio SONIDO, igual que los estilos que elijas para cada instrumento. El botón <b>AMBIENTE</b>, al lado de las letras de los tracks, muestra el del track que estás editando; tocalo para cambiarlo, junto con SONIDO, DESTIEMPO, la mezcla, grabar y borrar el track. Al poner la primera nota de bajo, guitarra, acordes o melodía en un track vacío, PAMPAD te pregunta qué ambiente querés.<br><br>
     <b>Grabar:</b> el botón del micrófono tiene 5 grabaciones de hasta 8 segundos. Sirve cualquier sonido: palmas, chasquidos, golpes en la mesa, una lata, una puerta, un instrumento de verdad o lo que tengas cerca. Tocá el botón rojo para empezar y otra vez para parar, o mantenelo apretado mientras grabás. Cada grabación se separa sola en <b>trozos</b> (donde hay silencio o un golpe fuerte): tocá un trozo en la onda o en los números, o arrastrá sobre la onda para elegir un pedazo, y después tocá un instrumento para ponérselo. Así cada instrumento del mismo track puede usar un pedazo distinto de la misma grabación; tocar otra vez el instrumento lo devuelve a su sonido normal. <b>Repartir en batería</b> pone lo más grave en el bombo, lo más agudo en el hi-hat y lo del medio en la caja y la percu. Si abrís Grabar desde un instrumento, lo que grabes ya queda puesto ahí. También podés hacerla más grave o más aguda, darla vuelta, ponerle eco o efecto robot. La grabación queda en ese instrumento solo en el track que estás editando: en los otros tracks el instrumento sigue sonando normal, y cada track puede usar una grabación distinta. Siempre suena completa; en los melódicos además sube y baja según la altura de cada paso. En las bandejas, los botones 1 a 5 de GRABACIONES la tocan: mantenelos apretados para que suene mientras los tenés, o tocalos una vez para dejarla sonando.<br><br>
     <b>Tracks A a H:</b> 8 grillas distintas. Tocá la letra para editarla. Tildá la casilla de otra letra para que suene <b>mezclada</b> con la que estás editando (cada track guarda su propia mezcla, y se respeta en la canción y en las bandejas); sus notas se ven como fantasmas en la grilla. Con CADENA suenan uno detrás de otro.</p>
     <p class="tips"><b>Bandejas</b> (botón del disco al lado de Play, o tecla B): dos platos que suenan juntos, cada uno con el track que elijas. El crossfader pasa de uno al otro. Arrastrá un disco con el dedo o el mouse para hacer scratch; FRENO lo para como un tocadiscos y REBOBINAR lo tira para atrás. GRAVES, MEDIOS y AGUDOS cortan esa parte del sonido, FILTRO deja solo graves o solo agudos, y los íconos de abajo apagan instrumentos de esa bandeja. Cada bandeja toca su track y los que tenga tildados en su mezcla (se ven como +B +C al lado del nombre). En el centro: REVERB, ECO, LO-FI, VINILO (ruido de disco), MODO 90, GRABACIONES (1 a 5: mantener apretado para que suene mientras lo tenés, o tocar una vez para dejarla sonando; teclas O, P, L, Ñ y la que sigue a la Ñ) y REPETIR (mantener apretado repite el último pedacito).</p>
@@ -1329,7 +1329,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
 <div id="inst" class="modal" aria-hidden="true">
   <div class="card inst">
-    <h2>Instalar <span class="ab-logo">GREEN<span>PAD</span></span></h2>
+    <h2>Instalar <span class="ab-logo">PAM<span>PAD</span></span></h2>
     <ol class="inst-pasos" id="instPasos"></ol>
     <p class="hint" id="instNota"></p>
     <div class="mrow"><button class="btn pri" data-close>Listo</button></div>
@@ -1338,7 +1338,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
 <div id="about" class="modal" aria-hidden="true">
   <div class="card about">
-    <h2>Acerca de <span class="ab-logo">GREEN<span>PAD</span></span></h2>
+    <h2>Acerca de <span class="ab-logo">PAM<span>PAD</span></span></h2>
     <div id="aboutTxt"></div>
     <div class="mrow"><button class="btn" data-close>Cerrar</button></div>
   </div>
@@ -1347,15 +1347,15 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <div id="paste" class="modal" aria-hidden="true">
   <div class="card">
     <h2>Pegar beat en texto</h2>
-    <textarea id="pasteArea" spellcheck="false" placeholder="Pegá acá el texto exportado de Greenpad (o un enlace)"></textarea>
+    <textarea id="pasteArea" spellcheck="false" placeholder="Pegá acá el texto exportado de PAMPAD (o un enlace)"></textarea>
     <div class="mrow"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="pasteGo">Importar</button></div>
   </div>
 </div>
 
-<div id="intro" class="modal" role="dialog" aria-modal="true" aria-label="Bienvenida a GREENPAD" aria-hidden="true">
+<div id="intro" class="modal" role="dialog" aria-modal="true" aria-label="Bienvenida a PAMPAD" aria-hidden="true">
   <label class="in-lang notranslate" translate="no" title="Idioma / Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg><select id="langIn" aria-label="Idioma / Language"></select></label>
   <div class="in-box">
-    <div class="in-logo">GREEN<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
+    <div class="in-logo">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="in-txt" id="inTxt"></div>
     <button class="in-play" id="inPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.2v15.6c0 .8.9 1.3 1.6.9l12.4-7.8c.6-.4.6-1.4 0-1.8L8.1 3.3c-.7-.4-1.6.1-1.6.9z"/></svg>PLAY</button>
     <button class="in-guia" id="inGuia">Armar mi primer tema, paso a paso</button>
@@ -1371,9 +1371,9 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <input type="file" id="vdFile" accept="video/*" hidden>
 <input type="file" id="plugIn" accept=".js,text/javascript,application/javascript" hidden>
 
-<!-- Plugins que vienen prendidos con GREENPAD. Se leen de plugins/ como cualquier otro, así quedan al día solos.
+<!-- Plugins que vienen prendidos con PAMPAD. Se leen de plugins/ como cualquier otro, así quedan al día solos.
      Para sumar o sacar uno, agregá o borrá su línea (y su id en PLUG_BASE, más abajo en el código). -->
-<script>window.GREENPAD = { plugin(d) { (window.GP_BASE = window.GP_BASE || []).push(d); } };</script>
+<script>window.PAMPAD = window.GREENPAD = { plugin(d) { (window.GP_BASE = window.GP_BASE || []).push(d); } };</script>
 <script src="plugins/guitarra.js"></script>
 <script src="plugins/tuchacha.js"></script>
 <script src="plugins/boombap.js"></script>
@@ -1470,7 +1470,7 @@ function withPS(d) {
   });
   return d;
 }
-// beats de Drumpa / Greenpad 1 (8 pistas de percusión) al set nuevo
+// beats de Drumpa / PAMPAD 1 (8 pistas de percusión) al set nuevo
 function migrateOld(o) {
   const ost = Array.isArray(o.st) ? o.st : Array(8).fill(o.kit === 'chip' ? 2 : 0);
   const pick = (a, i, d) => (Array.isArray(a) && a[i] != null ? a[i] : d);
@@ -1894,7 +1894,7 @@ function fm(c, o, t, { f, ratio = 3.5, index = 2, gain = .25, dec = 1.4 }, v) {
   car.start(t); mod.start(t); car.stop(t + dec + .05); mod.stop(t + dec + .05); return g;
 }
 
-/* Estilos sintetizados de Greenpad: quedan como respaldo (mientras bajan las grabaciones) y como estilos "Electro". */
+/* Estilos sintetizados de PAMPAD: quedan como respaldo (mientras bajan las grabaciones) y como estilos "Electro". */
 const OLDV = [
   [ // BOMBO
     { n: 'Estudio', d: 'Bombo de batería', f: (c, o, t, v) => { tone(c, o, t, { wave: 'triangle', f0: 1400, f1: 220, fd: .012, gain: .28, dec: .02 }, v); return tone(c, o, t, { f0: 155, f1: 44, fd: .13, gain: 1, dec: .48 }, v); } },
@@ -1960,7 +1960,7 @@ const OLDV = [
 
 /* ================= banco de sonidos reales =================
    Muestras grabadas de instrumentos de verdad (carpeta sonidos/). Se bajan solo las que usa el beat,
-   se guardan en la caché del service worker y, si todavía no llegaron, suena el sintetizado de Greenpad. */
+   se guardan en la caché del service worker y, si todavía no llegaron, suena el sintetizado de PAMPAD. */
 const BANK = {"bd_banda":{"d":[["bd_banda_00.mp3","bd_banda_01.mp3","bd_banda_02.mp3"],["bd_banda_10.mp3","bd_banda_11.mp3","bd_banda_12.mp3"]]},"bd_sala":{"d":[["bd_sala_00.mp3","bd_sala_01.mp3","bd_sala_02.mp3"],["bd_sala_10.mp3","bd_sala_11.mp3","bd_sala_12.mp3"]]},"bd_lofi":{"d":[["bd_lofi_00.mp3","bd_lofi_01.mp3","bd_lofi_02.mp3"],["bd_lofi_10.mp3","bd_lofi_11.mp3","bd_lofi_12.mp3"]]},"sn_banda":{"d":[["sn_banda_00.mp3","sn_banda_01.mp3"],["sn_banda_10.mp3","sn_banda_11.mp3"],["sn_banda_20.mp3","sn_banda_21.mp3"]]},"sn_sala":{"d":[["sn_sala_00.mp3","sn_sala_01.mp3"],["sn_sala_10.mp3","sn_sala_11.mp3"],["sn_sala_20.mp3","sn_sala_21.mp3"]]},"sn_lofi":{"d":[["sn_lofi_00.mp3","sn_lofi_01.mp3"],["sn_lofi_10.mp3","sn_lofi_11.mp3"],["sn_lofi_20.mp3","sn_lofi_21.mp3"]]},"sn_aro":{"d":[["sn_aro_00.mp3","sn_aro_01.mp3"],["sn_aro_10.mp3","sn_aro_11.mp3"]]},"sn_rim":{"d":[["sn_rim_00.mp3","sn_rim_01.mp3"],["sn_rim_10.mp3","sn_rim_11.mp3"]]},"hh_banda":{"d":[["hh_banda_00.mp3","hh_banda_01.mp3","hh_banda_02.mp3"],["hh_banda_10.mp3","hh_banda_11.mp3","hh_banda_12.mp3"]]},"hh_sala":{"d":[["hh_sala_00.mp3","hh_sala_01.mp3","hh_sala_02.mp3"],["hh_sala_10.mp3","hh_sala_11.mp3","hh_sala_12.mp3"]]},"hh_lofi":{"d":[["hh_lofi_00.mp3","hh_lofi_01.mp3","hh_lofi_02.mp3"],["hh_lofi_10.mp3","hh_lofi_11.mp3","hh_lofi_12.mp3"]]},"hh_open":{"d":[["hh_open_00.mp3","hh_open_01.mp3"],["hh_open_10.mp3","hh_open_11.mp3"]]},"hh_half":{"d":[["hh_half_00.mp3","hh_half_01.mp3"],["hh_half_10.mp3","hh_half_11.mp3"]]},"hh_ride":{"d":[["hh_ride_00.mp3","hh_ride_01.mp3"],["hh_ride_10.mp3","hh_ride_11.mp3"]]},"hh_bell":{"d":[["hh_bell_00.mp3","hh_bell_01.mp3"],["hh_bell_10.mp3","hh_bell_11.mp3"]]},"pc_crash":{"d":[["pc_crash_00.mp3","pc_crash_01.mp3"],["pc_crash_10.mp3","pc_crash_11.mp3"]]},"pc_htom":{"d":[["pc_htom_00.mp3","pc_htom_01.mp3"],["pc_htom_10.mp3","pc_htom_11.mp3"]]},"pc_ltom":{"d":[["pc_ltom_00.mp3","pc_ltom_01.mp3"],["pc_ltom_10.mp3","pc_ltom_11.mp3"]]},"pc_conga":{"d":[["pc_conga_00.mp3","pc_conga_01.mp3"],["pc_conga_10.mp3","pc_conga_11.mp3"]]},"pc_bongo":{"d":[["pc_bongo_00.mp3","pc_bongo_01.mp3"],["pc_bongo_10.mp3","pc_bongo_11.mp3"]]},"pc_shaker":{"d":[["pc_shaker_00.mp3","pc_shaker_01.mp3"],["pc_shaker_10.mp3","pc_shaker_11.mp3"]]},"pc_cowbell":{"d":[["pc_cowbell_00.mp3","pc_cowbell_01.mp3"],["pc_cowbell_10.mp3","pc_cowbell_11.mp3"]]},"pc_claves":{"d":[["pc_claves_00.mp3","pc_claves_01.mp3"],["pc_claves_10.mp3","pc_claves_11.mp3"]]},"pc_palmas":{"d":[["pc_palmas_00.mp3","pc_palmas_01.mp3","pc_palmas_02.mp3","pc_palmas_03.mp3"]]},"pc_pandereta":{"d":[["pc_pandereta_00.mp3","pc_pandereta_01.mp3"]]},"bd_leguero":{"d":[["bd_leguero_00.mp3","bd_leguero_01.mp3"],["bd_leguero_10.mp3","bd_leguero_11.mp3"]]},"bs_electrico":{"z":[[28,"bs_electrico_28.mp3"],[31,"bs_electrico_31.mp3"],[34,"bs_electrico_34.mp3"],[37,"bs_electrico_37.mp3"],[40,"bs_electrico_40.mp3"],[43,"bs_electrico_43.mp3"],[46,"bs_electrico_46.mp3"],[49,"bs_electrico_49.mp3"],[52,"bs_electrico_52.mp3"],[55,"bs_electrico_55.mp3"],[58,"bs_electrico_58.mp3"],[61,"bs_electrico_61.mp3"],[64,"bs_electrico_64.mp3"],[67,"bs_electrico_67.mp3"]]},"bs_contrabajo":{"z":[[24,"bs_contrabajo_24.mp3"],[27,"bs_contrabajo_27.mp3"],[30,"bs_contrabajo_30.mp3"],[33,"bs_contrabajo_33.mp3"],[36,"bs_contrabajo_36.mp3"],[39,"bs_contrabajo_39.mp3"],[42,"bs_contrabajo_42.mp3"],[45,"bs_contrabajo_45.mp3"],[48,"bs_contrabajo_48.mp3"],[51,"bs_contrabajo_51.mp3"],[54,"bs_contrabajo_54.mp3"],[57,"bs_contrabajo_57.mp3"],[60,"bs_contrabajo_60.mp3"]]},"gt_electrica":{"z":[[40,"gt_electrica_40.mp3"],[43,"gt_electrica_43.mp3"],[46,"gt_electrica_46.mp3"],[49,"gt_electrica_49.mp3"],[52,"gt_electrica_52.mp3"],[55,"gt_electrica_55.mp3"],[58,"gt_electrica_58.mp3"],[61,"gt_electrica_61.mp3"],[64,"gt_electrica_64.mp3"],[67,"gt_electrica_67.mp3"],[70,"gt_electrica_70.mp3"],[73,"gt_electrica_73.mp3"]]},"gt_jazz":{"z":[[40,"gt_jazz_40.mp3"],[43,"gt_jazz_43.mp3"],[46,"gt_jazz_46.mp3"],[49,"gt_jazz_49.mp3"],[52,"gt_jazz_52.mp3"],[55,"gt_jazz_55.mp3"],[58,"gt_jazz_58.mp3"],[61,"gt_jazz_61.mp3"],[64,"gt_jazz_64.mp3"],[67,"gt_jazz_67.mp3"],[70,"gt_jazz_70.mp3"],[73,"gt_jazz_73.mp3"]]},"gt_muteada":{"z":[[40,"gt_muteada_40.mp3"],[43,"gt_muteada_43.mp3"],[46,"gt_muteada_46.mp3"],[49,"gt_muteada_49.mp3"],[52,"gt_muteada_52.mp3"],[55,"gt_muteada_55.mp3"],[58,"gt_muteada_58.mp3"],[61,"gt_muteada_61.mp3"],[64,"gt_muteada_64.mp3"],[67,"gt_muteada_67.mp3"],[70,"gt_muteada_70.mp3"],[73,"gt_muteada_73.mp3"]]},"gt_acustica":{"z":[[38,"gt_acustica_38.mp3"],[41,"gt_acustica_41.mp3"],[44,"gt_acustica_44.mp3"],[47,"gt_acustica_47.mp3"],[50,"gt_acustica_50.mp3"],[53,"gt_acustica_53.mp3"],[56,"gt_acustica_56.mp3"],[59,"gt_acustica_59.mp3"],[62,"gt_acustica_62.mp3"],[65,"gt_acustica_65.mp3"],[68,"gt_acustica_68.mp3"],[71,"gt_acustica_71.mp3"],[74,"gt_acustica_74.mp3"]]},"gt_criolla":{"z":[[38,"gt_criolla_38.mp3"],[42,"gt_criolla_42.mp3"],[45,"gt_criolla_45.mp3"],[49,"gt_criolla_49.mp3"],[52,"gt_criolla_52.mp3"],[55,"gt_criolla_55.mp3"],[59,"gt_criolla_59.mp3"],[63,"gt_criolla_63.mp3"],[66,"gt_criolla_66.mp3"],[69,"gt_criolla_69.mp3"],[73,"gt_criolla_73.mp3"],[76,"gt_criolla_76.mp3"],[79,"gt_criolla_79.mp3"],[82,"gt_criolla_82.mp3"]]},"ch_piano":{"z":[[48,"ch_piano_48.mp3"],[52,"ch_piano_52.mp3"],[56,"ch_piano_56.mp3"],[60,"ch_piano_60.mp3"],[64,"ch_piano_64.mp3"],[68,"ch_piano_68.mp3"],[72,"ch_piano_72.mp3"],[76,"ch_piano_76.mp3"],[80,"ch_piano_80.mp3"],[83,"ch_piano_83.mp3"],[87,"ch_piano_87.mp3"],[90,"ch_piano_90.mp3"],[93,"ch_piano_93.mp3"],[96,"ch_piano_96.mp3"],[99,"ch_piano_99.mp3"],[102,"ch_piano_102.mp3"]]},"ch_vertical":{"z":[[48,"ch_vertical_48.mp3"],[55,"ch_vertical_55.mp3"],[60,"ch_vertical_60.mp3"],[67,"ch_vertical_67.mp3"],[72,"ch_vertical_72.mp3"],[79,"ch_vertical_79.mp3"],[84,"ch_vertical_84.mp3"],[91,"ch_vertical_91.mp3"],[96,"ch_vertical_96.mp3"]]},"ch_organo":{"z":[[36,"ch_organo_36.mp3"],[39,"ch_organo_39.mp3"],[42,"ch_organo_42.mp3"],[45,"ch_organo_45.mp3"],[48,"ch_organo_48.mp3"],[51,"ch_organo_51.mp3"],[54,"ch_organo_54.mp3"],[57,"ch_organo_57.mp3"],[60,"ch_organo_60.mp3"],[63,"ch_organo_63.mp3"],[66,"ch_organo_66.mp3"],[69,"ch_organo_69.mp3"],[72,"ch_organo_72.mp3"],[75,"ch_organo_75.mp3"],[78,"ch_organo_78.mp3"],[81,"ch_organo_81.mp3"],[84,"ch_organo_84.mp3"]]},"ld_saxo":{"z":[[44,"ld_saxo_44.mp3"],[46,"ld_saxo_46.mp3"],[48,"ld_saxo_48.mp3"],[50,"ld_saxo_50.mp3"],[52,"ld_saxo_52.mp3"],[54,"ld_saxo_54.mp3"],[56,"ld_saxo_56.mp3"],[58,"ld_saxo_58.mp3"],[60,"ld_saxo_60.mp3"],[62,"ld_saxo_62.mp3"],[64,"ld_saxo_64.mp3"],[66,"ld_saxo_66.mp3"],[68,"ld_saxo_68.mp3"],[70,"ld_saxo_70.mp3"],[72,"ld_saxo_72.mp3"],[74,"ld_saxo_74.mp3"],[76,"ld_saxo_76.mp3"],[78,"ld_saxo_78.mp3"],[80,"ld_saxo_80.mp3"],[82,"ld_saxo_82.mp3"],[84,"ld_saxo_84.mp3"],[86,"ld_saxo_86.mp3"],[88,"ld_saxo_88.mp3"]]},"ld_vibrafono":{"z":[[53,"ld_vibrafono_53.mp3"],[57,"ld_vibrafono_57.mp3"],[60,"ld_vibrafono_60.mp3"],[64,"ld_vibrafono_64.mp3"],[67,"ld_vibrafono_67.mp3"],[71,"ld_vibrafono_71.mp3"],[74,"ld_vibrafono_74.mp3"],[77,"ld_vibrafono_77.mp3"],[81,"ld_vibrafono_81.mp3"],[84,"ld_vibrafono_84.mp3"],[88,"ld_vibrafono_88.mp3"]]},"ld_marimba":{"z":[[41,"ld_marimba_41.mp3"],[48,"ld_marimba_48.mp3"],[55,"ld_marimba_55.mp3"],[59,"ld_marimba_59.mp3"],[65,"ld_marimba_65.mp3"],[72,"ld_marimba_72.mp3"],[79,"ld_marimba_79.mp3"],[83,"ld_marimba_83.mp3"],[89,"ld_marimba_89.mp3"],[96,"ld_marimba_96.mp3"]]},"ld_flauta":{"z":[[60,"ld_flauta_60.mp3"],[64,"ld_flauta_64.mp3"],[69,"ld_flauta_69.mp3"],[72,"ld_flauta_72.mp3"],[76,"ld_flauta_76.mp3"],[81,"ld_flauta_81.mp3"],[84,"ld_flauta_84.mp3"],[88,"ld_flauta_88.mp3"]]},"ld_trompeta":{"z":[[53,"ld_trompeta_53.mp3"],[57,"ld_trompeta_57.mp3"],[60,"ld_trompeta_60.mp3"],[63,"ld_trompeta_63.mp3"],[65,"ld_trompeta_65.mp3"],[67,"ld_trompeta_67.mp3"],[70,"ld_trompeta_70.mp3"],[74,"ld_trompeta_74.mp3"],[77,"ld_trompeta_77.mp3"],[81,"ld_trompeta_81.mp3"],[84,"ld_trompeta_84.mp3"]]},"ld_campanita":{"z":[[79,"ld_campanita_79.mp3"],[84,"ld_campanita_84.mp3"],[91,"ld_campanita_91.mp3"],[96,"ld_campanita_96.mp3"],[103,"ld_campanita_103.mp3"],[108,"ld_campanita_108.mp3"]]},"ld_armonica":{"z":[[60,"ld_armonica_60.mp3"],[64,"ld_armonica_64.mp3"],[72,"ld_armonica_72.mp3"],[76,"ld_armonica_76.mp3"],[79,"ld_armonica_79.mp3"],[84,"ld_armonica_84.mp3"],[88,"ld_armonica_88.mp3"],[91,"ld_armonica_91.mp3"],[96,"ld_armonica_96.mp3"]]}};
 const BANK_URL = 'sonidos/';
 const BK = new Map();
@@ -2224,7 +2224,7 @@ function smpSat(c, o, t, v, n) {
 }
 
 /* Estilos por instrumento. Los 4 primeros son las familias de SONIDO: Banda, Acústico, Noventa y Electro.
-   Banda, Acústico y Noventa son instrumentos grabados; Electro y algunos extras son los sintetizados de Greenpad. */
+   Banda, Acústico y Noventa son instrumentos grabados; Electro y algunos extras son los sintetizados de PAMPAD. */
 const FAM = ['Banda', 'Acústico', 'Noventa', 'Electro'];
 const O = (t, i) => OLDV[t][i].f;
 const dk = (n, d, key, g, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpHit(c, o, t, v, key, g) || fb(c, o, t, v, x) });
@@ -2314,7 +2314,7 @@ const VOICES = [
     cu(mk('Armónica', 'Armónica de blues', 'ld_armonica', { g: .4, sus: true, att: .028, rel: .1, sopla: ARMONICA }, O(7, 4)), 'viento'),
   ],
 ];
-// nombres de Greenpad (para importar .txt hechos con la otra versión)
+// nombres de PAMPAD (para importar .txt hechos con la otra versión)
 const ALIAS = { ESTUDIO: 'Banda', ELECTRO: 3, '8BIT': 3, ESPECIAL: 4, SUB808: 3, CLAP808: 'Clap 808', CAJA808: 'Caja 808', HAT808: 'Hat 808', NYLON: 'Criolla', FUNK: 'Muteada', LIMPIA: 'Eléctrica', CAMPANA: 'Campanita', PIANOVIEJO: 'Piano viejo', VERTICAL: 'Piano viejo', ACUSTICO: 1, NOVENTA: 2, LOFI: 2, BANDA: 0, SALA: 1 };
 const styleIndex = (t, name) => {
   const n = norm(name); if (/^[0-7]$/.test(n)) return Math.min(+n, VOICES[t].length - 1);
@@ -2331,7 +2331,7 @@ const effSt = (t) => (S.st[t] === VC(t) && !hasSmp(t)) || S.st[t] >= NS(t) ? 0 :
 const styleName = (t, i) => i === VC(t) ? 'Grabación' : voiceAt(t, i).n;
 const stylesOf = (t) => { const p = effSt(t); return [p, ...bitsN(S.lay[t], NS(t)).filter(i => i !== p && (i !== VC(t) || hasSmp(t)))]; };
 /* ================= plugins =================
-   Un plugin es un archivo .js que llama a GREENPAD.plugin({ id, nombre, autor, version, tipo, descripcion, setup(gp) }).
+   Un plugin es un archivo .js que llama a PAMPAD.plugin({ id, nombre, autor, version, tipo, descripcion, setup(gp) }).
    Puede sumar instrumentos (gp.instrumento), mods para las bandejas (gp.efecto, gp.boton, gp.estilo) y visuales
    para el video (gp.visual). Se instalan desde plugins.html (quedan guardados en este equipo, en LS_PLUG) o se
    prueban cargando el archivo desde el menú. Con ?sinplugins en la dirección no se carga ninguno.
@@ -2343,7 +2343,7 @@ const plugId = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^
 const plugTxt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 function plugErr(rec, e, donde) {
   if (rec) { rec.err = (donde ? donde + ': ' : '') + (e && e.message ? e.message : String(e)); }
-  try { console.warn('[GREENPAD plugin ' + (rec ? rec.id : '?') + ']', donde || '', e); } catch {}
+  try { console.warn('[PAMPAD plugin ' + (rec ? rec.id : '?') + ']', donde || '', e); } catch {}
 }
 // los instrumentos de plugins van después de "Grabación": índices VC(t)+1, VC(t)+2...
 const bitsN = (m, n) => { const a = []; for (let i = 0; i < n; i++) if (m & (1 << i)) a.push(i); return a; }; // como bits(), pero hasta n lugares
@@ -2362,7 +2362,7 @@ function plugApi(rec) {
       if (PLG.pv[t].length >= PLUG_MAXV) throw new Error('instrumento: ya hay demasiados en ' + TR[t].name);
       const key = own(def.id, def), tocar = fn(def.tocar, 'tocar');
       if (PLG.pv[t].some(x => x.key === key)) throw new Error('instrumento repetido: ' + key);
-      const usa = (Array.isArray(def.usa) ? def.usa : []).filter(k => BANK[k]); // grabaciones de GREENPAD que necesita: se bajan antes de sonar
+      const usa = (Array.isArray(def.usa) ? def.usa : []).filter(k => BANK[k]); // grabaciones de PAMPAD que necesita: se bajan antes de sonar
       PLG.pv[t].push({ key, plug: rec, n: plugTxt(def.nombre, 18) || 'Plugin', d: plugTxt(def.detalle, 60) || 'Plugin: ' + rec.n, smp: def.enVivo || usa.length ? 1 : 0, keys: usa.length ? usa : undefined,
         f: (c, o, tm, v, x) => {
           try { tocar(c, o, tm, v, x ? { f: x.f * PF, fs: x.fs ? x.fs.map(q => q * PF) : null, dur: x.dur } : null, PF, { bpm: S.bpm, paso: 15 / S.bpm }); }
@@ -2397,7 +2397,7 @@ function plugApi(rec) {
       const st = {}, r = {};
       for (const k of Object.keys(def.estilos || {})) {
         const t = trackIndex(k); if (t < 0) continue;
-        // primero busca entre los instrumentos de este mismo plugin, después entre los de GREENPAD
+        // primero busca entre los instrumentos de este mismo plugin, después entre los de PAMPAD
         const idx = String(def.estilos[k]).split('+').map(nm => { const j = PLG.pv[t].findIndex(x => x.plug === rec && (norm(x.n) === norm(nm) || x.key === rec.id + '/' + plugId(nm))); return j >= 0 ? VOICES[t].length + 1 + j : styleIndex(t, nm); }).filter(i => i >= 0);
         if (idx.length) st[TR[t].id] = idx;
       }
@@ -2406,7 +2406,7 @@ function plugApi(rec) {
       const fx = {}, f0 = def.efectos || {}; for (const [a, b] of [['reverb', 'rev'], ['eco', 'eco'], ['lofi', 'lofi'], ['vinilo', 'vin']]) if (f0[a] != null) fx[b] = clamp(+f0[a] || 0, 0, 1);
       PLG.ex.push({ g: rec.n, n: plugTxt(def.nombre, 24) || rec.n, d: plugTxt(def.detalle, 40), bpm: Math.round(clamp(+def.bpm || 100, 40, 240)), key: clamp(nb < 0 ? 9 : nb | 0, 0, 11), sc: mood ? mood.sc : 2, sw: clamp(+def.swing || 0, 0, 100), st, fx, r });
     },
-    // ---- las grabaciones de GREENPAD (sonidos/), para armar instrumentos con ellas ----
+    // ---- las grabaciones de PAMPAD (sonidos/), para armar instrumentos con ellas ----
     // nota: toca la grabación más cercana afinada a f. Devuelve false si todavía no llegó (ahí conviene sintetizar algo).
     nota(c, o, t, v, clave, f, dur, op) {
       op = op || {};
@@ -2444,8 +2444,9 @@ function plugApi(rec) {
       const a = buf.duration * (sl.a || 0), e = Math.max(a + .03, buf.duration * sl.len); s.start(c.currentTime + .005, a, e - a);
       return true;
     },
-    // pone una grabación como sonido de un instrumento, en el track que se edita (queda en el tema y sale en Descargar)
-    usarGrabacion(numero, pista) {
+    // pone una grabación como sonido de un instrumento, en el track que se edita (queda en el tema y sale en Descargar).
+    // donde (opcional): otro track ('B'), varios (['A', 'C']) o 'todos'
+    usarGrabacion(numero, pista, donde) {
       const k = clamp((+numero | 0) - 1, 0, NSL - 1), t = plugTrk(pista);
       return loadSlots().then(() => {
         const sl = VE.sl[k]; if (!sl) return false;
@@ -2455,10 +2456,25 @@ function plugApi(rec) {
           id = uid(); SMP.set(id, { b64: e.b64, pcm: e.pcm, buf: e.buf, rbuf: e.rbuf }); IDB.put(id, { b64: e.b64, t: Date.now() });
           sl.id = id; if (VE.slot === k) VE.id = id; saveSlotPrefs();
         }
-        S.smp[t] = Object.assign(fxSan(sl.fx), { id, len: sl.len, a: sl.a || 0, pit: sl.pit || 0 });
-        S.st[t] = VC(t); S.lay[t] &= ~(1 << VC(t)); renderTracks(); markEdit();
+        const sm = Object.assign(fxSan(sl.fx), { id, len: sl.len, a: sl.a || 0, pit: sl.pit || 0 });
+        const ps = donde == null ? [S.cur] : String(donde).toLowerCase() === 'todos' ? [...LET].map((_, i) => i) : [].concat(donde).map(l => LET.indexOf(String(l).toUpperCase())).filter(i => i >= 0);
+        for (const p of ps) { const q = S.ps[p]; q.smp[t] = Object.assign({}, sm); q.st[t] = VC(t); q.lay[t] &= ~(1 << VC(t)); }
+        renderTracks(); markEdit();
         return true;
       });
+    },
+    // qué grabación (1 a 5) suena en un instrumento, en el track que se edita (o en el de la letra): 0 ninguna, -1 una que ya no está entre las 5
+    grabacionDe(pista, letra) {
+      const t = plugTrk(pista), p = letra == null ? S.cur : LET.indexOf(String(letra).toUpperCase()); if (p < 0) return 0;
+      const q = S.ps[p], sm = q.smp[t]; if (!sm || !SMP.has(sm.id) || !(q.st[t] === VC(t) || (q.lay[t] & (1 << VC(t))))) return 0;
+      return VE.sl.findIndex((s, i) => (i === VE.slot ? VE.id : s && s.id) === sm.id) + 1 || -1;
+    },
+    // la forma de una grabación, para dibujarla: n barras de 0 a 1 (null si está vacía)
+    ondaGrabacion(numero, n) { const s = gpadSlot(clamp((+numero | 0) - 1, 0, NSL - 1)); return s ? pcmBars(s.pcm, clamp(n | 0 || 12, 2, 200)).map(v => v / 100) : null; },
+    // abre el editor de grabaciones (trozos, efectos, tono), en la grabación elegida
+    abrirGrabaciones(numero) {
+      const k = numero ? clamp((+numero | 0) - 1, 0, NSL - 1) : -1; openVoice();
+      if (k >= 0) loadSlots().then(() => { if (VE.rec || VE.starting) return; if (k !== VE.slot) { storeSlot(); loadSlot(k); VE.dest = -1; } syncVoice(); drawVoice(); });
     },
     // ---- ayudas ----
     ruido() { return AU.white; },                                   // un segundo de ruido blanco (AudioBuffer)
@@ -2682,14 +2698,14 @@ async function plugRecStop(cancelar) {
   if (!PREC.quiet) toast(`Grabación ${k + 1} lista. Tocala en GRABACIONES ${k + 1}.`, 2600);
   return k + 1;
 }
-function plugRun(src) { // corre el archivo de un plugin y devuelve lo que declaró en GREENPAD.plugin({...})
+function plugRun(src) { // corre el archivo de un plugin y devuelve lo que declaró en PAMPAD.plugin({...})
   PLG.def = null;
   try { new Function(String(src))(); } catch (e) { PLG.def = null; throw e; }
   const d = PLG.def; PLG.def = null;
   return plugNorm(d);
 }
 function plugNorm(d) {
-  if (!d || typeof d !== 'object') throw new Error('el archivo no llama a GREENPAD.plugin({...})');
+  if (!d || typeof d !== 'object') throw new Error('el archivo no llama a PAMPAD.plugin({...})');
   const id = plugId(d.id); if (!id) throw new Error('falta el id');
   return { id, n: plugTxt(d.nombre, 40) || id, a: plugTxt(d.autor, 40), v: plugTxt(d.version, 12) || '1.0', d: plugTxt(d.descripcion, 200), setup: d.setup };
 }
@@ -2697,7 +2713,7 @@ function plugNorm(d) {
 // menú, pero no quitar. LS_PLUG_OFF guarda los que se apagaron en este equipo.
 const PLUG_BASE = ['guitarra', 'tuchacha', 'boombap', 'trap'], LS_PLUG_OFF = 'greenpad.plugins.apagados.v1';
 const plugOff = () => { const l = store.get(LS_PLUG_OFF); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; };
-window.GREENPAD = Object.freeze({ version: 1, plugin(def) { PLG.def = def; } });
+window.PAMPAD = window.GREENPAD = Object.freeze({ version: 1, plugin(def) { PLG.def = def; } }); // GREENPAD: nombre anterior, sigue andando para los plugins ya hechos
 function plugStored() { const l = store.get(LS_PLUG); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && typeof x.code === 'string') : []; }
 (function plugBoot() {
   const base = Array.isArray(window.GP_BASE) ? window.GP_BASE : [], off = plugOff();
@@ -2712,7 +2728,7 @@ function plugStored() { const l = store.get(LS_PLUG); return Array.isArray(l) ? 
     try { rec.ran = true; if (typeof d.setup === 'function') d.setup(plugApi(rec)); } catch (err) { plugErr(rec, err, 'al cargar'); }
   }
   for (const e of plugStored()) {
-    if (PLG.list.some(r => r.src === 'base' && r.id === plugId(e.id))) continue; // ya viene con GREENPAD: manda la versión del repo
+    if (PLG.list.some(r => r.src === 'base' && r.id === plugId(e.id))) continue; // ya viene con PAMPAD: manda la versión del repo
     const rec = { id: plugId(e.id), n: plugTxt(e.n, 40) || e.id, a: plugTxt(e.a, 40), v: plugTxt(e.v, 12), src: e.src === 'archivo' ? 'archivo' : 'repo', on: e.on !== false, k: new Set(), err: null, ran: false };
     PLG.list.push(rec);
     if (!rec.on || PLG.safe) continue;
@@ -4757,8 +4773,8 @@ function drawDienteText(g, R, V) {
   // derecha: el logo abajo y, arriba, el avance de la canción en vertical con el color de cada parte
   g.save(); g.translate(W - 34, y1 - 4); g.rotate(-Math.PI / 2); g.textAlign = 'left';
   g.font = `800 24px ${VFONT}`; if ('letterSpacing' in g) g.letterSpacing = '-.5px';
-  const wa = g.measureText('GREEN').width;
-  g.fillStyle = '#3ee08a'; g.fillText('GREEN', 0, 0); g.fillStyle = '#d9d2e6'; g.fillText('PAD', wa, 0);
+  const wa = g.measureText('PAM').width;
+  g.fillStyle = '#3ee08a'; g.fillText('PAM', 0, 0); g.fillStyle = '#d9d2e6'; g.fillText('PAD', wa, 0);
   const lw = wa + g.measureText('PAD').width; if ('letterSpacing' in g) g.letterSpacing = '0px';
   g.restore();
   g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)';
@@ -5444,10 +5460,10 @@ function drawFlor3D(g, R, st, V) {
 }
 const rgbHex = (c) => '#' + c.map(v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('');
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-// logo de Greenpad (ícono + GREENPAD), dibujado una vez en una capa aparte
+// logo de PAMPAD (ícono + PAMPAD), dibujado una vez en una capa aparte
 function drawLogo(g, W, H, img, dark) {
   g.textBaseline = 'middle'; g.font = `800 40px ${VFONT}`; if ('letterSpacing' in g) g.letterSpacing = '-1px';
-  const a = 'GREEN', b = 'PAD', wa = g.measureText(a).width, wb = g.measureText(b).width, is = img ? 52 : 0, gap = img ? 14 : 0, tw = is + gap + wa + wb, x0 = (W - tw) / 2, y = H - 92;
+  const a = 'PAM', b = 'PAD', wa = g.measureText(a).width, wb = g.measureText(b).width, is = img ? 52 : 0, gap = img ? 14 : 0, tw = is + gap + wa + wb, x0 = (W - tw) / 2, y = H - 92;
   if (img) g.drawImage(img, x0, y - is / 2, is, is);
   g.textAlign = 'left'; g.fillStyle = dark ? '#1a9a52' : '#3ee08a'; g.fillText(a, x0 + is + gap, y); g.fillStyle = dark ? '#16130f' : '#8fa398'; g.fillText(b, x0 + is + gap + wa, y);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -5977,7 +5993,7 @@ const stInto = (q) => (t, x) => {
 };
 const scaleOf = (v) => { const n = norm(v); let i = MOODS.findIndex(m => norm(m.n) === n); if (i >= 0) return MOODS[i].sc; i = SCALES.findIndex(s => norm(s.n) === n); return i >= 0 ? i : null; };
 function toText() {
-  const L2 = ['# GREENPAD beat v3', '# Batería: x = golpe, . = silencio. Melódicos: 1 a 8 = nota de la escala.', '# Podés editarlo a mano y volver a importarlo. Cada track lleva su AMBIENTE y sus ESTILOS.', '',
+  const L2 = ['# PAMPAD beat v3', '# Batería: x = golpe, . = silencio. Melódicos: 1 a 8 = nota de la escala.', '# Podés editarlo a mano y volver a importarlo. Cada track lleva su AMBIENTE y sus ESTILOS.', '',
     `NOMBRE: ${S.name}`, `BPM: ${S.bpm}`, `SWING: ${S.swing}`, `TONO: ${NOTES[S.key]} ${SCALES[S.scale].n}`,
     `CANCION: ${S.song.map(b => LET[b.p] + 'x' + b.n).join(' ') || '-'}`, `MODO: ${S.songOn ? 'cancion' : 'patron'}`, `REPETIR: ${S.songLoop ? 'si' : 'no'}`, `DESTIEMPO: ${Math.round(S.hum * 100)}`,
     `CADENA: ${S.chain ? 'si' : 'no'}`,
@@ -6159,7 +6175,7 @@ function openBeat(o, msg, keepId) {
 }
 function importText(txt) {
   const o = parseAny(txt);
-  if (!o) return toast('No pude leer ese contenido. ¿Es un texto exportado de Greenpad?');
+  if (!o) return toast('No pude leer ese contenido. ¿Es un texto exportado de PAMPAD?');
   openBeat(o, `Importado: ${o.name}. Ya está en Mis beats.`);
   closeAll();
 }
@@ -6169,7 +6185,7 @@ function download(text, name) {
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-const fileName = () => `${slug(S.name)}.greenpad.txt`;
+const fileName = () => `${slug(S.name)}.pampad.txt`;
 function exportTxt() { saveNow(); download(toText(), fileName()); toast(`Exportado ${fileName()}`); }
 async function copyText(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg); }
@@ -6183,7 +6199,7 @@ async function shareBeat() {
   try {
     const f = new File([text], fileName(), { type: 'text/plain' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: S.name }); return; }
-    if (navigator.share) { await navigator.share({ title: `Greenpad: ${S.name}`, url: encodeLink() }); return; }
+    if (navigator.share) { await navigator.share({ title: `PAMPAD: ${S.name}`, url: encodeLink() }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   copyText(encodeLink(), 'Enlace copiado');
 }
@@ -6274,7 +6290,7 @@ $('#imp').addEventListener('click', () => $('#file').click());
 $('#copyTxt').addEventListener('click', () => copyText(toText(), 'Texto copiado. Pegalo donde quieras.'));
 $('#pasteTxt').addEventListener('click', async () => {
   openModal('#paste'); const ta = $('#pasteArea'); ta.value = '';
-  try { const t = await navigator.clipboard.readText(); if (t && /GREENPAD|DRUMPA|\[A\]|b=[1-7]\./i.test(t)) ta.value = t; } catch {}
+  try { const t = await navigator.clipboard.readText(); if (t && /PAMPAD|GREENPAD|DRUMPA|\[A\]|b=[1-7]\./i.test(t)) ta.value = t; } catch {}
   setTimeout(() => ta.focus(), 50);
 });
 $('#pasteGo').addEventListener('click', () => importText($('#pasteArea').value));
@@ -6613,7 +6629,7 @@ function restoreSession() { try { if (navigator.audioSession) navigator.audioSes
 async function startRec() {
   if (VE.rec || VE.starting) return;
   const md = navigator.mediaDevices, ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-  if (!window.isSecureContext) return toast('Para grabar, abrí Greenpad desde https (por ejemplo en Cloudflare Pages)', 3200);
+  if (!window.isSecureContext) return toast('Para grabar, abrí PAMPAD desde https (por ejemplo en Cloudflare Pages)', 3200);
   if (!md || !md.getUserMedia) return toast('Este navegador no deja grabar. Probá actualizarlo.', 3200);
   ensureAudio();
   // iPhone: con la sesión de audio en "playback" el sistema niega el micrófono sin preguntar.
@@ -6984,7 +7000,7 @@ function buildDJ() {
     <div class="dkh"><span class="dn">BANDEJA <b>${'AB'[d]}</b><em class="dmx"></em></span><div class="dkp" aria-label="Track de la bandeja ${'AB'[d]}"></div></div>
     <div class="plat" aria-label="Disco: arrastralo para hacer scratch">
       <div class="base"></div>
-      <div class="disc"><div class="lab"><small>GREENPAD</small><b>A</b><i></i></div></div>
+      <div class="disc"><div class="lab"><small>PAMPAD</small><b>A</b><i></i></div></div>
       <div class="sheen"></div>
       ${Array.from({ length: 16 }, (_, s) => `<span class="led" style="--a:${s * 22.5}deg"></span>`).join('')}
       <div class="arm">${ARM_SVG}</div>
@@ -7776,7 +7792,7 @@ function showSplash(next) {
 document.querySelectorAll('.logo, .dh b, [data-about]').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); openAbout(); }));
 // copia de acerca.txt dentro de la página: la intro lo muestra al instante y después se actualiza con el archivo
 const ABOUT0 = [
-  'GREENPAD es una caja de ritmos para armar canciones con distintos instrumentos: batería, bajo, guitarras, piano, vientos y más. Se arma tocando cuadros en una grilla, sin necesidad de saber de escalas ni de notas.',
+  'PAMPAD es una caja de ritmos para armar canciones con distintos instrumentos: batería, bajo, guitarras, piano, vientos y más. Se arma tocando cuadros en una grilla, sin necesidad de saber de escalas ni de notas.',
   'Los tracks se combinan en una canción, se mezclan en las bandejas y se pueden poner sobre un video. El tema se baja en MP3, WAV o video. Funciona en el teléfono y en la compu, también sin conexión, y todo queda guardado en el propio equipo.',
 ];
 const aboutNow = () => { const x = store.get(LS_PREF + '.about'); return Array.isArray(x) && x.length ? x : ABOUT0; };
@@ -8143,7 +8159,7 @@ const PLUG_KIND = { sonido: 'Sonido', bandeja: 'Bandejas', visual: 'Visual', her
 function plugMissToast() {
   if (!PLG.miss.size) return;
   const l = [...PLG.miss]; PLG.miss.clear();
-  toast(`Este beat usa ${l.length === 1 ? 'un plugin que no está instalado' : 'plugins que no están instalados'} (${l.join(', ')}). Mientras tanto suena con los instrumentos de GREENPAD.`, 5200);
+  toast(`Este beat usa ${l.length === 1 ? 'un plugin que no está instalado' : 'plugins que no están instalados'} (${l.join(', ')}). Mientras tanto suena con los instrumentos de PAMPAD.`, 5200);
 }
 function plugSave(list) { if (store.set(LS_PLUG, list)) return true; toast('No hay espacio para guardar el plugin en este dispositivo'); return false; }
 function plugReload() { saveNow(); location.reload(); }
@@ -8154,7 +8170,7 @@ function renderPlugs() {
     li.innerHTML = '<div class="pi"><b></b><small></small></div><button class="pt"></button><button class="pd" aria-label="Quitar plugin"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button>';
     li.querySelector('b').textContent = r.n;
     const kinds = [...r.k].map(k => PLUG_KIND[k]).join(' y ') || (r.css ? PLUG_KIND.bandeja : '');
-    li.querySelector('small').textContent = r.err ? 'No anduvo: ' + r.err : [kinds || (r.on && !PLG.safe ? '' : 'Apagado'), r.v && 'v' + r.v, r.src === 'base' ? 'viene con GREENPAD' : r.a && 'de ' + r.a, r.src === 'archivo' && 'de prueba'].filter(Boolean).join(' · ');
+    li.querySelector('small').textContent = r.err ? 'No anduvo: ' + r.err : [kinds || (r.on && !PLG.safe ? '' : 'Apagado'), r.v && 'v' + r.v, r.src === 'base' ? 'viene con PAMPAD' : r.a && 'de ' + r.a, r.src === 'archivo' && 'de prueba'].filter(Boolean).join(' · ');
     const pt = li.querySelector('.pt'); pt.textContent = r.on ? 'SÍ' : 'NO'; pt.classList.toggle('on', r.on); pt.title = r.on ? 'Apagar este plugin' : 'Prender este plugin'; pt.setAttribute('aria-pressed', r.on);
     pt.addEventListener('click', () => {
       if (r.src === 'base') { const off = plugOff().filter(x => x !== r.id); if (r.on) off.push(r.id); if (store.set(LS_PLUG_OFF, off)) plugReload(); return; }
@@ -8169,7 +8185,7 @@ function renderPlugs() {
     ul.appendChild(li);
   }
   const bad = PLG.list.filter(r => r.err).length;
-  $('#plugHint').textContent = PLG.safe ? 'Abriste GREENPAD sin plugins (?sinplugins). Sacá eso de la dirección para volver a usarlos.'
+  $('#plugHint').textContent = PLG.safe ? 'Abriste PAMPAD sin plugins (?sinplugins). Sacá eso de la dirección para volver a usarlos.'
     : PLG.list.length ? 'Prender, apagar o quitar un plugin recarga la página. Si alguno rompe algo, abrí la dirección con ?sinplugins al final.'
     : 'Todavía no instalaste ninguno. Si estás haciendo uno, probalo acá antes de mandarlo.';
   if (bad) $('#plugHint').textContent += ` ${bad === 1 ? 'Hay un plugin' : 'Hay ' + bad + ' plugins'} con errores.`;
@@ -8181,7 +8197,7 @@ $('#plugIn').addEventListener('change', (e) => {
   const rd = new FileReader();
   rd.onerror = () => toast('No pude leer ese archivo');
   rd.onload = () => {
-    let d; try { d = plugRun(rd.result); } catch (err) { return toast('Ese archivo no es un plugin de GREENPAD: ' + (err && err.message ? err.message : err), 5200); }
+    let d; try { d = plugRun(rd.result); } catch (err) { return toast('Ese archivo no es un plugin de PAMPAD: ' + (err && err.message ? err.message : err), 5200); }
     const l = plugStored().filter(x => plugId(x.id) !== d.id);
     l.push({ id: d.id, n: d.n, a: d.a, v: d.v, src: 'archivo', on: true, code: String(rd.result), t: Date.now() });
     if (plugSave(l)) plugReload();
@@ -8288,7 +8304,7 @@ const instalada = () => matchMedia('(display-mode: standalone)').matches || matc
 const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 function renderInst() { $('#instSec').hidden = instalada(); }
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); INS.ev = e; renderInst(); });
-addEventListener('appinstalled', () => { INS.ev = null; renderInst(); toast('GREENPAD quedó instalado: buscalo en el inicio del teléfono', 3200); });
+addEventListener('appinstalled', () => { INS.ev = null; renderInst(); toast('PAMPAD quedó instalado: buscalo en el inicio del teléfono', 3200); });
 const SVG_COMP = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg>',
   SVG_MAS = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 $('#instBtn').addEventListener('click', async () => {
@@ -8298,8 +8314,8 @@ $('#instBtn').addEventListener('click', async () => {
     renderInst(); return;
   }
   const pasos = esIOS
-    ? [`Tocá el botón Compartir ${SVG_COMP} (abajo en el iPhone, arriba en el iPad).`, `Bajá y tocá <b>Agregar a inicio</b> ${SVG_MAS}.`, 'Tocá <b>Agregar</b>. GREENPAD queda en tu pantalla de inicio, con su ícono.']
-    : ['Abrí el menú del navegador (los tres puntos o las tres rayas).', 'Tocá <b>Instalar aplicación</b> o <b>Agregar a la pantalla de inicio</b>.', 'Confirmá. GREENPAD queda con su ícono, como una app más.'];
+    ? [`Tocá el botón Compartir ${SVG_COMP} (abajo en el iPhone, arriba en el iPad).`, `Bajá y tocá <b>Agregar a inicio</b> ${SVG_MAS}.`, 'Tocá <b>Agregar</b>. PAMPAD queda en tu pantalla de inicio, con su ícono.']
+    : ['Abrí el menú del navegador (los tres puntos o las tres rayas).', 'Tocá <b>Instalar aplicación</b> o <b>Agregar a la pantalla de inicio</b>.', 'Confirmá. PAMPAD queda con su ícono, como una app más.'];
   $('#instPasos').innerHTML = pasos.map(x => `<li><span>${x}</span></li>`).join('');
   $('#instNota').textContent = esIOS ? (/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) ? 'Si no ves Agregar a inicio, abrí esta página en Safari y probá de nuevo.' : 'Se abre a pantalla completa y funciona sin conexión.') : 'Se abre a pantalla completa y funciona sin conexión.';
   openModal('#inst');
@@ -8323,14 +8339,14 @@ if (/^#b=/.test(location.hash)) {
 bankWarm(true);
 let introAgain = false; try { introAgain = sessionStorage.getItem('gp.intro') === '1'; sessionStorage.removeItem('gp.intro'); } catch {}
 if (/[?&]intro\b/.test(location.search) || introAgain || !store.get(LS_PREF + '.intro1')) showIntro();
-else if (!store.get(LS_PREF + '.seen1')) { store.set(LS_PREF + '.seen1', 1); setTimeout(() => toast('GREENPAD: instrumentos grabados de verdad y modo CANCIÓN. Tocá Play para escuchar el primer tema.', 4600), 600); }
+else if (!store.get(LS_PREF + '.seen1')) { store.set(LS_PREF + '.seen1', 1); setTimeout(() => toast('PAMPAD: instrumentos grabados de verdad y modo CANCIÓN. Tocá Play para escuchar el primer tema.', 4600), 600); }
 { // plugins: avisa si alguno no cargó o si el beat usa uno que no está
   const bad = PLG.list.filter(r => r.err);
   if (bad.length) setTimeout(() => toast(`El plugin ${bad.map(r => r.n).join(', ')} no se pudo cargar. Está en el menú, en Plugins.`, 4600), 1400);
   else if (PLG.miss.size) setTimeout(plugMissToast, 1400);
 }
 // plugins instalados desde la lista: con internet, se fija si el archivo del repo cambió y guarda la versión nueva
-// (se usa la próxima vez que se abre GREENPAD). Los que se prueban desde un archivo propio no se tocan.
+// (se usa la próxima vez que se abre PAMPAD). Los que se prueban desde un archivo propio no se tocan.
 setTimeout(async () => {
   if (PLG.safe || !navigator.onLine || location.protocol === 'file:') return;
   const hechos = [];
@@ -8345,7 +8361,7 @@ setTimeout(async () => {
       if (store.set(LS_PLUG, l)) hechos.push(`${d.n} v${d.v}`);
     } catch {}
   }
-  if (hechos.length) toast(`Plugins al día: ${hechos.join(', ')}. ${hechos.length > 1 ? 'Se usan' : 'Se usa'} la próxima vez que abras GREENPAD.`, 4200);
+  if (hechos.length) toast(`Plugins al día: ${hechos.join(', ')}. ${hechos.length > 1 ? 'Se usan' : 'Se usa'} la próxima vez que abras PAMPAD.`, 4200);
 }, 5000);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 
@@ -8356,7 +8372,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const sw = navigator.serviceWorker;
   addEventListener('load', () => sw.register('sw.js').catch(() => {}));
   sw.ready.then(() => setTimeout(offlineWarm, 5000)).catch(() => {});
-  // versión nueva: cada visita con internet trae la última (la página va por red primero). Si GREENPAD quedó abierto
+  // versión nueva: cada visita con internet trae la última (la página va por red primero). Si PAMPAD quedó abierto
   // en segundo plano, al volver se fija si la página publicada cambió (su huella, el ETag que da Cloudflare) o si hay
   // un service worker nuevo, y se recarga sola en un momento que no molesta: no suena nada, no hay ventanas abiertas,
   // no se graba y no hay video. Si la persona ya está usando la app, espera a que la deje un rato quieta o a que pase
@@ -8384,7 +8400,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('online', check);
   setInterval(() => { if (upd) { if (Date.now() - touchAt > 60000) apply(); } else if (!document.hidden && Date.now() - lastChk > 1800000) check(); }, 10000);
 }
-try { if (sessionStorage.getItem('gp.upd')) { sessionStorage.removeItem('gp.upd'); setTimeout(() => toast('GREENPAD se actualizó a la última versión.', 2400), 900); } } catch {}
+try { if (sessionStorage.getItem('gp.upd')) { sessionStorage.removeItem('gp.upd'); setTimeout(() => toast('PAMPAD se actualizó a la última versión.', 2400), 900); } } catch {}
 // sin conexión: después de la primera carga baja de a poco las grabaciones que faltan (el service worker las guarda),
 // así después suenan todas aunque no haya internet
 function offlineWarm() {

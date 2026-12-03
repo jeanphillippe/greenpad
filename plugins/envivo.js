@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'envivo',
   nombre: 'En vivo',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'bandeja',
   descripcion: 'Seis botones para mantener apretados sobre toda la mezcla: corte en 1/8 y 1/16, freno de cinta, filtro que cierra, filtro que sube y un eco que atrapa lo que suena.',

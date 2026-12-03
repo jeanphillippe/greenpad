@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'boombox',
   nombre: 'Boombox',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'visual',
   descripcion: 'Un radiograbador de los 80: parlantes que empujan con el bombo, cassette que gira, dial que avanza con el tema y luces que siguen al sonido. Para rap, funk y todo lo que tenga graves.',
@@ -114,7 +114,7 @@ GREENPAD.plugin({
         // tweeters arriba de cada parlante
         const hat = Math.max(v.niveles[2], v.niveles[3] * .7);
         [[72, 596], [284, 596], [436, 596], [648, 596]].forEach(([x, y]) => { g.fillStyle = '#0a0a0c'; g.beginPath(); g.arc(x, y, 17, 0, TAU); g.fill(); g.fillStyle = '#b9bdc5'; g.beginPath(); g.arc(x, y, 9 + hat * 3, 0, TAU); g.fill(); g.globalAlpha = hat; g.strokeStyle = v.color2; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 15, 0, TAU); g.stroke(); g.globalAlpha = 1; });
-        g.fillStyle = '#8c9098'; g.font = '900 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('GREENPAD', 360, 583);
+        g.fillStyle = '#8c9098'; g.font = '900 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('PAMPAD', 360, 583);
         g.restore();
 
         // abajo: los 16 pasos y una luz por instrumento

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Temas · GREENPAD</title>
-<meta name="description" content="Temas hechos con GREENPAD por quienes lo usan. Se abren con un toque en la app y se pueden cambiar. También cómo sumar el tuyo.">
+<title>Temas · PAMPAD</title>
+<meta name="description" content="Temas hechos con PAMPAD por quienes lo usan. Se abren con un toque en la app y se pueden cambiar. También cómo sumar el tuyo.">
 <meta name="theme-color" content="#0f1612">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -92,14 +92,14 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="./" aria-label="GREENPAD, volver a la app">GREEN<span>PAD</span></a>
-    <a class="btn" href="./"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a GREENPAD</span></a>
+    <a class="logo" href="./" aria-label="PAMPAD, volver a la app">PAM<span>PAD</span></a>
+    <a class="btn" href="./"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a PAMPAD</span></a>
   </header>
 
   <div class="hero">
     <span class="lbl">Temas</span>
-    <h1>Temas hechos con <em>GREENPAD</em></h1>
-    <p class="lead">Abrilos con un toque y cambialos como quieras: cada tema llega a GREENPAD con sus partes, sonidos y efectos, y queda guardado en Mis beats.</p>
+    <h1>Temas hechos con <em>PAMPAD</em></h1>
+    <p class="lead">Abrilos con un toque y cambialos como quieras: cada tema llega a PAMPAD con sus partes, sonidos y efectos, y queda guardado en Mis beats.</p>
     <div class="row">
       <a class="btn pri" href="#lista">Ver los temas</a>
       <a class="btn" href="#sumar">Sumar el tuyo</a>
@@ -108,7 +108,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
   <section id="lista">
     <h2>Temas</h2>
-    <p class="sub">Tocá <b>Abrir en GREENPAD</b> y después Play. Si tenías un tema sin guardar, queda en Mis beats.</p>
+    <p class="sub">Tocá <b>Abrir en PAMPAD</b> y después Play. Si tenías un tema sin guardar, queda en Mis beats.</p>
     <div class="filt" id="filt" role="tablist" aria-label="Filtrar por género"></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -116,7 +116,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   <section id="sumar">
     <h2>Sumá el tuyo</h2>
     <ol class="steps">
-      <li><b>Armá tu tema</b> en GREENPAD. Con una plantilla de canción (en el menú) es más fácil: las partes y el orden ya están.</li>
+      <li><b>Armá tu tema</b> en PAMPAD. Con una plantilla de canción (en el menú) es más fácil: las partes y el orden ya están.</li>
       <li><b>Copiá el enlace</b>: en el menú, Archivo de texto, <b>Copiar enlace</b>. El tema entero viaja adentro del enlace.</li>
       <li><b>Mandalo</b> con tu nombre (o el apodo con el que querés figurar), el nombre del tema y el género. Se escucha y se suma a esta página.</li>
     </ol>
@@ -136,21 +136,21 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
    Para sumar uno, agregá una línea con sus datos (los más nuevos, arriba):
      nombre, autor, genero (el filtro de arriba se arma solo con los géneros que haya),
      descripcion (una o dos líneas) y enlace.
-   El enlace es el que se copia en GREENPAD (menú, Archivo de texto, Copiar enlace). Podés pegarlo
+   El enlace es el que se copia en PAMPAD (menú, Archivo de texto, Copiar enlace). Podés pegarlo
    entero, con https://...: se usa desde #b= en adelante. El nombre que figura acá es el que se ve
    en esta página; el tema se abre con el nombre que trae adentro.
    ========================================================================================== */
 const TEMAS = [
-  { nombre: 'Noche 808', autor: 'GREENPAD', genero: 'Trap', descripcion: 'Trap oscuro con campanita y 808. Hecho con la plantilla Trap: intro, estrofa, estribillo, puente y cierre.', enlace: '#b=7.140.0.0.0.36333006.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1ze1c1c1c1zzo5c3c8c6c1f1b1m1g111111111a1a1111p1f1b1zk5g3g1f1b1m1g111111111a1a1111h1g1f1b6zk5c3c8c6c1i1m1g1c1c1c1zzo8g6g1zzk1zu1.03633300600000000000000000363330060000000000000000036333006000000000000000003633300600000000000000000363330060000000000000000036333006000000000000000003633300600000000000000000363330060000000000000000.0000.a2b4c4b4c4d2c4e1.30.Intro~Estrofa~Estribillo~Puente~Cierre~~~.Noche%20808' },
-  { nombre: 'Patio de verano', autor: 'GREENPAD', genero: 'Cumbia', descripcion: 'Cumbia con güiro, órgano y flauta. Hecha con la plantilla Cumbia, sumando bajo, acordes y melodía a cada parte.', enlace: '#b=7.95.0.2.0.04020041.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1zu1c1c1c1zk1c1c5c5q1g1k1g1s1a111a111a111a111c5c1c5u1c1c5c5q1g1k1g1s1a111a111a111a111c5c1c5u1c1c5c5a5a4a3a2a1c5c1w1zzu4c4c5c5a3g2g1zzk1ze1.00402004100000000000000000040200410000000000000000004020041000000000000000000402004100000000000000000040200410000000000000000004020041000000000000000000402004100000000000000000040200410000000000000000.0000.a2b4c4b4c4d2c4e1.3C.Intro~Estrofa~Estribillo~Puente~Cierre~~~.Patio%20de%20verano' },
-  { nombre: 'Garage', autor: 'GREENPAD', genero: 'Rock', descripcion: 'Rock con guitarra saturada y un solo en el medio. Hecho con la plantilla Rock.', enlace: '#b=7.118.0.4.0.00040300.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1ze1c1c1c1zi1c1c6c7zi1g1a1i1g1c1a1a1a1a1a1a1a1q1a1a1a1a6a6a7a7a1c1c6c7zi1g1a1i1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1a1a1a1a4a4a5a5zg1g1a1i1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a6a6a7a7a1a3a5a3a6a5a3a2zg1zu1o1o1.00004030000000000000000000000403000000000000000000000040300000000000000000000004030000000000000000000000403000000000000000000000040300000000000000000000004030000000000000000000000403000000000000000000.8000.a2b4c4b4c4d4c4e1.3w.Intro~Estrofa~Estribillo~Solo~Cierre~~~.Garage' },
-  { nombre: 'Primera banda', autor: 'GREENPAD', genero: 'Rock nacional', descripcion: 'El tema que trae GREENPAD la primera vez: rasguido, bajo y batería en estrofa, estribillo y puente.', enlace: '#b=6.104.0.9.0.00000600.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.0.1e1a1k1g1c1a1a1a1a1a1a1a1q1e1a6e6a1a1a1a1a6a6a6a6zg1a1c1a1a1c1e1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1c1c4c5c1g4c5c5a5a6a5a3c1c1g1k1g1c1c1a1a1c1a1q6g4w6g4g3a2a1c5.00000060000000000000000000005403000000000000000000014601022000000000000000000000060000000000000000000000006000000000000000000000000600000000000000000000000060000000000000000000000006000000000000000000.9000.a2b2a2b2c2b4.3C.Primera%20banda' },
+  { nombre: 'Noche 808', autor: 'PAMPAD', genero: 'Trap', descripcion: 'Trap oscuro con campanita y 808. Hecho con la plantilla Trap: intro, estrofa, estribillo, puente y cierre.', enlace: '#b=7.140.0.0.0.36333006.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1ze1c1c1c1zzo5c3c8c6c1f1b1m1g111111111a1a1111p1f1b1zk5g3g1f1b1m1g111111111a1a1111h1g1f1b6zk5c3c8c6c1i1m1g1c1c1c1zzo8g6g1zzk1zu1.03633300600000000000000000363330060000000000000000036333006000000000000000003633300600000000000000000363330060000000000000000036333006000000000000000003633300600000000000000000363330060000000000000000.0000.a2b4c4b4c4d2c4e1.30.Intro~Estrofa~Estribillo~Puente~Cierre~~~.Noche%20808' },
+  { nombre: 'Patio de verano', autor: 'PAMPAD', genero: 'Cumbia', descripcion: 'Cumbia con güiro, órgano y flauta. Hecha con la plantilla Cumbia, sumando bajo, acordes y melodía a cada parte.', enlace: '#b=7.95.0.2.0.04020041.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1zu1c1c1c1zk1c1c5c5q1g1k1g1s1a111a111a111a111c5c1c5u1c1c5c5q1g1k1g1s1a111a111a111a111c5c1c5u1c1c5c5a5a4a3a2a1c5c1w1zzu4c4c5c5a3g2g1zzk1ze1.00402004100000000000000000040200410000000000000000004020041000000000000000000402004100000000000000000040200410000000000000000004020041000000000000000000402004100000000000000000040200410000000000000000.0000.a2b4c4b4c4d2c4e1.3C.Intro~Estrofa~Estribillo~Puente~Cierre~~~.Patio%20de%20verano' },
+  { nombre: 'Garage', autor: 'PAMPAD', genero: 'Rock', descripcion: 'Rock con guitarra saturada y un solo en el medio. Hecho con la plantilla Rock.', enlace: '#b=7.118.0.4.0.00040300.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.1.1ze1c1c1c1zi1c1c6c7zi1g1a1i1g1c1a1a1a1a1a1a1a1q1a1a1a1a6a6a7a7a1c1c6c7zi1g1a1i1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1a1a1a1a4a4a5a5zg1g1a1i1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a6a6a7a7a1a3a5a3a6a5a3a2zg1zu1o1o1.00004030000000000000000000000403000000000000000000000040300000000000000000000004030000000000000000000000403000000000000000000000040300000000000000000000004030000000000000000000000403000000000000000000.8000.a2b4c4b4c4d4c4e1.3w.Intro~Estrofa~Estribillo~Solo~Cierre~~~.Garage' },
+  { nombre: 'Primera banda', autor: 'PAMPAD', genero: 'Rock nacional', descripcion: 'El tema que trae PAMPAD la primera vez: rasguido, bajo y batería en estrofa, estribillo y puente.', enlace: '#b=6.104.0.9.0.00000600.000000000000000000000000.cccccccc.kkkkkkkk.0.0000000000000000.0.1e1a1k1g1c1a1a1a1a1a1a1a1q1e1a6e6a1a1a1a1a6a6a6a6zg1a1c1a1a1c1e1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1c1c4c5c1g4c5c5a5a6a5a3c1c1g1k1g1c1c1a1a1c1a1q6g4w6g4g3a2a1c5.00000060000000000000000000005403000000000000000000014601022000000000000000000000060000000000000000000000006000000000000000000000000600000000000000000000000060000000000000000000000006000000000000000000.9000.a2b2a2b2c2b4.3C.Primera%20banda' },
 ];
 
 /* Adónde va el botón "Mandar mi tema": el correo, el asunto y el texto con el que arranca el mail */
 const ENVIAR = 'hello@jeanphillippe.com';
-const ASUNTO = 'Tema para GREENPAD';
-const TEXTO = 'Hola, te mando mi tema hecho con GREENPAD.\n\nNombre del tema:\nGénero:\nMi nombre o apodo:\nEnlace:\n';
+const ASUNTO = 'Tema para PAMPAD';
+const TEXTO = 'Hola, te mando mi tema hecho con PAMPAD.\n\nNombre del tema:\nGénero:\nMi nombre o apodo:\nEnlace:\n';
 
 /* ============================== de acá para abajo no hace falta tocar ============================== */
 (() => {
@@ -161,7 +161,7 @@ const $ = (s) => document.querySelector(s);
 const txt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const norm = (s) => txt(s, 40).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// mismo tema (oscuro o claro) que se eligió en GREENPAD
+// mismo tema (oscuro o claro) que se eligió en PAMPAD
 let pref = null; try { pref = JSON.parse(localStorage.getItem(LS_PREF)); } catch {}
 if (pref && pref.theme === 'day') { document.documentElement.dataset.theme = 'day'; document.querySelector('meta[name="theme-color"]').content = '#e7ece8'; }
 $('#sendBtn').href = `mailto:${ENVIAR}?subject=${encodeURIComponent(ASUNTO)}&body=${encodeURIComponent(TEXTO)}`; $('#sendBtn').removeAttribute('target');
@@ -205,7 +205,7 @@ function render() {
   if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Todavía no hay temas publicados. Puede ser el tuyo.'; grid.appendChild(e); return; }
   for (const t of show) {
     const el = document.createElement('article'); el.className = 'tm'; el.style.setProperty('--k', colorOf(t.g));
-    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><a class="btn pri">Abrir en GREENPAD</a><button class="cp" type="button">Copiar enlace</button></div>';
+    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><a class="btn pri">Abrir en PAMPAD</a><button class="cp" type="button">Copiar enlace</button></div>';
     el.querySelector('.tag').textContent = t.g;
     el.querySelector('h3').textContent = txt(t.nombre, 60) || 'Sin nombre';
     el.querySelector('p').textContent = txt(t.descripcion, 240);
@@ -214,7 +214,7 @@ function render() {
     el.querySelector('.btn').href = './' + t.h;
     el.querySelector('.cp').addEventListener('click', async () => {
       const ok = await copy(new URL('./', location.href).href + t.h);
-      toast(ok ? 'Enlace copiado. Pegalo donde quieras: se abre en GREENPAD.' : 'No se pudo copiar el enlace.');
+      toast(ok ? 'Enlace copiado. Pegalo donde quieras: se abre en PAMPAD.' : 'No se pudo copiar el enlace.');
     });
     grid.appendChild(el);
   }

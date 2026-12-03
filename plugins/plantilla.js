@@ -1,10 +1,10 @@
-// PLANTILLA DE PLUGIN PARA GREENPAD
+// PLANTILLA DE PLUGIN PARA PAMPAD
 // 1. Cambiá los datos de abajo (el id va en minúsculas, sin espacios, y no se cambia más).
 // 2. Dejá solo las partes que uses (instrumento, efecto, boton, visual) y borrá el resto.
-// 3. Probalo: en GREENPAD, menú > Plugins > "Probar un plugin propio (.js)".
+// 3. Probalo: en PAMPAD, menú > Plugins > "Probar un plugin propio (.js)".
 // La guía completa está en plugins.html.
 
-GREENPAD.plugin({
+PAMPAD.plugin({
   id: 'mi-plugin',
   nombre: 'Mi plugin',
   autor: 'Tu nombre',

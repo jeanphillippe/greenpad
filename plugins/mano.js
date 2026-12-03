@@ -27,7 +27,7 @@
 //   un toque corto lo escucha. Después, mantené apretado cualquier instrumento y elegí MIC 1, 2 o 3 entre sus sonidos.
 // - Con LOOP grabando, mantener un micrófono graba en tiempo (hasta un compás): al soltar, ese sonido queda en el loop,
 //   en la fila de un instrumento libre, en el momento justo en que empezó.
-// - GRILLA lleva a la grilla de GREENPAD sin cortar la música (ahí se ve todo lo grabado, cada nota corrida según cuándo
+// - GRILLA lleva a la grilla de PAMPAD sin cortar la música (ahí se ve todo lo grabado, cada nota corrida según cuándo
 //   se tocó); el botón MANO de abajo vuelve.
 // - "Acomodar" (en ⋯): cada almohadilla y cada botón se arrastra para moverlo y se agranda o achica con el punto amarillo
 //   de su borde o pellizcando con dos dedos. "5 dedos" es un atajo: apoyás los 5 dedos y todo se acomoda a tu mano, y
@@ -38,7 +38,7 @@
 GREENPAD.plugin({
   id: 'mano',
   nombre: 'Mano',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '4.3',
   tipo: 'herramienta',
   descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano, un solo botón LOOP que graba mientras lo mantenés (y pasa al track siguiente si dura más de un compás), los tracks con el nombre de su parte, BORRAR para corregir una parte sin ver la grilla, deshacer, 3 sonidos propios con el micrófono y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.',
@@ -825,7 +825,7 @@ GREENPAD.plugin({
 
     // ---------- abrir y cerrar ----------
     function abrir() {
-      if (falta().length) { gp.aviso('Mano necesita la versión nueva de GREENPAD (recargá la página)', 3200); return; }
+      if (falta().length) { gp.aviso('Mano necesita la versión nueva de PAMPAD (recargá la página)', 3200); return; }
       if (!raiz) armar();
       if (E.oculta) { volver(); return; }
       E.abierta = true; const est = gp.estado() || {}; E.track = est.track || 'A';

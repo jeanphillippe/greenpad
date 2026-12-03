@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'trap',
   nombre: 'Trap',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'sonido',
   descripcion: 'Bombo corto, clap, hi-hat que redobla solo, un 808 que resbala de nota en nota, cuerdas cortas y campana oscura.',

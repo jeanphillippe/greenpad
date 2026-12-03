@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'cassette',
   nombre: 'Cassette',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.0',
   tipo: 'visual',
   descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.',
@@ -63,7 +63,7 @@ GREENPAD.plugin({
       [-104, -62].forEach(y => { g.beginPath(); g.moveTo(-200, y); g.lineTo(256, y); g.stroke(); });
       g.fillStyle = TINTA; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       g.font = '700 50px ' + MANO; g.fillText(v.titulo, -196, -112, 440);                                // el título, a mano
-      g.font = '700 30px ' + MANO; g.fillText(v.bpm + ' bpm  ·  greenpad', -196, -70, 440);
+      g.font = '700 30px ' + MANO; g.fillText(v.bpm + ' bpm  ·  pampad', -196, -70, 440);
       g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '700 15px ' + MONO; g.textAlign = 'right'; g.fillText('C-90  NORMAL BIAS', 262, 74);
       // ventana con los carretes: el de la izquierda se vacía y el de la derecha se llena a medida que avanza el tema
       g.save();

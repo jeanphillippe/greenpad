@@ -1,6 +1,6 @@
 {
-  "name": "GREENPAD",
-  "short_name": "GREENPAD",
+  "name": "PAMPAD",
+  "short_name": "PAMPAD",
   "description": "Armá canciones con batería, bajo, guitarras, piano y vientos grabados de verdad. Funciona offline y guarda en el dispositivo.",
   "lang": "es",
   "start_url": "./",

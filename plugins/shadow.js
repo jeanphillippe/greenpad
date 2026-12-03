@@ -7,7 +7,7 @@
 GREENPAD.plugin({
   id: 'shadow',
   nombre: 'Shadow',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '1.1',
   tipo: 'herramienta',
   descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca qué botones tocar.',

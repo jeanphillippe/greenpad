@@ -3,7 +3,7 @@
 GREENPAD.plugin({
   id: 'djkit',
   nombre: 'DJ Kit',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '2.1',
   tipo: 'bandeja',
   descripcion: 'Micrófono en vivo con tres voces (limpia, con eco y robot), dos botones para grabar encima de las grabaciones 1 y 2, bocina, sirena, láser, subida, bomba y scratch con eco de dub, y las perillas bombeo, jet y radio.',

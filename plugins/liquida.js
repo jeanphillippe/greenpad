@@ -15,7 +15,7 @@
 GREENPAD.plugin({
   id: 'liquida',
   nombre: 'Liquid A',
-  autor: 'GREENPAD',
+  autor: 'PAMPAD',
   version: '4.0',
   tipo: 'visual',
   descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
