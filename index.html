@@ -2382,6 +2382,8 @@ function plugApi(rec) {
       PLG.pads.push({ key, plug: rec, n: plugTxt(def.nombre, 10).toUpperCase() || 'PLUGIN', d: plugTxt(def.detalle, 90), color: typeof def.color === 'string' ? def.color.slice(0, 40) : '', fijo: !!def.fijo, tocar: fn(def.tocar, 'tocar'), soltar: typeof def.soltar === 'function' ? def.soltar : null });
       rec.k.add('bandeja');
     },
+    // apaga la luz de un botón fijo (por ejemplo, una grabación que terminó sola), sin llamar a soltar
+    apagarBoton(id) { const k = own(id), d = PLG.pads.find(x => x.key === k); if (d && d.apagar) d.apagar(); },
     // ---- visuales: un estilo nuevo para el video vertical ----
     visual(def) {
       const key = own(def.id, def);
@@ -2435,14 +2437,15 @@ function plugApi(rec) {
     ultimaGrabacion() { return PREC.ult ? Object.assign({}, PREC.ult) : null; },
     // cuáles de las 5 grabaciones tienen sonido: promesa con [true, false, ...]
     misGrabaciones() { return loadSlots().then(() => VE.sl.map(Boolean)); },
-    // toca una grabación entera (o el pedazo elegido en el editor), una vez
+    // toca una grabación entera (o el pedazo elegido en el editor), una vez. Devuelve { parar() } para cortarla antes
+    // (por ejemplo, que suene mientras se mantiene apretado), o false si está vacía
     tocarGrabacion(numero) {
       const k = clamp((+numero | 0) - 1, 0, NSL - 1), c = ensureAudio(), sl = gpadSlot(k); if (!c || !sl) return false;
       const id = sl.id && SMP.has(sl.id) ? sl.id : tmpKey(k), buf = sampleBuf(id, sl.fx.rev); if (!buf) return false;
       const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = Math.pow(2, (sl.pit || 0) / 12); g.gain.value = .95;
       s.connect(g); g.connect(AU.fxIn);
       const a = buf.duration * (sl.a || 0), e = Math.max(a + .03, buf.duration * sl.len); s.start(c.currentTime + .005, a, e - a);
-      return true;
+      return { parar() { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .025); s.stop(t + .2); } catch {} } };
     },
     // pone una grabación como sonido de un instrumento, en el track que se edita (queda en el tema y sale en Descargar).
     // donde (opcional): otro track ('B'), varios (['A', 'C']) o 'todos'
@@ -7057,6 +7060,7 @@ function buildDJ() {
       b.title = (d.d ? d.d + ' · ' : '') + 'Plugin: ' + d.plug.n; if (d.color) b.style.setProperty('--pc', d.color); if (d.fijo) b.setAttribute('aria-pressed', 'false');
       grp(d.plug).p.appendChild(b);
       const lit = (on) => { b.classList.toggle('on', on); if (d.fijo) b.setAttribute('aria-pressed', on); };
+      d.apagar = () => lit(false);
       const up = () => { if (!b.classList.contains('on')) return; lit(false); if (d.soltar && AU.ctx) try { d.soltar(AU.ctx, AU.ctx.currentTime); } catch (e) { plugErr(d.plug, e, 'botón ' + d.n); } };
       const down = () => {
         const c = ensureAudio(); if (!c) return; lit(true);
