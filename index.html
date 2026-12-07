@@ -2480,6 +2480,13 @@ function plugApi(rec) {
       const seg = e.pcm.length / SR * Math.max(.02, sm.len - (sm.a || 0)) * stFactor(sm) / Math.pow(2, ((sm.pit || 0) + (S.tune[t] || 0)) / 12);
       return { segundos: seg, pasos: lenOf(p), paso: 15 / S.bpm, track: LET[p] };
     },
+    // las tres notas (en Hz) del acorde que tocaría ACORDES con la altura 1 a 8, en la nota base y el ambiente del track
+    // que se edita (o del de la letra). Sirve para que un plugin cante o toque en el tono del tema
+    acorde(valor, letra) {
+      const p = letra == null ? -1 : LET.indexOf(String(letra).toUpperCase()), antes = CP;
+      if (p >= 0) CP = p;
+      try { const k = Math.pow(2, (S.tune[6] || 0) / 12); return chordOf(6, clamp(Math.round(+valor) || 1, 1, 8)).map(f => f * k); } finally { CP = antes; }
+    },
     // la forma de una grabación, para dibujarla: n barras de 0 a 1 (null si está vacía)
     ondaGrabacion(numero, n) { const s = gpadSlot(clamp((+numero | 0) - 1, 0, NSL - 1)); return s ? pcmBars(s.pcm, clamp(n | 0 || 12, 2, 200)).map(v => v / 100) : null; },
     // abre el editor de grabaciones (trozos, efectos, tono), en la grabación elegida
