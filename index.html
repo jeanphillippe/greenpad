@@ -321,6 +321,7 @@ svg{display:block}
 .dv .dk[data-d="0"] .dkm{grid-area:ka}.dv .dk[data-d="1"] .dkm{grid-area:kb}
 .dv .dkh{flex-direction:column;gap:6px}
 .dv .dbtns,.dv .kills{flex-direction:row}
+.dv .dbtns{flex-wrap:wrap;justify-content:center}
 .dv .dbtn{padding:0 9px;font-size:9px;height:34px}
 .dv .kill{padding:0 7px;font-size:8px;height:30px}
 .dv .meters{height:70px}
@@ -613,6 +614,7 @@ a.btn{display:block;text-decoration:none}
   box-shadow:inset 0 -3px 0 var(--pc,var(--or));transition:background .08s,color .08s,transform .08s,box-shadow .12s}
 .ppad b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
 .ppad.on{background:var(--pc,var(--or));color:#07130c;transform:scale(.96);box-shadow:0 0 18px color-mix(in srgb,var(--pc,var(--or)) 65%,transparent)}
+.ppad.lock{box-shadow:inset 0 0 0 2px #fff,0 0 18px color-mix(in srgb,var(--pc,var(--or)) 65%,transparent)}
 .ppad.fijo::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--pc,var(--or));opacity:.55}
 .ppad.fijo.on::after{background:#07130c;opacity:.9;animation:ppblink 1s steps(2) infinite}
 @keyframes ppblink{50%{opacity:.2}}
@@ -5963,17 +5965,29 @@ function variationOf(src, len = STEPS) { // len: 16 o 32 pasos (el redoble va al
   if (same() && drums) { const t = on(1) ? 1 : 0; p[t][len - 1] = p[t][len - 1] ? 0 : 1; }
   return p;
 }
-function makeVariation() {
-  const src = S.cur;
-  if (!hasNotes(src)) return toast('Este track está vacío: poné algunas notas y después hacé la variación');
+// arma la variación de un track en el próximo libre y devuelve cuál (o -1, con el aviso de por qué no)
+function variationInto(src) {
+  if (!hasNotes(src)) { toast('Este track está vacío: poné algunas notas y después hacé la variación'); return -1; }
   let dst = -1;
-  for (let k = 1; k < NP && dst < 0; k++) { const i = (src + k) % NP; if (!hasNotes(i) && !S.ps[i].nm && !S.song.some(b => b.p === i)) dst = i; }
-  if (dst < 0) return toast('No hay tracks libres para la variación: borrá uno que no uses y probá otra vez', 3200);
+  for (let k = 1; k < NP && dst < 0; k++) { const i = (src + k) % NP; if (!hasNotes(i) && !S.ps[i].nm && !S.song.some(b => b.p === i) && !(DJ.on && DJ.d.some(x => x.pat === i || x.pend === i))) dst = i; }
+  if (dst < 0) { toast('No hay tracks libres para la variación: borrá uno que no uses y probá otra vez', 3200); return -1; }
   ensureAudio(); pushUndo();
   S.pats[dst] = variationOf(S.pats[src], lenOf(src));
   const q = clone(S.ps[src]); q.mix &= ~(1 << dst); if (q.nm) q.nm = partName(q.nm.replace(/\s+\d+$/, '').slice(0, 13) + ' 2'); S.ps[dst] = q;
   mtClear(dst);
   if (S.mt) for (const k of Object.keys(S.mt)) { const [a, t, st] = k.split(',').map(Number); if (a === src && S.pats[dst][t][st]) S.mt[dst + ',' + t + ',' + st] = S.mt[k]; }
+  return dst;
+}
+// en las bandejas: la variación del track de esa bandeja entra en la misma bandeja al terminar el compás
+function deckVariation(d) {
+  const dk = DJ.d[d], src = dk.pend >= 0 ? dk.pend : dk.pat;
+  const dst = variationInto(src); if (dst < 0) return;
+  renderPats(); renderSong(); markEdit();
+  deckLoad(d, dst);
+  toast(`Variación de ${LET[src]} en ${LET[dst]}: ${P.playing ? 'entra en la bandeja ' + 'AB'[d] + ' al terminar el compás' : 'quedó en la bandeja ' + 'AB'[d]}. Deshacer la saca`, 3200);
+}
+function makeVariation() {
+  const src = S.cur, dst = variationInto(src); if (dst < 0) return;
   const songPlaying = P.playing && songMode();
   if (!songPlaying) { if (P.playing) selectPattern(dst); else { S.cur = dst; P.pat = dst; } }
   renderAll(true); markEdit();
@@ -7026,7 +7040,7 @@ function buildDJ() {
       <div class="arm">${ARM_SVG}</div>
     </div>
     <div class="dkc">
-      <div class="dbtns"><button class="dbtn brk" title="Frena el disco como un tocadiscos. Tocá otra vez para soltarlo.">FRENO</button><button class="dbtn rew" title="Tira el disco para atrás un instante">REBOBINAR</button></div>
+      <div class="dbtns"><button class="dbtn brk" title="Frena el disco como un tocadiscos. Tocá otra vez para soltarlo.">FRENO</button><button class="dbtn rew" title="Tira el disco para atrás un instante">REBOBINAR</button><button class="dbtn var" title="Variación: un track parecido a este, en el próximo libre, que entra en esta bandeja al terminar el compás">VARIAR</button></div>
       <div class="dknobs" style="display:flex;gap:2px"></div>
       <div class="kills"><button class="kill" data-k="2">AGUDOS</button><button class="kill" data-k="1">MEDIOS</button><button class="kill" data-k="0">GRAVES</button></div>
     </div>
@@ -7057,6 +7071,7 @@ function buildDJ() {
     E.kills.forEach(b => b.addEventListener('click', () => { const k = +b.dataset.k; dk.kill[k] = dk.kill[k] ? 0 : 1; b.classList.toggle('on', !!dk.kill[k]); applyDecks(); }));
     E.brk.addEventListener('click', () => deckBrake(d));
     E.rew.addEventListener('click', () => deckRewind(d));
+    el.querySelector('.var').addEventListener('click', () => deckVariation(d));
     scratchBind(d, E);
     return E;
   });
@@ -7076,7 +7091,7 @@ function buildDJ() {
       const b = document.createElement('button'); b.className = 'ppad' + (d.fijo ? ' fijo' : ''); b.innerHTML = '<b></b>'; b.querySelector('b').textContent = d.n;
       b.title = (d.d ? d.d + ' · ' : '') + 'Plugin: ' + d.plug.n; if (d.color) b.style.setProperty('--pc', d.color); if (d.fijo) b.setAttribute('aria-pressed', 'false');
       grp(d.plug).p.appendChild(b);
-      const lit = (on) => { b.classList.toggle('on', on); if (d.fijo) b.setAttribute('aria-pressed', on); };
+      const lit = (on) => { b.classList.toggle('on', on); if (d.fijo) b.setAttribute('aria-pressed', on); if (!on) { b._lock = false; b.classList.remove('lock'); } };
       d.apagar = () => lit(false);
       const up = () => { if (!b.classList.contains('on')) return; lit(false); if (d.soltar && AU.ctx) try { d.soltar(AU.ctx, AU.ctx.currentTime); } catch (e) { plugErr(d.plug, e, 'botón ' + d.n); } };
       const down = () => {
@@ -7087,8 +7102,19 @@ function buildDJ() {
       };
       if (d.fijo) b.addEventListener('click', () => (b.classList.contains('on') ? up() : down()));
       else {
-        b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} down(); });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, up));
+        // como GRABACIONES: un toque corto lo deja prendido (otro toque lo apaga); mantenido, suena hasta soltarlo
+        let t0 = 0;
+        b.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {}
+          if (b._lock) { t0 = 0; lit(false); if (d.soltar && AU.ctx) try { d.soltar(AU.ctx, AU.ctx.currentTime); } catch (er) { plugErr(d.plug, er, 'botón ' + d.n); } return; }
+          t0 = performance.now(); down();
+        });
+        const rel = () => {
+          if (!t0) return; const held = performance.now() - t0; t0 = 0;
+          if (d.soltar && held < 260 && b.classList.contains('on')) { b._lock = true; b.classList.add('lock'); return; }
+          up();
+        };
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, rel));
         b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); down(); } });
         b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); up(); } });
       }

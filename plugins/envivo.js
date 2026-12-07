@@ -1,7 +1,7 @@
 // EN VIVO: todo lo de las bandejas para tocar en vivo, en un solo plugin (antes estaba repartido con DJ Kit).
-// - Sobre toda la mezcla, mientras se mantiene apretado (al soltar vuelve todo): corte en 1/8 y 1/16, freno de cinta,
-//   scratch de lo que está sonando, filtro que cierra, subida (se van los graves, crece un ruido y al soltar cae la bomba)
-//   y un eco que atrapa lo que suena. BOMBA suelta el golpe grave solo.
+// - Sobre toda la mezcla: corte en 1/8 y 1/16, freno de cinta, scratch de lo que está sonando, filtro que cierra,
+//   subida (se van los graves y sube un soplido; al soltar vuelve todo el peso) y un eco que atrapa lo que suena.
+// - Como GRABACIONES: mantenido suena hasta que lo soltás; un toque corto lo deja prendido y otro toque lo apaga.
 // - Micrófono en vivo, mantené apretado y hablá: voz limpia, voz con eco y robot.
 // - Grabar: ● GRABAR 1 y ● GRABAR 2 se tocan una vez para empezar y otra vez para terminar (hasta 8 segundos).
 //   No se mantienen apretados, así no se confunden con tocar. Lo grabado suena con GRABACIONES 1 y 2 de la consola:
@@ -11,9 +11,9 @@ GREENPAD.plugin({
   id: 'envivo',
   nombre: 'En vivo',
   autor: 'PAMPAD',
-  version: '2.0',
+  version: '2.1',
   tipo: 'bandeja',
-  descripcion: 'Para tocar en vivo con las bandejas: cortes a tiempo, freno, scratch de lo que suena, filtro, subida con bomba y eco que atrapa; micrófono con voz, eco y robot; grabar en 1 y 2 tocando una vez para empezar y otra para terminar; y las perillas bombeo, jet y radio.',
+  descripcion: 'Para tocar en vivo con las bandejas: cortes a tiempo, freno, scratch de lo que suena, filtro, subida y eco que atrapa (mantenidos o prendidos con un toque); micrófono con voz, eco y robot; grabar en 1 y 2 tocando una vez para empezar y otra para terminar; y las perillas bombeo, jet y radio.',
   setup(gp) {
     const VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
     function filtro(ctx, tipo, f, q, gan) { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; if (gan) b.gain.value = gan; return b; }
@@ -80,23 +80,30 @@ GREENPAD.plugin({
 
     // ---------- SCRATCH: la mano agarra el disco que está sonando y lo lleva y lo trae, una ida y vuelta por corchea ----------
     // Es la misma música de las bandejas: el disco se queda quieto donde lo agarraste y solo se mueve con la "mano".
-    gp.boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Mantené apretado: lo que suena va y viene como un disco con la mano', color: NARANJA,
+    // Va en tandas de unos 3 segundos: al terminar cada una, el disco se vuelve a agarrar donde va la música (así puede quedar prendido).
+    function tanda(u, s, desde) {
+      const d = u.cinta.delayTime, T = s.T, A = Math.min(.12, T * .45), pasos = 20, n = Math.max(2, Math.floor(3 / T)) * pasos;
+      d.setValueAtTime(0, desde);
+      for (let i = 1; i <= n; i++) {
+        const x = i * T / pasos, fase = (i % pasos) / pasos, mano = A * (1 - Math.cos(2 * Math.PI * fase)) / 2;
+        d.linearRampToValueAtTime(Math.max(0, x - mano), desde + x);
+      }
+      const fin = desde + n * T / pasos;
+      u.mudo.gain.setTargetAtTime(0, fin - .012, .003); u.mudo.gain.setTargetAtTime(1, fin + .004, .004);   // un corte cortito al volver a agarrar
+      s.fin = fin;
+      s.timer = setTimeout(() => { if (scr === s && U === u) tanda(u, s, s.fin); }, Math.max(50, (fin - u.ctx.currentTime - .6) * 1000));
+    }
+    gp.boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Mantené apretado (o tocá para dejarlo): lo que suena va y viene como un disco con la mano', color: NARANJA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
-        const T = 60 / info.bpm / 2, A = Math.min(.12, T * .45), LARGO = 3.6, pasos = 20, d = u.cinta.delayTime;
-        d.cancelScheduledValues(t); d.setValueAtTime(0, t);
-        u.mudo.gain.cancelScheduledValues(t); u.mudo.gain.setValueAtTime(1, t);
-        // posición del disco: quieto donde se agarró, más la mano (0 → A → 0). El atraso es lo que se quedó atrás de la música
-        for (let i = 1, n = Math.floor(LARGO / T) * pasos; i <= n; i++) {
-          const x = i * T / pasos, fase = (i % pasos) / pasos, mano = A * (1 - Math.cos(2 * Math.PI * fase)) / 2;
-          d.linearRampToValueAtTime(Math.max(0, x - mano), t + x);
-        }
-        u.mudo.gain.setTargetAtTime(0, t + LARGO, .05);                    // muy largo: se apaga, como si se soltara el disco
-        scr = { t0: t, T };
+        if (scr) clearTimeout(scr.timer);
+        u.cinta.delayTime.cancelScheduledValues(t); u.mudo.gain.cancelScheduledValues(t); u.mudo.gain.setValueAtTime(1, t);
+        const s = scr = { t0: t, T: 60 / info.bpm / 2 };
+        tanda(u, s, t);
       },
       soltar(ctx, t) {
         const u = U; if (!u) return;
-        const s = scr; scr = null;
+        const s = scr; scr = null; if (s) clearTimeout(s.timer);
         cintaAlDia(u, s ? Math.max(t, s.t0 + s.T) : t);                    // un toque corto hace al menos una ida y vuelta
       } });
 
@@ -108,46 +115,31 @@ GREENPAD.plugin({
       },
       soltar(ctx, t) { const u = U; if (!u) return; u.lp.frequency.cancelScheduledValues(t); u.lp.frequency.setTargetAtTime(20000, t, .04); u.lp.Q.setTargetAtTime(.7, t, .05); } });
 
-    // ---------- SUBIDA: se van los graves y crece un ruido que sube. Soltalo en el uno: vuelve todo el peso y cae la bomba ----------
-    function bomba(ctx, salida, t, info) {
-      const o = ctx.createOscillator(), g = ctx.createGain(), ds = gp.distorsion(ctx, 3);
-      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(30, t + .9);
-      g.gain.setValueAtTime(.95, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.5);
-      cadena(o, g, ds, salida); o.start(t); o.stop(t + 1.6);
-      const n = ruido(ctx, t, 1.3), nf = filtro(ctx, 'lowpass', 9000), ng = ctx.createGain();                         // el platillazo
-      nf.frequency.setValueAtTime(9000, t); nf.frequency.exponentialRampToValueAtTime(500, t + 1.2);
-      ng.gain.setValueAtTime(.3, t); ng.gain.exponentialRampToValueAtTime(.001, t + 1.3);
-      cadena(n, nf, ng, salida);
-    }
+    // ---------- SUBIDA: se van los graves de a poco y sube un soplido suave. Soltalo en el uno: vuelve todo el peso ----------
     let subida = null;
-    gp.boton({ id: 'subida', nombre: 'Subida', detalle: 'Mantené apretado y soltá en el uno', color: CELESTE,
+    gp.boton({ id: 'subida', nombre: 'Subida', detalle: 'Mantené apretado (o tocá para dejarla) y soltá en el uno: vuelve todo el peso', color: CELESTE,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u || subida) return false;
         const largo = 60 / info.bpm * 8;                                                                               // llega arriba en dos compases
-        u.hp.Q.setTargetAtTime(4, t, .02); u.hp.frequency.cancelScheduledValues(t); u.hp.frequency.setValueAtTime(30, t); u.hp.frequency.exponentialRampToValueAtTime(3200, t + largo);
-        // el ruido que sube va directo a la salida, por fuera del filtro, así se escucha entero
-        const n = ruido(ctx, t, 0), bp = filtro(ctx, 'bandpass', 400, 2.5), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), trem = ctx.createGain();
-        bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(9000, t + largo);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .3); g.gain.linearRampToValueAtTime(.32, t + largo);
-        lfo.type = 'square'; lfo.frequency.setValueAtTime(info.bpm / 60 * 2, t); lfo.frequency.linearRampToValueAtTime(info.bpm / 60 * 8, t + largo); lg.gain.value = .25;   // tiembla cada vez más rápido
-        trem.gain.value = .75; lfo.connect(lg); lg.connect(trem.gain);
-        cadena(n, bp, g, trem, salida); lfo.start(t);
-        subida = { n, lfo, g, salida, info };
+        u.hp.Q.setTargetAtTime(2.5, t, .02); u.hp.frequency.cancelScheduledValues(t); u.hp.frequency.setValueAtTime(30, t); u.hp.frequency.exponentialRampToValueAtTime(2400, t + largo);
+        // un soplido oscuro que crece: ruido con un filtro que se abre despacio, sin silbido agudo
+        const n = ruido(ctx, t, 0, .7), lp = filtro(ctx, 'lowpass', 300, .5), hp = filtro(ctx, 'highpass', 120), g = ctx.createGain();
+        lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(3200, t + largo);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.02, t + .4); g.gain.linearRampToValueAtTime(.14, t + largo);
+        cadena(n, hp, lp, g, salida);
+        subida = { n, g };
       },
       soltar(ctx, t) {
         const u = U; if (u) { u.hp.frequency.cancelScheduledValues(t); u.hp.frequency.setTargetAtTime(10, t, .012); u.hp.Q.setTargetAtTime(.7, t, .03); }
         if (!subida) return; const s = subida; subida = null;
-        s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .01);
-        [s.n, s.lfo].forEach(x => { try { x.stop(t + .1); } catch (e) {} });
-        bomba(ctx, s.salida, t + .01, s.info);
+        s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .015);
+        try { s.n.stop(t + .15); } catch (e) {}
       } });
 
     // ---------- ATRAPA: lo que suena mientras está apretado queda rebotando ----------
     gp.boton({ id: 'eco', nombre: 'Atrapa', detalle: 'Mantené apretado: lo que suena queda rebotando', color: NARANJA,
       tocar(ctx, salida, t, info) { const u = U; if (!u) return false; u.eco.delayTime.setValueAtTime(Math.min(1.9, 60 / info.bpm * .75), t); u.manda.gain.setTargetAtTime(1, t, .01); },
       soltar(ctx, t) { const u = U; if (u) u.manda.gain.setTargetAtTime(0, t, .01); } });
-
-    gp.boton({ id: 'bomba', nombre: 'Bomba', detalle: 'Un grave que cae, con platillo', color: CELESTE, tocar(ctx, salida, t, info) { bomba(ctx, salida, t, info); } });
 
     // ================= MICRÓFONO (mantener apretado y hablar) =================
     // La primera vez el navegador pide permiso. El micrófono se apaga solo si pasa un rato sin usarse.

@@ -1,18 +1,17 @@
 // VOCODER: para las bandejas. Hablás o rapeás al micrófono y la voz sale cantando los acordes del tema, en su
 // nota base y su ambiente, sin saber de escalas. Sigue a ACORDES del track que suena (si está vacío, al BAJO o a la
 // GUITARRA): cuando cambia el acorde, la voz cambia con él. Con la música quieta canta el acorde de la nota base.
-// - VOCODER: mantené apretado y hablá.
-// - GRAVE: lo mismo, una octava abajo y más gruesa.
-// - SIN MANOS: un toque lo prende y otro lo apaga, para tener las manos libres en las bandejas.
+// - VOCODER: mantené apretado y hablá, o tocalo una vez para dejarlo prendido (otro toque lo apaga).
+// - GRAVE: lo mismo, una octava abajo y más grueso.
 // Cómo funciona: la voz se parte en 16 franjas, de graves a agudos. De cada franja se mide cuánto suena y eso abre la
 // misma franja de un sonido de teclado que toca el acorde. Lo agudo de la voz (las eses y las tes) pasa directo, así se entiende.
 GREENPAD.plugin({
   id: 'vocoder',
   nombre: 'Vocoder',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'bandeja',
-  descripcion: 'La voz del micrófono canta los acordes del tema, en su nota y su ambiente: VOCODER y GRAVE se mantienen apretados, SIN MANOS se prende y se apaga con un toque.',
+  descripcion: 'La voz del micrófono canta los acordes del tema, en su nota y su ambiente: VOCODER y GRAVE suenan mientras los mantenés, o quedan prendidos con un toque.',
   setup(gp) {
     const LILA = '#b49cff', AZUL = '#6f8cff', BANDAS = 16, DESDE = 160, HASTA = 6000;
     const ACORDES = 6, BAJO = 4, GUITARRA = 5;
@@ -32,7 +31,8 @@ GREENPAD.plugin({
       return 1;
     }
     function notasDe(altura, letra, grave) {
-      const f = gp.acorde(altura, letra);                                   // tres notas, de grave a agudo
+      let f = typeof gp.acorde === 'function' ? gp.acorde(altura, letra) : null;   // tres notas, de grave a agudo
+      if (!f || f.length < 3 || !f.every(x => x > 20)) { const b = 220 * Math.pow(2, (((gp.estado() || {}).notaBase || 0) - 9) / 12); f = [b, b * 1.26, b * 1.5]; }
       return grave ? [f[0] / 2, f[1] / 2, f[2] / 2, f[0] / 4] : [f[0], f[1], f[2], f[0] / 2];
     }
 
@@ -52,7 +52,7 @@ GREENPAD.plugin({
       const est = gp.estado() || {}, letra = est.track || 'A', h = est.tocando ? alturaEn(letra, est.paso || 0) : 1;
       const frec = notasDe(h, letra, grave);
       // la voz: un poco más de agudos para que se entienda, y bien fuerte para medirla
-      const ent = ctx.createGain(); ent.gain.value = 3;
+      const ent = ctx.createGain(); ent.gain.value = 5;
       const brillo = filtro(ctx, 'highshelf', 2000, 0, 6); mic.connect(ent); ent.connect(brillo);
       // el teclado que canta: cuatro notas con dos sierras cada una, apenas desafinadas entre sí
       const tec = ctx.createGain(); tec.gain.value = .11; const oscs = [];
@@ -80,13 +80,14 @@ GREENPAD.plugin({
 
     function prender(grave, id) {
       return function (ctx, salida) {
-        if (activo) { if (activo.boton === 'sinmanos' && typeof gp.apagarBoton === 'function') gp.apagarBoton('sinmanos'); apagar(ctx, ctx.currentTime); }
+        if (activo) { if (typeof gp.apagarBoton === 'function') gp.apagarBoton(activo.boton); apagar(ctx, ctx.currentTime); }
         const yo = activo = { vivo: true, grave, boton: id };
         return gp.microfono().then((mic) => {
           if (activo !== yo || !yo.vivo) return false;                     // soltaron antes de que llegara el permiso
-          Object.assign(yo, armar(ctx, mic, salida, grave));
+          try { Object.assign(yo, armar(ctx, mic, salida, grave)); }
+          catch (e) { if (activo === yo) activo = null; gp.aviso('El vocoder no pudo arrancar: ' + (e && e.message ? e.message : e), 4200); return false; }
           return true;
-        }).catch(() => { if (activo === yo) activo = null; gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
+        }, () => { if (activo === yo) activo = null; gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
       };
     }
     function apagar(ctx, t) {
@@ -102,8 +103,7 @@ GREENPAD.plugin({
     }
 
     const soltar = (id) => (ctx, t) => { if (activo && activo.boton === id) apagar(ctx, t); };   // cada botón apaga solo lo suyo
-    gp.boton({ id: 'vocoder', nombre: 'Vocoder', detalle: 'Mantené apretado y hablá: la voz canta los acordes del tema', color: LILA, tocar: prender(false, 'vocoder'), soltar: soltar('vocoder') });
+    gp.boton({ id: 'vocoder', nombre: 'Vocoder', detalle: 'Mantené apretado y hablá (o tocá para dejarlo prendido): la voz canta los acordes del tema', color: LILA, tocar: prender(false, 'vocoder'), soltar: soltar('vocoder') });
     gp.boton({ id: 'grave', nombre: 'Grave', detalle: 'Mantené apretado y hablá: el vocoder una octava abajo', color: AZUL, tocar: prender(true, 'grave'), soltar: soltar('grave') });
-    gp.boton({ id: 'sinmanos', nombre: 'Sin manos', detalle: 'Un toque prende el vocoder y otro lo apaga', color: LILA, fijo: true, tocar: prender(false, 'sinmanos'), soltar: soltar('sinmanos') });
   },
 });
