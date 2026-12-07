@@ -6,6 +6,9 @@
 // - "Todos los tracks": la grabación queda puesta en ese instrumento en los 8 tracks, para temas largos
 //   (intro, estrofa, estribillo...) sin tener que ponerla track por track.
 // - Si volvés a grabar un número que ya estaba en uso, se cambia solo en los instrumentos y tracks donde estaba.
+// - LOOP (con el dado), abajo: arma un ritmo para la grabación elegida en el instrumento que la tiene, en este track
+//   (o en todos, con "Todos los tracks"). Tiene en cuenta cuánto dura: unos la repiten entera, otros pican el principio
+//   y siempre dejan lugar para que se escuche completa al menos una vez. Cada toque, otro; deshacer vuelve atrás.
 // - El lápiz abre el editor de grabaciones (trozos, efectos y tono) en la grabación elegida.
 // - "–" la achica a un botón redondo; "×" la cierra (se vuelve a abrir desde el menú, Herramientas).
 
@@ -13,14 +16,16 @@
   id: 'grabadora',
   nombre: 'Grabadora',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'herramienta',
-  descripcion: 'Las 5 grabaciones siempre a mano abajo de la grilla: mantené un número para grabar, tocalo para escuchar y tocá un instrumento para usarla, en este track o en todos.',
+  descripcion: 'Las 5 grabaciones siempre a mano abajo de la grilla: mantené un número para grabar, tocalo para escuchar, tocá un instrumento para usarla (en este track o en todos) y LOOP arma ritmos con ella según lo que dura.',
 
   setup(gp) {
     const KEY = 'pampad.grabadora.v1', LETS = 'ABCDEFGH', PIS = gp.pistas, N = 5, MAX = 8, HOLD = 280;
     const NOMBRES = ['bombo', 'caja', 'hi-hat', 'percu', 'bajo', 'guitarra', 'acordes', 'melodía'];
-    const NECESITA = ['grabacionDe', 'ondaGrabacion', 'abrirGrabaciones', 'usarGrabacion', 'grabar', 'pararGrabacion', 'misGrabaciones', 'ultimaGrabacion'];
+    const NECESITA = ['grabacionDe', 'ondaGrabacion', 'abrirGrabaciones', 'usarGrabacion', 'grabar', 'pararGrabacion', 'misGrabaciones', 'ultimaGrabacion', 'grabacionLargo', 'notas', 'ponerNotas', 'marcarDeshacer'];
+    const MEL = [false, false, false, false, true, true, true, true];   // bajo, guitarra, acordes y melodía: el número es la altura
+    const DADO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>';
     const MIC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.8" width="5" height="8" rx="2.5"/><path d="M3.2 7.6a4.8 4.8 0 009.6 0M8 12.4v2.2"/></svg>';
     const LAPIZ = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 2.6l2.8 2.8L5.6 13.2l-3.4.6.6-3.4z"/></svg>';
 
@@ -64,6 +69,13 @@
 .grd-p em[hidden]{display:none}
 .grd-p.usa{color:var(--red);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--red) 55%,transparent)}
 .grd-p.toca{transform:scale(.92)}
+.grd-pie{display:flex;align-items:center;gap:6px;min-height:28px}
+.grd-pie .grd-msg{flex:1;min-width:0}
+.grd-dado{flex:none;height:28px;padding:0 10px 0 8px;border:0;border-radius:999px;background:var(--chip);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.08em;display:flex;align-items:center;gap:5px}
+.grd-dado svg{width:15px;height:15px}
+.grd-dado[hidden]{display:none}
+.grd-dado.tira svg{animation:grdDado .35s ease-out}
+@keyframes grdDado{from{transform:rotate(-200deg) scale(.6)}to{transform:none}}
 .grd-msg{margin:0;min-height:16px;font-size:12px;line-height:1.35;font-weight:600;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grd-msg b{color:var(--ink2)}
 .grd-dot{position:fixed;z-index:5;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:50px;height:50px;border:0;border-radius:50%;background:var(--drawer);color:var(--red);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
@@ -75,7 +87,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
 `);
 
     // ---------- preferencias (quedan en este equipo) ----------
-    const pref = Object.assign({ abierta: false, min: false, todos: false, sel: 1 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } })());
+    const pref = Object.assign({ abierta: false, min: false, todos: false, sel: 1, ult: -1 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } })());
     const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch {} };
 
     // ---------- armado ----------
@@ -86,11 +98,11 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       <button class="grd-ic grd-ed" aria-label="Editar la grabación: trozos, efectos y tono" title="Editar: trozos, efectos y tono">${LAPIZ}</button>
       <button class="grd-ic grd-min" aria-label="Achicar">–</button>
       <button class="grd-ic grd-x" aria-label="Cerrar la grabadora">×</button></div>
-      <div class="grd-sl"></div><div class="grd-in"></div><p class="grd-msg" aria-live="polite"></p>`;
+      <div class="grd-sl"></div><div class="grd-in"></div><div class="grd-pie"><p class="grd-msg" aria-live="polite"></p><button class="grd-dado" hidden title="Armar un loop con la grabación (cada toque, otro)">${DADO}LOOP</button></div>`;
     const dot = document.createElement('button'); dot.className = 'grd-dot'; dot.hidden = true; dot.setAttribute('aria-label', 'Mostrar la grabadora'); dot.innerHTML = MIC;
     ui.appendChild(dock); ui.appendChild(dot);
     const $ = (s) => dock.querySelector(s);
-    const elTrack = $('.grd-t b'), elTodos = $('.grd-todos'), elMsg = $('.grd-msg'), slRow = $('.grd-sl'), inRow = $('.grd-in');
+    const elTrack = $('.grd-t b'), elTodos = $('.grd-todos'), elMsg = $('.grd-msg'), elDado = $('.grd-dado'), slRow = $('.grd-sl'), inRow = $('.grd-in');
     const slots = [], insts = [];
     for (let n = 1; n <= N; n++) {
       const b = document.createElement('button'); b.className = 'grd-s'; b.dataset.n = n;
@@ -145,10 +157,13 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
         b.classList.toggle('usa', k !== 0); em.hidden = k === 0; em.textContent = k > 0 ? k : '•';
       });
       dot.classList.toggle('rec', !!rec);
+      const dp = destino(); elDado.hidden = !!rec || dp < 0;
+      if (dp >= 0) elDado.setAttribute('aria-label', `Armar un loop con la ${sel} en ${NOMBRES[dp]}`);
       if (rec) { elMsg.innerHTML = rec.ok ? `Grabando en la <b>${rec.n}</b>. Soltá para terminar` : 'Pidiendo permiso para usar el micrófono…'; return; }
       if (aviso) { elMsg.innerHTML = aviso; return; }
       elMsg.innerHTML = !lleno.some(Boolean) ? 'Mantené apretado un número y grabá cualquier sonido'
         : !lleno[sel - 1] ? `Mantené apretado el <b>${sel}</b> para grabar ahí`
+        : dp >= 0 ? `En ${NOMBRES[dp]}: marcá cuadros o <b>LOOP</b>`
         : `Tocá un instrumento para usar la <b>${sel}</b> ${pref.todos ? 'en <b>todos los tracks</b>' : `en el track <b>${track}</b>`}`;
     }
     function refrescar() {
@@ -270,10 +285,67 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       gp.marcarDeshacer();                         // así se puede volver atrás con deshacer
       Promise.resolve(gp.usarGrabacion(n, PIS[p], pref.todos ? 'todos' : undefined)).then((ok) => {
         if (!ok) { decir('No pude poner esa grabación. Probá grabarla de nuevo', 2600); return; }
+        pref.ult = p; guardar();
         gp.tocar(PIS[p]);
-        decir(`La <b>${n}</b> suena en ${NOMBRES[p]}${pref.todos ? ' en todos los tracks' : ''}. Marcá sus cuadros en la grilla`, 3600);
+        decir(`La <b>${n}</b> suena en ${NOMBRES[p]}${pref.todos ? ' en todos los tracks' : ''}`, 2600);
       });
     }
+
+    // ---------- LOOP: ritmos para la grabación, según lo que dura (como el dado, pero para ella) ----------
+    // el instrumento: el último donde la pusiste, si la tiene en este track; si no, el primero que la tenga
+    function destino() {
+      const n = pref.sel; if (!lleno[n - 1]) return -1;
+      if (pref.ult >= 0 && gp.grabacionDe(PIS[pref.ult]) === n) return pref.ult;
+      for (let p = 0; p < 8; p++) if (gp.grabacionDe(PIS[p]) === n) return p;
+      return -1;
+    }
+    // las variantes para un track de N pasos y una grabación que dura L pasos. Cada golpe la hace empezar de nuevo
+    // (y corta la anterior), así que "entera" quiere decir que después de ese golpe hay lugar para que suene toda
+    function variantes(N, L, mel) {
+      const Lc = Math.max(1, Math.ceil(L - .2)), pot = (x) => { let q = 1; while (q < x) q *= 2; return q; };
+      const P = Math.min(N, Math.max(4, pot(Lc)));           // cada cuánto entra entera (en los tiempos)
+      const v = [], fila = () => Array(N).fill(0);
+      const add = (nombre, f) => { if (f.some(Boolean) && !v.some(x => x.f.join() === f.join())) v.push({ nombre, f }); };
+      { const f = fila(); for (let s = 0; s < N; s += P) f[s] = 1; add(P >= N ? 'Entera, una vez' : 'Entera', f); }
+      if (Lc > N) return { v, larga: true };                 // dura más que el track: solo entera
+      { const f = fila(); for (let s = P / 2; s < N; s += P) f[s] = 1; add('Entera, corrida', f); }
+      // picada: repite el principio y después entra entera, justo a tiempo para terminar con el track
+      const Pf = Math.max(4, pot(Lc)), R = N - Pf;
+      if (R >= 3) {
+        const f = fila(); for (let s = 0; s < R - 2; s += 2) f[s] = 1; f[R - 2] = f[R - 1] = 1; f[R] = 1; add('Picada y entera', f);
+        if (R >= 6) { const g = fila(); for (let s = 0; s <= R - 2; s += 3) g[s] = 1; g[R] = 1; add('Tresillo y entera', g); }
+        if (mel) { const g = fila(), sube = [1, 2, 3, 5, 6, 8]; const hs = []; for (let s = Math.max(0, R - 6); s < R; s++) hs.push(s); hs.forEach((s, i) => { g[s] = sube[Math.min(sube.length - 1, i)]; }); g[R] = 1; add('Sube y entera', g); }
+      }
+      // remate: entera al principio y un redoble con el pedazo del principio en el lugar que sobra al final
+      const libre = N - (N - P) - Lc;                          // lo que sobra después de la última entera
+      if (libre >= 2) {
+        const f = fila(); for (let s = 0; s < N; s += P) f[s] = 1;
+        const r = Math.min(4, libre); for (let s = N - r; s < N; s++) f[s] = 1; add('Entera y redoble', f);
+      }
+      // eco: entera y al rato el principio dos veces, en el espacio libre del compás
+      if (P <= N / 2 && Lc <= P / 2) { const f = fila(); f[0] = 1; f[P] = 1; f[P + P / 2] = 1; if (P * 2 < N) for (let s = P * 2; s < N; s += P) f[s] = 1; add('Llamada', f); }
+      return { v, larga: false };
+    }
+    let ultLoop = '';
+    function tirar() {
+      const n = pref.sel, p = destino(); if (p < 0 || rec) return;
+      const letras = pref.todos ? [...LETS].filter(L => gp.grabacionDe(PIS[p], L) === n) : [null];
+      const notas = gp.notas(); let nombre = '', larga = false, cuantos = 0, i0 = -1;
+      for (const L of letras) {
+        const x = gp.grabacionLargo(PIS[p], L); if (!x) continue;
+        const { v, larga: lg } = variantes(x.pasos, x.segundos / x.paso, MEL[p]); if (!v.length) continue;
+        if (i0 < 0) { const otras = v.map((_, i) => i).filter(i => v[i].nombre !== ultLoop); i0 = otras.length ? otras[(Math.random() * otras.length) | 0] : 0; nombre = v[i0].nombre; }
+        const elegida = v.find(y => y.nombre === nombre) || v[0];   // el mismo tipo de loop en todos los tracks
+        const k = LETS.indexOf(x.track); notas[k][p] = elegida.f.slice(); cuantos++; larga = larga || lg;
+      }
+      if (!cuantos) return;
+      ultLoop = nombre;
+      gp.marcarDeshacer(); gp.ponerNotas(notas);
+      if (!(est().tocando)) gp.play();
+      elDado.classList.remove('tira'); void elDado.offsetWidth; elDado.classList.add('tira');
+      decir(`<b>${nombre}</b> en ${NOMBRES[p]}${letras.length > 1 || pref.todos ? ` (${cuantos} track${cuantos > 1 ? 's' : ''})` : ''}` + (larga ? '. Dura más que el track' : ''), 3600);
+    }
+    elDado.addEventListener('click', tirar);
 
     // ---------- avisos de la app ----------
     const alCambiar = (e) => { if (e && e.track && e.track !== track) { track = e.track; aviso = ''; } if (visible) pintar(); };
