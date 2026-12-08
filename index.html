@@ -610,6 +610,8 @@ a.btn{display:block;text-decoration:none}
 .pgk{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .pgp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
 .pgk:empty,.pgp:empty{display:none}
+.pgq{margin-left:8px;width:20px;height:20px;border:0;border-radius:50%;background:var(--chip);color:var(--ink2);font:800 11px/20px var(--font);padding:0;vertical-align:middle;cursor:pointer}
+.plgh-t .tips:first-child{margin-top:0}
 .ppad{position:relative;height:44px;min-width:0;padding:0 4px;border-radius:11px;background:var(--chip);color:var(--ink2);font-size:9.5px;font-weight:800;letter-spacing:.07em;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
   box-shadow:inset 0 -3px 0 var(--pc,var(--or));transition:background .08s,color .08s,transform .08s,box-shadow .12s}
 .ppad b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
@@ -619,7 +621,7 @@ a.btn{display:block;text-decoration:none}
 .ppad.fijo.on::after{background:#07130c;opacity:.9;animation:ppblink 1s steps(2) infinite}
 @keyframes ppblink{50%{opacity:.2}}
 #dj.ds .pg{padding:6px;gap:5px}
-#dj.ds .pg>.lbl{display:none}
+#dj.ds .pg>.lbl:not(:has(.pgq)){display:none}
 #dj.ds .pgp{gap:4px}
 #dj.ds .ppad{height:30px;font-size:8.5px;border-radius:8px}
 #xQual.many{flex-wrap:wrap}
@@ -2339,7 +2341,7 @@ const stylesOf = (t) => { const p = effSt(t); return [p, ...bitsN(S.lay[t], NS(t
    prueban cargando el archivo desde el menú. Con ?sinplugins en la dirección no se carga ninguno.
    La guía para hacerlos está en plugins.html. */
 const LS_PLUG = 'greenpad.plugins.v1';
-const PLG = { list: [], pv: Array.from({ length: NT }, () => []), fx: [], pads: [], vis: [], on: { paso: [], play: [], stop: [], toque: [], track: [], cambio: [] }, tools: [], val: null, an: null, z: {}, quiet: false, lastCur: -1, snd: new Map(), ex: [], mic: null, micS: null, micT: 0, miss: new Set(), cur: null, def: null, safe: /[?&]sinplugins\b/.test(location.search) };
+const PLG = { list: [], pv: Array.from({ length: NT }, () => []), fx: [], pads: [], ctl: [], vis: [], on: { paso: [], play: [], stop: [], toque: [], track: [], cambio: [] }, tools: [], val: null, an: null, z: {}, quiet: false, lastCur: -1, snd: new Map(), ex: [], mic: null, micS: null, micT: 0, miss: new Set(), cur: null, def: null, safe: /[?&]sinplugins\b/.test(location.search) };
 const PLUG_MAXV = 12; // instrumentos de plugins por pista, como máximo
 const plugId = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const plugTxt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -2381,9 +2383,18 @@ function plugApi(rec) {
     // ---- bandejas: un botón que dispara un sonido ----
     boton(def) {
       const key = own(def.id, def);
-      PLG.pads.push({ key, plug: rec, n: plugTxt(def.nombre, 10).toUpperCase() || 'PLUGIN', d: plugTxt(def.detalle, 90), color: typeof def.color === 'string' ? def.color.slice(0, 40) : '', fijo: !!def.fijo, tocar: fn(def.tocar, 'tocar'), soltar: typeof def.soltar === 'function' ? def.soltar : null });
+      PLG.pads.push({ key, plug: rec, n: plugTxt(def.nombre, 10).toUpperCase() || 'PLUGIN', d: plugTxt(def.detalle, 90), color: typeof def.color === 'string' ? def.color.slice(0, 40) : '', fijo: !!def.fijo, mant: !!def.mantener, tocar: fn(def.tocar, 'tocar'), soltar: typeof def.soltar === 'function' ? def.soltar : null });
       rec.k.add('bandeja');
     },
+    // ---- bandejas: una perilla que maneja algo del plugin (no es un efecto sobre la mezcla). cambiar(valor de 0 a 1)
+    // se llama al armar las bandejas y cada vez que se gira. Queda guardada con el tema
+    perilla(def) {
+      const key = own(def.id, def);
+      PLG.ctl.push({ key, plug: rec, n: plugTxt(def.nombre, 10).toUpperCase() || 'PLUGIN', color: typeof def.color === 'string' ? def.color.slice(0, 40) : '', v0: clamp(+def.valor || 0, 0, 1), cambiar: fn(def.cambiar, 'cambiar') });
+      rec.k.add('bandeja');
+    },
+    // ---- bandejas: un "?" al lado del nombre del plugin que abre este texto (cada línea, un párrafo)
+    ayuda(texto) { rec.ayuda = String(texto == null ? '' : texto).slice(0, 2400); },
     // apaga la luz de un botón fijo (por ejemplo, una grabación que terminó sola), sin llamar a soltar
     apagarBoton(id) { const k = own(id), d = PLG.pads.find(x => x.key === k); if (d && d.apagar) d.apagar(); },
     // ---- visuales: un estilo nuevo para el video vertical ----
@@ -7083,10 +7094,18 @@ function buildDJ() {
     const pw = document.createElement('div'); pw.className = 'plgs'; pw.innerHTML = '<span class="lbl plh">PLUGINS</span>'; djEl.appendChild(pw); djEl.classList.add('djp'); // van abajo de las dos bandejas, ocupando todo el ancho
     const groups = new Map(), grp = (rec) => {
       let G = groups.get(rec);
-      if (!G) { const el = document.createElement('div'); el.className = 'pg'; el.innerHTML = '<span class="lbl"></span><div class="pgk"></div><div class="pgp"></div>'; el.querySelector('.lbl').textContent = rec.n.toUpperCase(); pw.appendChild(el); G = { k: el.querySelector('.pgk'), p: el.querySelector('.pgp') }; groups.set(rec, G); }
+      if (!G) {
+        const el = document.createElement('div'); el.className = 'pg'; el.innerHTML = '<span class="lbl"></span><div class="pgk"></div><div class="pgp"></div>'; el.querySelector('.lbl').textContent = rec.n.toUpperCase(); pw.appendChild(el); G = { k: el.querySelector('.pgk'), p: el.querySelector('.pgp') }; groups.set(rec, G);
+        if (rec.ayuda) { const q = document.createElement('button'); q.className = 'pgq'; q.textContent = '?'; q.setAttribute('aria-label', 'Cómo se usa ' + rec.n); q.addEventListener('click', () => plugAyuda(rec)); el.querySelector('.lbl').appendChild(q); }
+      }
       return G;
     };
     PLG.fx.forEach((d, k) => { if (d.oculto) return; DJ.knobs['p:' + d.key] = knob(grp(d.plug).k, { label: d.n, val: (S.fx.px && S.fx.px[d.key]) || 0, color: d.color || stColor(6 + k), onInput: (v) => { if (!S.fx.px) S.fx.px = {}; S.fx.px[d.key] = v; applyFx(); save(); } }); DJ.knobs['p:' + d.key].el.title = 'Plugin: ' + d.plug.n; });
+    PLG.ctl.forEach((d, k) => {
+      const px = S.fx.px || {}, v = px[d.key] != null ? px[d.key] : d.v0;
+      DJ.knobs['c:' + d.key] = knob(grp(d.plug).k, { label: d.n, val: v, def: d.v0, color: d.color || stColor(9 + k), onInput: (x) => { if (!S.fx.px) S.fx.px = {}; S.fx.px[d.key] = x; try { d.cambiar(x); } catch (e) { plugErr(d.plug, e, 'perilla ' + d.n); } save(); } });
+      try { d.cambiar(v); } catch (e) { plugErr(d.plug, e, 'perilla ' + d.n); }
+    });
     PLG.pads.forEach((d) => {
       const b = document.createElement('button'); b.className = 'ppad' + (d.fijo ? ' fijo' : ''); b.innerHTML = '<b></b>'; b.querySelector('b').textContent = d.n;
       b.title = (d.d ? d.d + ' · ' : '') + 'Plugin: ' + d.plug.n; if (d.color) b.style.setProperty('--pc', d.color); if (d.fijo) b.setAttribute('aria-pressed', 'false');
@@ -7111,7 +7130,7 @@ function buildDJ() {
         });
         const rel = () => {
           if (!t0) return; const held = performance.now() - t0; t0 = 0;
-          if (d.soltar && held < 260 && b.classList.contains('on')) { b._lock = true; b.classList.add('lock'); return; }
+          if (d.soltar && !d.mant && held < 260 && b.classList.contains('on')) { b._lock = true; b.classList.add('lock'); return; }
           up();
         };
         ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, rel));
@@ -7136,6 +7155,22 @@ function syncFxUI() {
   DJ.knobs.rev.set(S.fx.rev, true); DJ.knobs.eco.set(S.fx.eco, true); DJ.knobs.lofi.set(S.fx.lofi, true);
   $('#vinBtn').classList.toggle('on', !!S.fx.vin);
   for (const d of PLG.fx) { const K = DJ.knobs['p:' + d.key]; if (K) K.set((S.fx.px && S.fx.px[d.key]) || 0, true); }
+  for (const d of PLG.ctl) { const K = DJ.knobs['c:' + d.key]; if (!K) continue; const v = S.fx.px && S.fx.px[d.key] != null ? S.fx.px[d.key] : d.v0; K.set(v, true); try { d.cambiar(v); } catch {} }
+}
+// la ayuda de un plugin de las bandejas (el "?" al lado de su nombre)
+function plugAyuda(rec) {
+  let m = $('#plgHelp');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'plgHelp'; m.className = 'modal'; m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = '<div class="card"><h2></h2><div class="plgh-t"></div><div class="mrow"><button class="btn" data-close>Listo</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelector('[data-close]').addEventListener('click', closeAll);
+    m.addEventListener('click', (e) => { if (e.target === m && Date.now() - modalAt > 450) closeAll(); });
+  }
+  m.querySelector('h2').textContent = rec.n;
+  const t = m.querySelector('.plgh-t'); t.innerHTML = '';
+  for (const par of rec.ayuda.split(/\n+/)) { if (!par.trim()) continue; const p = document.createElement('p'); p.className = 'tips'; p.textContent = par.trim(); t.appendChild(p); }
+  openModal('#plgHelp');
 }
 function mode90() {
   ensureAudio();

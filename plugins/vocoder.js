@@ -9,7 +9,7 @@ GREENPAD.plugin({
   id: 'vocoder',
   nombre: 'Vocoder',
   autor: 'PAMPAD',
-  version: '1.1',
+  version: '1.2',
   tipo: 'bandeja',
   descripcion: 'La voz del micrófono canta los acordes del tema, en su nota y su ambiente: VOCODER y GRAVE suenan mientras los mantenés, o quedan prendidos con un toque.',
   setup(gp) {
@@ -36,6 +36,19 @@ GREENPAD.plugin({
       return grave ? [f[0] / 2, f[1] / 2, f[2] / 2, f[0] / 4] : [f[0], f[1], f[2], f[0] / 2];
     }
 
+    const CFG = { voz: 0, eco: 0, brillo: .5 };                              // las perillas VOZ, ECO y BRILLO (de 0 a 1)
+    const ecos = new WeakMap();
+    function ecoDe(ctx, salida) {                                           // eco a tiempo que sigue sonando aunque se apague el vocoder
+      let e = ecos.get(ctx);
+      if (!e) {
+        const ent = ctx.createGain(), d = ctx.createDelay(2), fb = ctx.createGain(), lp = filtro(ctx, 'lowpass', 3000), hp = filtro(ctx, 'highpass', 250);
+        fb.gain.value = .5; ent.connect(d); d.connect(lp); lp.connect(hp); hp.connect(fb); fb.connect(d); hp.connect(salida);
+        ecos.set(ctx, e = { ent, d });
+      }
+      const bpm = (gp.estado() || {}).bpm || 100; e.d.delayTime.value = Math.min(1.9, 60 / bpm * .75);   // tres semicorcheas
+      return e.ent;
+    }
+    const tonoDb = () => (CFG.brillo - .5) * 24;
     let activo = null;
     function cambiarAcorde(frec) {
       const a = activo; if (!a || !a.oscs) return;
@@ -61,7 +74,10 @@ GREENPAD.plugin({
       }));
       const sal = ctx.createGain(), comp = ctx.createDynamicsCompressor(), vol = ctx.createGain();
       comp.threshold.value = -20; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .12;
-      sal.gain.value = 3.2; sal.connect(comp); comp.connect(vol);
+      const tono = filtro(ctx, 'highshelf', 2800, 0, tonoDb());
+      sal.gain.value = 3.2; sal.connect(comp); comp.connect(tono); tono.connect(vol);
+      const directa = ctx.createGain(); directa.gain.value = CFG.voz * .7; brillo.connect(directa); directa.connect(vol);   // tu voz natural, sumada
+      const manda = ctx.createGain(); manda.gain.value = CFG.eco * .9; vol.connect(manda); manda.connect(ecoDe(ctx, salida));
       const t = ctx.currentTime; vol.gain.setValueAtTime(0, t); vol.gain.linearRampToValueAtTime(grave ? 1.15 : 1, t + .03); vol.connect(salida);
       // las 16 franjas
       const paso = Math.pow(HASTA / DESDE, 1 / (BANDAS - 1));
@@ -75,7 +91,7 @@ GREENPAD.plugin({
       }
       // lo agudo de la voz pasa directo
       const eses = filtro(ctx, 'highpass', 5200), eg = ctx.createGain(); eg.gain.value = .35; brillo.connect(eses); eses.connect(eg); eg.connect(vol);
-      return { ctx, oscs, vol, ent, mic, grave, clave: letra + h };
+      return { ctx, oscs, vol, ent, mic, grave, clave: letra + h, tono, directa, manda };
     }
 
     function prender(grave, id) {
@@ -99,9 +115,23 @@ GREENPAD.plugin({
         a.oscs.forEach(o => { try { o.stop(); } catch (e) {} });
         try { a.vol.disconnect(); } catch (e) {}
       }, 400);
-      gp.soltarMicrofono(45000);                                            // el micrófono se apaga solo si pasa un rato sin usarse
+      gp.soltarMicrofono(5000);                                             // el micrófono se cierra a los pocos segundos
     }
 
+    // perillas: VOZ (tu voz natural sumada), ECO (rebote a tiempo) y BRILLO (más o menos agudos)
+    const vivo = (f) => { const a = activo; if (a && a.tono) try { f(a, a.ctx.currentTime); } catch (e) {} };
+    if (typeof gp.perilla === 'function') {
+      gp.perilla({ id: 'voz', nombre: 'Voz', color: '#ff8fb1', valor: 0, cambiar(v) { CFG.voz = v; vivo((a, t) => a.directa.gain.setTargetAtTime(v * .7, t, .03)); } });
+      gp.perilla({ id: 'eco', nombre: 'Eco', color: AZUL, valor: 0, cambiar(v) { CFG.eco = v; vivo((a, t) => a.manda.gain.setTargetAtTime(v * .9, t, .03)); } });
+      gp.perilla({ id: 'brillo', nombre: 'Brillo', color: LILA, valor: .5, cambiar(v) { CFG.brillo = v; vivo((a, t) => a.tono.gain.setTargetAtTime(tonoDb(), t, .03)); } });
+    }
+    if (typeof gp.ayuda === 'function') gp.ayuda([
+      'Hablás o rapeás al micrófono y la voz sale cantando los acordes del tema, en su tono y su ambiente. No hace falta saber de notas.',
+      'VOCODER: mantenelo apretado mientras hablás, o tocalo una vez para dejarlo prendido (con un borde blanco) y otra vez para apagarlo. GRAVE es lo mismo, una octava abajo y más grueso.',
+      'Qué acorde canta: el que toca ACORDES en el track que está sonando. Si ACORDES está vacío, sigue al BAJO o a la GUITARRA. Con la música quieta canta el acorde de la nota base. Para que cambie de acorde, poné notas en ACORDES.',
+      'Para que suene mejor: hablá cerca del micrófono marcando bien las palabras. Con auriculares se entiende más y no se acopla con los parlantes. La primera vez el navegador pide permiso para usar el micrófono; lo que decís no se graba.',
+      'Perillas: VOZ suma tu voz natural, para que se entienda más. ECO la deja rebotando a tiempo. BRILLO da más o menos agudos.',
+    ].join('\n'));
     const soltar = (id) => (ctx, t) => { if (activo && activo.boton === id) apagar(ctx, t); };   // cada botón apaga solo lo suyo
     gp.boton({ id: 'vocoder', nombre: 'Vocoder', detalle: 'Mantené apretado y hablá (o tocá para dejarlo prendido): la voz canta los acordes del tema', color: LILA, tocar: prender(false, 'vocoder'), soltar: soltar('vocoder') });
     gp.boton({ id: 'grave', nombre: 'Grave', detalle: 'Mantené apretado y hablá: el vocoder una octava abajo', color: AZUL, tocar: prender(true, 'grave'), soltar: soltar('grave') });

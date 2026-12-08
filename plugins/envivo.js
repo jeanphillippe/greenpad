@@ -11,15 +11,28 @@ GREENPAD.plugin({
   id: 'envivo',
   nombre: 'En vivo',
   autor: 'PAMPAD',
-  version: '2.1',
+  version: '2.2',
   tipo: 'bandeja',
   descripcion: 'Para tocar en vivo con las bandejas: cortes a tiempo, freno, scratch de lo que suena, filtro, subida y eco que atrapa (mantenidos o prendidos con un toque); micrófono con voz, eco y robot; grabar en 1 y 2 tocando una vez para empezar y otra para terminar; y las perillas bombeo, jet y radio.',
   setup(gp) {
-    const VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
+    const GRIS = '#8fa69a', VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
     function filtro(ctx, tipo, f, q, gan) { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; if (gan) b.gain.value = gan; return b; }
     function cadena(...nodos) { for (let i = 0; i < nodos.length - 1; i++) nodos[i].connect(nodos[i + 1]); return nodos[0]; }
     function ruido(ctx, t, dur, vel) { const s = ctx.createBufferSource(); s.buffer = gp.ruido(); s.loop = true; s.playbackRate.value = vel || 1; s.start(t, Math.random() * .5); if (dur) s.stop(t + dur + .02); return s; }
     let U = null;   // la cadena de efectos que está sonando (se arma cuando arranca el audio)
+    // los botones anotan cuáles están sonando, así SOLTAR apaga solo esos
+    const SOLTAR = {}, activos = new Set();
+    function boton(def) {
+      if (def.soltar && !def.fijo && !def.mantener) {
+        const tocar = def.tocar, soltar = def.soltar;
+        SOLTAR[def.id] = soltar;
+        def.tocar = function () { const r = tocar.apply(this, arguments); if (r !== false) activos.add(def.id); return r; };
+        def.soltar = function () { activos.delete(def.id); return soltar.apply(this, arguments); };
+      }
+      gp.boton(def);
+    }
+    const CFG = { mic: .5, rebote: .55 };   // las perillas MIC y REBOTE (de 0 a 1)
+    const nivelMic = () => CFG.mic * 2, rebote = () => .3 + CFG.rebote * .55;
 
     // Un efecto "oculto" no tiene perilla: queda siempre enchufado y lo manejan los botones.
     // Con todo suelto no cambia nada: volumen 1, filtros abiertos, sin atraso.
@@ -31,12 +44,12 @@ GREENPAD.plugin({
         [ent, corte, lp, hp, cinta, mudo, sal].reduce((a, b) => (a.connect(b), b));
         // eco: lo que entra mientras el botón está apretado queda dando vueltas. Cada vuelta pierde graves y agudos, así no se embarra
         const manda = ctx.createGain(), eco = ctx.createDelay(2), vuelve = ctx.createGain(), opaco = filtro(ctx, 'lowpass', 2800), limpio = filtro(ctx, 'highpass', 220);
-        manda.gain.value = 0; vuelve.gain.value = .62;
+        manda.gain.value = 0; vuelve.gain.value = rebote();
         hp.connect(manda); manda.connect(eco); eco.connect(opaco); opaco.connect(limpio); limpio.connect(vuelve); vuelve.connect(eco); limpio.connect(sal);
         // la forma del corte: medio paso suena, medio paso calla
         const N = 2048, forma = ctx.createBuffer(1, N, ctx.sampleRate), d = forma.getChannelData(0);
         for (let i = 0; i < N; i++) { const x = i / N; d[i] = x < .5 ? 0 : -Math.min(1, (x - .5) * 80, (1 - x) * 80); }   // se suma al volumen (que vale 1): 0 deja pasar, -1 calla
-        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, forma, N, info: { bpm: 120, inicio: null }, gate: null };
+        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, vuelve, forma, N, info: { bpm: 120, inicio: null }, gate: null };
         if (typeof ctx.startRendering !== 'function') U = u;   // en Descargar la cadena existe pero nadie la toca
         return { entrada: ent, salida: sal, ajustar(valor, info) { u.info = info; } };
       },
@@ -54,7 +67,7 @@ GREENPAD.plugin({
     // ================= SOBRE TODA LA MEZCLA (mantener apretado) =================
     // ---------- CORTE: la música entra y sale a tiempo ----------
     function corte(id, nombre, porNegra) {
-      gp.boton({ id, nombre, detalle: 'Mantené apretado: corta la música a tiempo', color: VERDE,
+      boton({ id, nombre, detalle: 'Mantené apretado: corta la música a tiempo', color: VERDE,
         tocar(ctx, salida, t, info) {
           const u = U; if (!u) return false;
           if (u.gate) try { u.gate.stop(); } catch (e) {}
@@ -68,7 +81,7 @@ GREENPAD.plugin({
 
     // ---------- FRENO: como apagar un tocadiscos. El sonido se atrasa cada vez más rápido, y eso lo hace bajar de tono ----------
     let scr = null;
-    gp.boton({ id: 'freno', nombre: 'Freno', detalle: 'Mantené apretado: la música se frena como una cinta', color: NARANJA,
+    boton({ id: 'freno', nombre: 'Freno', detalle: 'Mantené apretado: la música se frena como una cinta', color: NARANJA,
       tocar(ctx, salida, t) {
         const u = U; if (!u) return false;
         scr = null; const D = .9;
@@ -93,7 +106,7 @@ GREENPAD.plugin({
       s.fin = fin;
       s.timer = setTimeout(() => { if (scr === s && U === u) tanda(u, s, s.fin); }, Math.max(50, (fin - u.ctx.currentTime - .6) * 1000));
     }
-    gp.boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Mantené apretado (o tocá para dejarlo): lo que suena va y viene como un disco con la mano', color: NARANJA,
+    boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Mantené apretado (o tocá para dejarlo): lo que suena va y viene como un disco con la mano', color: NARANJA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
         if (scr) clearTimeout(scr.timer);
@@ -108,7 +121,7 @@ GREENPAD.plugin({
       } });
 
     // ---------- CIERRA: se van los agudos de a poco (queda solo el grave) ----------
-    gp.boton({ id: 'cierra', nombre: 'Cierra', detalle: 'Mantené apretado: se van los agudos', color: ROSA,
+    boton({ id: 'cierra', nombre: 'Cierra', detalle: 'Mantené apretado: se van los agudos', color: ROSA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
         u.lp.Q.setTargetAtTime(5, t, .02); u.lp.frequency.cancelScheduledValues(t); u.lp.frequency.setValueAtTime(16000, t); u.lp.frequency.exponentialRampToValueAtTime(220, t + 60 / info.bpm * 4);
@@ -117,7 +130,7 @@ GREENPAD.plugin({
 
     // ---------- SUBIDA: se van los graves de a poco y sube un soplido suave. Soltalo en el uno: vuelve todo el peso ----------
     let subida = null;
-    gp.boton({ id: 'subida', nombre: 'Subida', detalle: 'Mantené apretado (o tocá para dejarla) y soltá en el uno: vuelve todo el peso', color: CELESTE,
+    boton({ id: 'subida', nombre: 'Subida', detalle: 'Mantené apretado (o tocá para dejarla) y soltá en el uno: vuelve todo el peso', color: CELESTE,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u || subida) return false;
         const largo = 60 / info.bpm * 8;                                                                               // llega arriba en dos compases
@@ -137,7 +150,7 @@ GREENPAD.plugin({
       } });
 
     // ---------- ATRAPA: lo que suena mientras está apretado queda rebotando ----------
-    gp.boton({ id: 'eco', nombre: 'Atrapa', detalle: 'Mantené apretado: lo que suena queda rebotando', color: NARANJA,
+    boton({ id: 'eco', nombre: 'Atrapa', detalle: 'Mantené apretado: lo que suena queda rebotando', color: NARANJA,
       tocar(ctx, salida, t, info) { const u = U; if (!u) return false; u.eco.delayTime.setValueAtTime(Math.min(1.9, 60 / info.bpm * .75), t); u.manda.gain.setTargetAtTime(1, t, .01); },
       soltar(ctx, t) { const u = U; if (u) u.manda.gain.setTargetAtTime(0, t, .01); } });
 
@@ -148,20 +161,23 @@ GREENPAD.plugin({
       let e = ecos.get(ctx);
       if (!e) {
         const ent = ctx.createGain(), d = ctx.createDelay(2), fb = ctx.createGain(), lp = filtro(ctx, 'lowpass', 2400), hp = filtro(ctx, 'highpass', 320), out = ctx.createGain();
-        fb.gain.value = .52; out.gain.value = .8;
+        fb.gain.value = rebote() * .85; out.gain.value = .8;
         cadena(ent, d, lp, hp, out, salida); hp.connect(fb); fb.connect(d);
-        ecos.set(ctx, e = { ent, d });
+        ecos.set(ctx, e = { ent, d, fb });
       }
       e.d.delayTime.value = Math.min(1.9, 60 / (bpm || 100) * .75);       // tres semicorcheas
       return e.ent;
     }
+    // Las voces suenan solo mientras se mantiene apretado (no quedan prendidas con un toque): así el micrófono no queda
+    // abierto sin querer. Al soltar se cierra a los pocos segundos.
     let voz = null;
     function hablar(armar) {
       return function (ctx, salida, t, info) {
-        const yo = voz = { vivo: true, fin: null };
+        if (voz) callar(ctx, ctx.currentTime, true);
+        const yo = voz = { vivo: true, fin: null, t0: performance.now(), ent: null };
         return gp.microfono().then((mic) => {
           if (!yo.vivo) return false;                                     // soltaron antes de que llegara el permiso
-          const ent = ctx.createGain(); ent.gain.setValueAtTime(0, ctx.currentTime); ent.gain.linearRampToValueAtTime(1, ctx.currentTime + .03);
+          const ent = yo.ent = ctx.createGain(); ent.gain.setValueAtTime(0, ctx.currentTime); ent.gain.linearRampToValueAtTime(nivelMic(), ctx.currentTime + .03);
           mic.connect(ent);
           const extra = armar(ctx, ent, salida, info) || [];
           yo.fin = (cuando) => {
@@ -172,19 +188,25 @@ GREENPAD.plugin({
         }).catch(() => { gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
       };
     }
-    function callar(ctx, t) { if (!voz) return; voz.vivo = false; if (voz.fin) voz.fin(t); voz = null; gp.soltarMicrofono(45000); }
+    function callar(ctx, t, otra) {
+      if (!voz) return; const v = voz; voz = null; v.vivo = false; if (v.fin) v.fin(t);
+      if (otra) return;
+      const corto = performance.now() - v.t0 < 260;
+      gp.soltarMicrofono(corto ? 300 : 5000);                               // un toque corto: el micrófono se cierra enseguida
+      if (corto) gp.aviso('Mantené apretado mientras hablás: la voz suena hasta que soltás.', 2600);
+    }
 
-    gp.boton({ id: 'voz', nombre: 'Voz', detalle: 'Mantené apretado y hablá', color: ROJO, soltar: callar,
+    boton({ id: 'voz', nombre: 'Voz', detalle: 'Mantené apretado y hablá', color: ROJO, mantener: true, soltar: callar,
       tocar: hablar((ctx, ent, salida) => {                                // voz de locutor: sin graves que retumben, con presencia y pareja
         const comp = ctx.createDynamicsCompressor(), vol = ctx.createGain(); comp.threshold.value = -24; comp.ratio.value = 5; vol.gain.value = 1.5;
         cadena(ent, filtro(ctx, 'highpass', 140), filtro(ctx, 'peaking', 3200, 1, 5), comp, vol, salida);
       }) });
-    gp.boton({ id: 'voz-eco', nombre: 'Voz eco', detalle: 'Mantené apretado: la voz queda rebotando', color: ROJO, soltar: callar,
+    boton({ id: 'voz-eco', nombre: 'Voz eco', detalle: 'Mantené apretado: la voz queda rebotando', color: ROJO, mantener: true, soltar: callar,
       tocar: hablar((ctx, ent, salida, info) => {
         const vol = ctx.createGain(), manda = ctx.createGain(); vol.gain.value = 1.3; manda.gain.value = .85;
         cadena(ent, filtro(ctx, 'highpass', 160), vol, salida); vol.connect(manda); manda.connect(ecoVoz(ctx, salida, info.bpm));
       }) });
-    gp.boton({ id: 'robot', nombre: 'Robot', detalle: 'Mantené apretado: voz de robot', color: ROJO, soltar: callar,
+    boton({ id: 'robot', nombre: 'Robot', detalle: 'Mantené apretado: voz de robot', color: ROJO, mantener: true, soltar: callar,
       tocar: hablar((ctx, ent, salida) => {                                // la voz multiplicada por un tono fijo: quedan solo las "consonantes" metálicas
         const anillo = ctx.createGain(), osc = ctx.createOscillator(), vol = ctx.createGain(); anillo.gain.value = 0; osc.type = 'sine'; osc.frequency.value = 72; vol.gain.value = 2.2;
         osc.connect(anillo.gain); osc.start();
@@ -198,10 +220,10 @@ GREENPAD.plugin({
     function terminar(yo, cancelar) {
       clearTimeout(yo.tope); if (rec === yo) rec = null;
       Promise.resolve(gp.pararGrabacion(cancelar)).catch(() => {});
-      gp.soltarMicrofono(45000);
+      gp.soltarMicrofono(5000);
       if (cancelar) gp.aviso('Tocá una vez para empezar a grabar y otra vez para terminar.', 2600);
     }
-    [1, 2].forEach((n) => gp.boton({ id: 'grabar' + n, nombre: '● Grabar ' + n, fijo: true, color: ROJO,
+    [1, 2].forEach((n) => boton({ id: 'grabar' + n, nombre: '● Grabar ' + n, fijo: true, color: ROJO,
       detalle: 'Tocá para empezar a grabar y otra vez para terminar (hasta 8 segundos). Suena con GRABACIONES ' + n,
       tocar() {
         if (rec) { gp.aviso('Ya estás grabando en el ' + rec.n + '. Tocalo para terminar.', 2400); return false; }
@@ -214,6 +236,30 @@ GREENPAD.plugin({
         }, () => { if (rec === yo) rec = null; gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
       },
       soltar() { const yo = rec; if (!yo || yo.n !== n) return; terminar(yo, performance.now() - yo.t0 < 450); } }));   // dos toques seguidos: no pisa nada
+
+    // ---------- SOLTAR: apaga de una todo lo que quedó prendido con un toque (cortes, freno, scratch, filtros, eco) ----------
+    boton({ id: 'soltar', nombre: 'Soltar', detalle: 'Apaga todo lo de En vivo que quedó prendido', color: GRIS,
+      tocar(ctx) {
+        const t = ctx.currentTime;
+        for (const id of [...activos]) { activos.delete(id); if (typeof gp.apagarBoton === 'function') gp.apagarBoton(id); const f = SOLTAR[id]; if (f) try { f(ctx, t); } catch (e) {} }
+      } });
+
+    // ---------- perillas del plugin: MIC (volumen de las voces) y REBOTE (cuánto dura el eco de ATRAPA y de VOZ ECO) ----------
+    if (typeof gp.perilla === 'function') {
+      gp.perilla({ id: 'mic', nombre: 'Mic', color: ROJO, valor: .5, cambiar(v) { CFG.mic = v; if (voz && voz.ent) voz.ent.gain.setTargetAtTime(nivelMic(), voz.ent.context.currentTime, .03); } });
+      gp.perilla({ id: 'rebote', nombre: 'Rebote', color: NARANJA, valor: .55, cambiar(v) {
+        CFG.rebote = v;
+        if (U) U.vuelve.gain.setTargetAtTime(rebote(), U.ctx.currentTime, .05);
+        if (U) { const e = ecos.get(U.ctx); if (e) e.fb.gain.setTargetAtTime(rebote() * .85, U.ctx.currentTime, .05); }
+      } });
+    }
+    if (typeof gp.ayuda === 'function') gp.ayuda([
+      'Botones sobre toda la mezcla (cortes, freno, scratch, cierra, subida y atrapa): si los mantenés apretados, suenan hasta que los soltás. Si los tocás rápido, quedan prendidos (con un borde blanco) hasta que los volvés a tocar. SOLTAR apaga de una todo lo que quedó prendido.',
+      'CORTE 1/8 y 1/16 cortan la música a tiempo. FRENO la frena como un tocadiscos. SCRATCH lleva y trae lo que suena, como un disco con la mano. CIERRA saca los agudos. SUBIDA saca los graves y sube un soplido: soltala en el uno y vuelve todo el peso. ATRAPA deja rebotando lo que suena.',
+      'VOZ, VOZ ECO y ROBOT: mantenelos apretados mientras hablás al micrófono; la voz suena por los parlantes solo mientras los tenés apretados y no se graba. La primera vez el navegador pide permiso para usar el micrófono.',
+      '● GRABAR 1 y 2: un toque empieza a grabar y otro termina (hasta 8 segundos). Lo grabado suena con GRABACIONES 1 y 2 de la consola.',
+      'Perillas: MIC es el volumen de las voces y REBOTE cuánto dura el eco de ATRAPA y de VOZ ECO. BOMBEO, JET y RADIO son efectos sobre toda la mezcla.',
+    ].join('\n'));
 
     // ================= PERILLAS =================
     // ---------- BOMBEO: toda la mezcla se agacha en cada pulso y vuelve, como en la radio ----------
