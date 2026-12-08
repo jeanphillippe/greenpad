@@ -489,7 +489,17 @@ input.xf::-moz-range-thumb{width:30px;height:40px;border:0;border-radius:8px;bac
 .vfx{display:flex;gap:8px;flex-wrap:wrap}
 .vtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .vtools .vchip{padding:8px 14px}
-#vLibB[aria-expanded="true"]{background:var(--cy);color:#06120c}
+#vLibB[aria-expanded="true"],#vKeysB[aria-expanded="true"]{background:var(--cy);color:#06120c}
+.vkeys{margin:0 0 10px;padding:10px;border-radius:14px;background:var(--chip)}
+.vkeys-h{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.vkeys-h small{flex:1;min-width:0;font-size:11px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vkeys-h .vchip{padding:6px 12px;font-size:12px;background:var(--drawer)}
+.vkeys-h .vchip.on{background:#dcff00;color:#06120c}
+.vkeys-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vkey{height:54px;border:0;border-radius:10px;padding:0;background:color-mix(in srgb,var(--kc) 24%,var(--drawer));color:var(--ink2);font:800 13px var(--font);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--kc) 60%,transparent);touch-action:none;transition:transform .06s}
+.vkey.alto{height:44px;background:color-mix(in srgb,var(--kc) 14%,var(--drawer))}
+.vkey.on{background:var(--kc);color:#06120c;transform:scale(.94)}
+.vkeys .hint{margin:8px 0 0}
 .vknobs{display:flex;justify-content:space-between;gap:4px;margin-top:12px;flex-wrap:wrap}
 .vlib{margin:0 0 10px;padding:10px;border-radius:14px;background:var(--chip)}
 .vlib-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1288,7 +1298,12 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <button id="vRec" class="vbtn" aria-label="Grabar o parar" title="Tocá para grabar y otra vez para parar, o mantenelo apretado mientras grabás"><span></span></button>
       <div class="vwave" id="vWave" title="Tocá un trozo para escucharlo. Arrastrá para elegir un pedazo."><canvas id="vCanvas"></canvas><span id="vTime"></span></div>
     </div>
-    <div class="vtools"><button class="vchip" id="vImpB">Importar audio</button><button class="vchip" id="vLibB" aria-expanded="false">Mis sonidos</button><input type="file" id="vImp" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.weba,.webm,.caf" hidden></div>
+    <div class="vtools"><button class="vchip" id="vImpB">Importar audio</button><button class="vchip" id="vLibB" aria-expanded="false">Mis sonidos</button><button class="vchip" id="vKeysB" aria-expanded="false">Teclado</button><input type="file" id="vImp" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.weba,.webm,.caf" hidden></div>
+    <div class="vkeys" id="vKeys" hidden>
+      <div class="vkeys-h"><span class="lbl">TECLADO</span><small id="vKeysT"></small><button class="vchip" id="vVocB" title="La grabación canta la nota en vez de acelerarse">Vocoder</button></div>
+      <div class="vkeys-g" id="vKeysG" aria-label="Teclado: tocá la grabación en las notas del tema"></div>
+      <p class="hint" id="vKeysH"></p>
+    </div>
     <div class="vlib" id="vLib" hidden>
       <div class="vlib-h"><span class="lbl">MIS SONIDOS</span><button class="vchip" id="vLibSave">Guardar este</button></div>
       <ul id="vLibL"></ul>
@@ -2976,25 +2991,30 @@ function warmStretch() {
 const RADIO_C = {};
 function radioCurve() { return RADIO_C.c || (RADIO_C.c = distCurve(3)); }
 // toca una grabación: en los melódicos cambia de tono según la altura del paso. Con las perillas: eco, robot, radio, coro y octava
-function voiceOut(c, o, t, v, sm, rates, maxLen) {
+// notas (opcional): la nota en Hz de cada rate, para el vocoder (si no, usa la nota de referencia del tema)
+function voiceOut(c, o, t, v, sm, rates, maxLen, notas) {
   const f = stFactor(sm), buf = (f !== 1 && stretchBuf(sm.id, sm.rev, f)) || sampleBuf(sm.id, sm.rev); if (!buf) return null;
   const off = buf.duration * (sm.a || 0), full = buf.duration * Math.max(.02, sm.len - (sm.a || 0)), pf = Math.pow(2, (sm.pit || 0) / 12);
-  const echo = knv(sm.echo), robot = knv(sm.robot), radio = knv(sm.radio), coro = knv(sm.coro), oct = knv(sm.oct);
+  const echo = knv(sm.echo), robot = knv(sm.robot), radio = knv(sm.radio), coro = knv(sm.coro), oct = knv(sm.oct), voc = knv(sm.voc);
   let g;
-  for (const rate of rates) {
-    const r = rate * PF * pf, len = Math.min(full / r, maxLen);
+  for (let i = 0; i < rates.length; i++) {
+    const rate = rates[i], r = rate * PF * pf;
+    // vocoder: la grabación "canta" la nota sin acelerarse (se arma una vez por nota y queda guardada)
+    const vb = voc > .01 ? vocGet(buf, sm, f, (notas && notas[i] ? notas[i] : vocRef() * rate) * PF * pf) : null;
+    const lenD = Math.min(full / r, maxLen), lenV = vb ? Math.min(full, maxLen) : 0, len = Math.max(lenD, lenV), seco = vb ? 1 - voc : 1;
     g = c.createGain(); const pk = v * (.95 + robot * .55 + radio * .2) / Math.sqrt(rates.length);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(pk, t + .006); g.gain.setValueAtTime(pk, t + Math.max(.008, len - .025)); g.gain.linearRampToValueAtTime(.0001, t + len);
     const src = c.createGain(); // todas las copias (la original, las del coro y la octava) entran acá
-    const play = (rr, dt, det, lvl, pan) => {
-      const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rr; if (det) s.detune.value = det;
+    const play = (rr, dt, det, lvl, pan, bx, dur) => {
+      const s = c.createBufferSource(); s.buffer = bx || buf; s.playbackRate.value = rr; if (det) s.detune.value = det;
       const sg = c.createGain(); sg.gain.value = lvl; s.connect(sg);
       sg.connect(pan && typeof c.createStereoPanner === 'function' ? (() => { const p = c.createStereoPanner(); p.pan.value = pan; p.connect(src); return p; })() : src);
-      s.start(t + dt, off); s.stop(t + len + .02);
+      s.start(t + dt, off); s.stop(t + dt + (dur || lenD) + .02);
     };
-    play(r, 0, 0, 1, 0);
-    if (coro > .01) { play(r, .016, 11, .55 * coro, -.6); play(r, .027, -13, .55 * coro, .6); }
-    if (oct > .01) play(r / 2, 0, 0, .9 * oct, 0); // una octava abajo, sumada (más grave y más gorda)
+    if (seco > .01) play(r, 0, 0, seco, 0);
+    if (vb) play(1, 0, 0, voc, 0, vb, lenV);
+    if (coro > .01) { play(r, .016, 11, .55 * coro * seco, -.6); play(r, .027, -13, .55 * coro * seco, .6); if (vb) { play(1, .016, 11, .45 * coro * voc, -.6, vb, lenV); play(1, .027, -13, .45 * coro * voc, .6, vb, lenV); } }
+    if (oct > .01) play(r / 2, 0, 0, .9 * oct, 0, null, Math.min(full / r * 2, maxLen)); // una octava abajo, sumada (más grave y más gorda)
     let node = src;
     if (robot > .01) { // modulación en anillo: la voz de robot, mezclada según la perilla
       const rg = c.createGain(); rg.gain.value = 0; const osc = c.createOscillator(); osc.type = 'square'; osc.frequency.value = 55; const og = c.createGain(); og.gain.value = .9; osc.connect(og); og.connect(rg.gain);
@@ -3017,12 +3037,80 @@ function voiceOut(c, o, t, v, sm, rates, maxLen) {
 }
 function playSample(c, o, t, v, tr, info) {
   const sm = S.smp[tr]; if (!sm || !SMP.has(sm.id)) return null;
-  let rates = [1], maxLen = 30; // suena completa, sin cortarse al largo del paso
+  let rates = [1], maxLen = 30, notas = null; // suena completa, sin cortarse al largo del paso
   if (TR[tr].mel) {
     const base = mtof(midiOf(tr, 1));
     rates = TR[tr].chord ? info.fs.map(f => f / chordOf(tr, 1)[0]) : [info.f / base];
+    notas = TR[tr].chord ? info.fs : [info.f];
   }
-  return voiceOut(c, o, t, v, sm, rates, maxLen);
+  return voiceOut(c, o, t, v, sm, rates, maxLen, notas);
+}
+/* ---- vocoder de las grabaciones ----
+   La grabación no se acelera para cambiar de nota: le da forma a un teclado que toca esa nota (16 franjas, de graves a
+   agudos: lo que suena en cada franja de la grabación abre la misma franja del teclado). Se entienden las palabras pero
+   suena a voz que canta. Cada nota se arma una vez, fuera de tiempo real (OfflineAudioContext), y queda guardada. */
+const VOC = new Map(); let vocQ = Promise.resolve(), vocCurve = null;
+const vocRef = () => mtof(53 + S.key); // la nota de referencia del tema, para lo que no es melódico (y la vista previa)
+function vocKey(sm, f, hz) { return sm.id + '|' + (sm.rev ? 1 : 0) + '|' + f.toFixed(3) + '|' + Math.round(12 * Math.log2(hz / 440) + 69); }
+// el buffer ya armado o null (y si no estaba, lo empieza a armar)
+function vocGet(buf, sm, f, hz) {
+  const k = vocKey(sm, f, hz), x = VOC.get(k);
+  if (x && !x.then) { VOC.delete(k); VOC.set(k, x); return x; }
+  if (!x) vocStart(k, buf, hz);
+  return null;
+}
+function vocStart(k, buf, hz) {
+  const p = vocQ = vocQ.then(() => vocRender(buf, mtof(Math.round(12 * Math.log2(hz / 440) + 69)))).then((b) => { VOC.set(k, b); return b; }, () => { VOC.delete(k); return null; });
+  VOC.set(k, p);
+  while (VOC.size > 64) VOC.delete(VOC.keys().next().value);
+  return p;
+}
+function vocRender(buf, hz) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return Promise.reject(new Error('sin OfflineAudioContext'));
+  const SRV = 32000, n = Math.max(64, Math.ceil(buf.duration * SRV));
+  let c; try { c = new OAC(1, n, SRV); } catch { c = new OAC(1, Math.ceil(buf.duration * 44100), 44100); }
+  const bq = (tipo, fr, q, gan) => { const b = c.createBiquadFilter(); b.type = tipo; b.frequency.value = fr; if (q) b.Q.value = q; if (gan) b.gain.value = gan; return b; };
+  if (!vocCurve) { vocCurve = new Float32Array(1025); for (let i = 0; i < 1025; i++) vocCurve[i] = Math.abs(i / 512 - 1); }
+  const src = c.createBufferSource(); src.buffer = buf;
+  const pre = c.createGain(); pre.gain.value = 4; const brillo = bq('highshelf', 2000, 0, 6); src.connect(pre); pre.connect(brillo);
+  const tec = c.createGain(); tec.gain.value = .14;
+  for (const [fr, det] of [[hz, .996], [hz, 1.004], [hz / 2, 1]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr * det; o.connect(tec); o.start(0); }
+  const sal = c.createGain(), comp = c.createDynamicsCompressor(); sal.gain.value = 3.2; comp.threshold.value = -20; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .12;
+  sal.connect(comp); comp.connect(c.destination);
+  const B = 16, DESDE = 160, HASTA = Math.min(6000, SRV / 2 - 1500), paso = Math.pow(HASTA / DESDE, 1 / (B - 1));
+  for (let b = 0; b < B; b++) {
+    const fr = DESDE * Math.pow(paso, b), mide = bq('bandpass', fr, 5), abs = c.createWaveShaper(), suave = bq('lowpass', 38), cuanto = c.createGain();
+    abs.curve = vocCurve; cuanto.gain.value = 5; brillo.connect(mide); mide.connect(abs); abs.connect(suave); suave.connect(cuanto);
+    const toca = bq('bandpass', fr, 5), puerta = c.createGain(); puerta.gain.value = 0; tec.connect(toca); toca.connect(puerta); cuanto.connect(puerta.gain); puerta.connect(sal);
+  }
+  const eses = bq('highpass', 5200), eg = c.createGain(); eg.gain.value = .3; brillo.connect(eses); eses.connect(eg); eg.connect(c.destination);   // las eses pasan directo, así se entiende
+  src.start(0);
+  return new Promise((res, rej) => {
+    c.oncomplete = (e) => res(e.renderedBuffer);
+    try { const r = c.startRendering(); if (r && r.then) r.then(res, rej); } catch (e) { rej(e); }
+  }).then((out) => { // parejo con el resto: el pico a 0.9
+    const d = out.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
+    if (pk > 1e-4) { const k = .9 / pk; for (let i = 0; i < d.length; i++) d[i] *= k; }
+    return out;
+  });
+}
+// deja armadas las notas de las grabaciones con vocoder que usa el tema (para que la primera vez ya suenen cantando)
+function warmVoc() {
+  if (!AU.ctx) return;
+  try {
+    for (let p = 0; p < NP; p++) {
+      const prev = CP; CP = p;
+      try {
+        for (let t = 0; t < NT; t++) {
+          const sm = S.ps[p].smp[t]; if (!sm || knv(sm.voc) <= .01 || !SMP.has(sm.id)) continue;
+          const f = stFactor(sm), buf = (f !== 1 && stretchBuf(sm.id, sm.rev, f)) || sampleBuf(sm.id, sm.rev); if (!buf) continue;
+          const pf = Math.pow(2, ((sm.pit || 0) + (S.tune[t] || 0)) / 12);
+          const hzs = !TR[t].mel ? [vocRef()] : [1, 2, 3, 4, 5, 6, 7, 8].flatMap(v => TR[t].chord ? chordOf(t, v) : [mtof(midiOf(t, v))]);
+          for (const hz of hzs) vocGet(buf, sm, f, hz * pf);
+        }
+      } finally { CP = prev; }
+    }
+  } catch {}
 }
 
 /* ================= examples ================= */
@@ -3538,7 +3626,7 @@ function play() {
   }
   P.paused = false;
   P.next = c.currentTime + .06 + (P.startIn || 0); P.startIn = 0; P.t0 = P.next; P.b0 = P.next; for (let i = 0; i < P.step; i++) P.b0 -= stepDur(i); // b0: cuándo cayó (o caería) el paso 1 de este compás // video: la música puede arrancar un poco después
-  warmDrums(); bankWarm(); tick(); setLever('play'); loop(); djKick(); applyPfx(); plugEmit('play');
+  warmDrums(); bankWarm(); tick(); setLever('play'); loop(); djKick(); applyPfx(); plugEmit('play'); setTimeout(warmVoc, 400);
 }
 function pause() {
   if (!P.playing) return;
@@ -6016,12 +6104,12 @@ function setAllStyles(i) {
 const tok = (s) => s.replace(/\s+/g, '_');
 const moodName = (sc) => (MOODS.find(m => m.sc === sc) || SCALES[sc] || SCALES[0]).n;
 const fxTok = (n, v) => { v = knv(v); return v > .01 ? (v > .995 ? n : n + Math.round(v * 100)) : ''; };
-function grabFx(f) { // los efectos escritos en una línea GRABACION: reves, eco, eco40, robot, radio60, coro, octava50, a120 (sigue el tempo desde 120)
+function grabFx(f) { // los efectos escritos en una línea GRABACION: reves, eco, eco40, robot, radio60, coro, octava50, vocoder, a120 (sigue el tempo desde 120)
   const amt = (n) => { if (f.includes(n)) return 1; const m = f.map(y => new RegExp('^' + n + '(\\d+)$').exec(y)).find(Boolean); return m ? clamp(+m[1] / 100, 0, 1) : 0; };
   const at = f.map(y => /^a(\d+)$/.exec(y)).find(Boolean);
-  return { rev: f.includes('reves'), echo: amt('eco'), robot: amt('robot'), radio: amt('radio'), coro: amt('coro'), oct: amt('octava'), at: !!at, bpm: at ? +at[1] : 0 };
+  return { rev: f.includes('reves'), echo: amt('eco'), robot: amt('robot'), radio: amt('radio'), coro: amt('coro'), oct: amt('octava'), voc: amt('vocoder'), at: !!at, bpm: at ? +at[1] : 0 };
 }
-const grabTok = (ref, sm) => [ref, sm.rev && 'reves', fxTok('eco', sm.echo), fxTok('robot', sm.robot), fxTok('radio', sm.radio), fxTok('coro', sm.coro), fxTok('octava', sm.oct), sm.at && sm.bpm && `A${sm.bpm}`, `L${+(sm.len * 100).toFixed(1)}`, sm.a > 0 && `I${+(sm.a * 100).toFixed(1)}`, sm.pit && `T${sm.pit}`].filter(Boolean).join('+');
+const grabTok = (ref, sm) => [ref, sm.rev && 'reves', fxTok('eco', sm.echo), fxTok('robot', sm.robot), fxTok('radio', sm.radio), fxTok('coro', sm.coro), fxTok('octava', sm.oct), fxTok('vocoder', sm.voc), sm.at && sm.bpm && `A${sm.bpm}`, `L${+(sm.len * 100).toFixed(1)}`, sm.a > 0 && `I${+(sm.a * 100).toFixed(1)}`, sm.pit && `T${sm.pit}`].filter(Boolean).join('+');
 function patLines(p, refs) {
   CP = p;
   try {
@@ -6483,10 +6571,10 @@ function styleKeys(e) {
 /* efectos de una grabación: AL REVÉS (sí o no) y perillas de 0 a 1 (eco, robot, radio, coro, octava).
    at: que siga el tempo (se estira o se achica sin cambiar el tono); bpm: el tempo con que se grabó (o desde el que sigue) */
 function knv(v) { return v === true ? 1 : clamp(+v || 0, 0, 1); }
-function fx0() { return { rev: false, echo: 0, robot: 0, radio: 0, coro: 0, oct: 0, at: false, bpm: 0 }; }
-function fxSan(o) { o = o || {}; return { rev: !!o.rev, echo: knv(o.echo), robot: knv(o.robot), radio: knv(o.radio), coro: knv(o.coro), oct: knv(o.oct), at: !!o.at, bpm: Math.round(clamp(+o.bpm || 0, 0, 300)) }; }
+function fx0() { return { rev: false, echo: 0, robot: 0, radio: 0, coro: 0, oct: 0, voc: 0, at: false, bpm: 0 }; }
+function fxSan(o) { o = o || {}; return { rev: !!o.rev, echo: knv(o.echo), robot: knv(o.robot), radio: knv(o.radio), coro: knv(o.coro), oct: knv(o.oct), voc: knv(o.voc), at: !!o.at, bpm: Math.round(clamp(+o.bpm || 0, 0, 300)) }; }
 function fxSame(a, b) { const x = fxSan(a), y = fxSan(b); return Object.keys(x).every(k => x[k] === y[k]); }
-const FXN = { echo: 'eco', robot: 'robot', radio: 'radio', coro: 'coro', oct: 'octava' };
+const FXN = { echo: 'eco', robot: 'robot', radio: 'radio', coro: 'coro', oct: 'octava', voc: 'vocoder' };
 function fxText(sm) { return [sm.rev && 'al revés', ...Object.keys(FXN).filter(k => knv(sm[k]) > .01).map(k => FXN[k]), sm.at && sm.bpm && 'sigue el tempo'].filter(Boolean).join(', '); }
 const MAXS = 8; // segundos máximos por grabación
 const NSL = 5; // cantidad de grabaciones
@@ -6633,6 +6721,7 @@ function smpTag(sm) {
 }
 const smpOn = (t) => !!(S.smp[t] && SMP.has(S.smp[t].id) && (S.st[t] === VC(t) || (S.lay[t] & (1 << VC(t)))));
 function syncVoice() {
+  try { vkSync(); } catch {}
   const busy = !!VE.rec || VE.starting, cs = VE.pcm && !busy ? vCuts() : [], j = cutIdx(VE.a, VE.len, cs);
   $('#vRec').classList.toggle('on', !!VE.rec); $('#micBtn').classList.toggle('on', !!VE.rec);
   vSl.forEach((b, k) => {
@@ -6924,9 +7013,75 @@ document.querySelectorAll('#vFx .vchip').forEach(b => b.addEventListener('click'
 }));
 // perillas de efectos: se escuchan en vivo en el instrumento que la usa y, al soltar, suena la grabación
 let vKT = 0;
-[['echo', 'ECO', '#b49cff'], ['robot', 'ROBOT', '#6fc3ff'], ['radio', 'RADIO', '#ffae5c'], ['coro', 'CORO', '#3ee08a'], ['oct', 'OCTAVA', '#ff8fb1']].forEach(([k, n, col]) => {
-  VK[k] = knob($('#vKnobs'), { label: n, val: 0, def: 0, color: col, onInput: (v) => { VE.fx[k] = v; bindVoice(true); clearTimeout(vKT); vKT = setTimeout(() => { bindVoice(); if (VE.pcm) previewVoice(); }, 280); } });
+[['echo', 'ECO', '#b49cff'], ['robot', 'ROBOT', '#6fc3ff'], ['radio', 'RADIO', '#ffae5c'], ['coro', 'CORO', '#3ee08a'], ['oct', 'OCTAVA', '#ff8fb1'], ['voc', 'VOCODER', '#dcff00']].forEach(([k, n, col]) => {
+  VK[k] = knob($('#vKnobs'), { label: n, val: 0, def: 0, color: col, onInput: (v) => { VE.fx[k] = v; bindVoice(true); if (k === 'voc') vkSync(); clearTimeout(vKT); vKT = setTimeout(() => { bindVoice(); if (VE.pcm) previewVoice(); }, 280); } });
 });
+// ---- TECLADO (como el modo teclado de Koala): la grabación en las notas del tema, abajo 1 a 8 y arriba una octava más.
+// Varios dedos a la vez arman acordes. Con VOCODER la grabación canta la nota en vez de acelerarse.
+// Con REC prendido y la grabación puesta en ese instrumento, lo que tocás en la fila de abajo queda en la grilla.
+const VKB = { voces: new Map() };
+const vkTrack = () => (VE.dest >= 0 && TR[VE.dest].mel ? VE.dest : TR.findIndex(x => x.id === 'LD'));
+function vkSync() {
+  const box = $('#vKeys'); if (!box || box.hidden) return;
+  const g = $('#vKeysG');
+  if (!g.children.length) for (const alto of [1, 0]) for (let i = 0; i < 8; i++) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vkey' + (alto ? ' alto' : ''); b.dataset.v = alto * 8 + i + 1; b.textContent = i + 1;
+    b.style.setProperty('--kc', `var(--s${i})`); g.appendChild(b);
+  }
+  const t = vkTrack(), voc = knv(VE.fx.voc) > .01;
+  $('#vKeysT').textContent = `En ${trName(t).toLowerCase()}, ${NOTES[S.key]} ${moodName(S.scale).toLowerCase()}`;
+  $('#vVocB').classList.toggle('on', voc);
+  $('#vKeysH').textContent = VE.dest >= 0 && TR[VE.dest].mel
+    ? `Los números son los mismos de la grilla de ${trName(t).toLowerCase()}. Con REC prendido, lo que tocás abajo queda grabado.`
+    : 'Para usarla en la grilla elegí BAJO, GUITARRA, ACORDES o MELODÍA más abajo: cada número es una nota.';
+}
+function vkWarm() { // con vocoder: deja armadas las 16 teclas
+  if (knv(VE.fx.voc) <= .01 || !VE.pcm) return;
+  const c = ensureAudio(); if (!c) return;
+  const sm = Object.assign({ id: veKey(), a: VE.a, len: VE.len, pit: VE.pit }, VE.fx), f = stFactor(sm), buf = (f !== 1 && stretchBuf(sm.id, sm.rev, f)) || sampleBuf(sm.id, sm.rev); if (!buf) return;
+  const t = vkTrack(), pf = Math.pow(2, (VE.pit || 0) / 12);
+  for (let v = 1; v <= 16; v++) for (const hz of TR[t].chord ? chordOf(t, v) : [mtof(midiOf(t, v))]) vocGet(buf, sm, f, hz * pf);
+}
+function vkDown(b, id) {
+  const c = ensureAudio(); if (!c) return;
+  const val = +b.dataset.v, t = vkTrack(), tr = TR[t];
+  b.classList.add('on');
+  if (val <= 8 && P.rec && P.playing && VE.dest === t && smpOn(t) && S.smp[t].id === VE.id) { NOTE[t] = val; live(t); VKB.voces.set(id, { b }); return; }   // queda en la grilla
+  const fs = tr.chord ? chordOf(t, val) : [mtof(midiOf(t, val))], base = tr.chord ? chordOf(t, 1)[0] : mtof(midiOf(t, 1));
+  const sm = Object.assign({ id: veKey(), a: VE.a, len: VE.len, pit: VE.pit }, VE.fx), kg = c.createGain(); kg.connect(AU.master);
+  const x = { b, kg }; VKB.voces.set(id, x);
+  const sonar = () => { if (VKB.voces.get(id) !== x) return; voiceOut(c, kg, c.currentTime + .005, .9 / Math.sqrt(fs.length), sm, fs.map(f => f / base), 30, fs); MX.active = true; loop(); };
+  if (knv(sm.voc) > .01) { // con vocoder: si la nota todavía no está armada, suena apenas esté (si seguís apretando)
+    const f = stFactor(sm), buf = (f !== 1 && stretchBuf(sm.id, sm.rev, f)) || sampleBuf(sm.id, sm.rev), pf = Math.pow(2, (VE.pit || 0) / 12);
+    const falta = buf ? fs.map(hz => { const k = vocKey(sm, f, hz * pf), e = VOC.get(k); return e && !e.then ? null : e || vocStart(k, buf, hz * pf); }).filter(Boolean) : [];
+    if (falta.length) { Promise.all(falta).then(sonar); return; }
+  }
+  sonar();
+}
+function vkUp(id) {
+  const x = VKB.voces.get(id); if (!x) return; VKB.voces.delete(id);
+  x.b.classList.remove('on');
+  if (x.kg && AU.ctx) { x.kg.gain.setTargetAtTime(0, AU.ctx.currentTime, .03); setTimeout(() => { try { x.kg.disconnect(); } catch {} }, 400); }
+}
+$('#vKeysB').addEventListener('click', () => {
+  const box = $('#vKeys'), on = box.hidden; box.hidden = !on; $('#vKeysB').setAttribute('aria-expanded', on);
+  if (on) { vkSync(); vkWarm(); if (!VE.pcm) toast('Primero grabá o importá un sonido: después se toca en el teclado', 2400); }
+});
+$('#vVocB').addEventListener('click', () => {
+  if (!VE.pcm) return toast('Primero grabá o importá un sonido');
+  VE.fx.voc = knv(VE.fx.voc) > .01 ? 0 : 1; if (VK.voc) VK.voc.set(VE.fx.voc, true);
+  bindVoice(); vkSync(); vkWarm();
+  if (VE.fx.voc) toast('Vocoder: la grabación canta la nota del teclado y de la grilla. La primera vez tarda un instante en prepararse.', 3200);
+});
+$('#vKeysG').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.vkey'); if (!b) return; e.preventDefault();
+  if (!VE.pcm) return toast('Primero grabá o importá un sonido');
+  try { b.setPointerCapture(e.pointerId); } catch {}
+  vkDown(b, e.pointerId);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('#vKeysG').addEventListener(ev, (e) => vkUp(e.pointerId)));
+$('#vKeysG').addEventListener('contextmenu', (e) => e.preventDefault());
+
 // importar un audio del teléfono: mp3, m4a, wav, notas de voz. Se usa desde el primer sonido, hasta MAXS segundos
 $('#vImpB').addEventListener('click', () => { if (VE.rec || VE.starting) return; $('#vImp').click(); });
 $('#vImp').addEventListener('change', async (e) => {
