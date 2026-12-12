@@ -310,7 +310,7 @@ svg{display:block}
 .djv #song{display:none}
 
 /* ---------- bandejas ---------- */
-#dj{display:grid;grid-template-columns:1fr minmax(230px,270px) 1fr;grid-template-areas:"a m b";gap:20px;width:100%;max-width:1360px;align-items:center;--pl:300px}
+#dj{position:relative;z-index:0;display:grid;grid-template-columns:1fr minmax(230px,270px) 1fr;grid-template-areas:"a m b";gap:20px;width:100%;max-width:1360px;align-items:center;--pl:300px}
 #dj[hidden]{display:none}
 #dj.dv{grid-template-columns:1fr 1fr;grid-template-areas:"ha hb" "pa pb" "m m" "ca cb" "ka kb";gap:10px;align-items:start;padding-bottom:10px}
 .dv .dk{display:contents}
@@ -374,6 +374,7 @@ svg{display:block}
 .dbtns{display:flex;flex-direction:column;gap:6px}
 .dbtn{height:32px;padding:0 12px;border-radius:9px;background:var(--chip);font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--ink2);transition:background .15s,color .15s}
 .dbtn.on{background:var(--red);color:#fff}
+.djosc{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .dbtn.pnl{color:var(--cy)}
 .dbtn.pnl.on{background:var(--cy);color:var(--acc-ink)}
 .plsheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:600px;margin:0 auto;max-height:66vh;max-height:calc(var(--app-h,100vh)*.66);overflow:auto;overscroll-behavior:contain;padding:6px 6px 8px;border-radius:18px;background:color-mix(in srgb,var(--drawer) 96%,transparent);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -2406,7 +2407,8 @@ function plugApi(rec) {
     },
     // ---- bandejas: en vez de ir abajo de las bandejas, los controles del plugin se abren con un botón en las bandejas
     // (el primero que lo pide va en la bandeja izquierda, el segundo en la derecha, el tercero abajo del primero...)
-    panel(def) { rec.panel = plugTxt((def && def.nombre) || rec.n, 10).toUpperCase() || 'PLUGIN'; rec.k.add('bandeja'); },
+    // armar(el) (opcional): para poner controles propios en la hoja (se llama al armar las bandejas)
+    panel(def) { rec.panel = plugTxt((def && def.nombre) || rec.n, 10).toUpperCase() || 'PLUGIN'; rec.armar = def && typeof def.armar === 'function' ? def.armar : null; rec.k.add('bandeja'); },
     // ---- bandejas: un "?" al lado del nombre del plugin que abre este texto (cada línea, un párrafo)
     ayuda(texto) { rec.ayuda = String(texto == null ? '' : texto).slice(0, 2400); },
     // apaga la luz de un botón fijo (por ejemplo, una grabación que terminó sola), sin llamar a soltar
@@ -2466,11 +2468,13 @@ function plugApi(rec) {
     misGrabaciones() { return loadSlots().then(() => VE.sl.map(Boolean)); },
     // toca una grabación entera (o el pedazo elegido en el editor), una vez. Devuelve { parar() } para cortarla antes
     // (por ejemplo, que suene mientras se mantiene apretado), o false si está vacía
-    tocarGrabacion(numero) {
+    // op (opcional): { velocidad: 2 una octava arriba, 0.5 abajo; salida: un nodo propio; volumen }
+    tocarGrabacion(numero, op) {
+      op = op || {};
       const k = clamp((+numero | 0) - 1, 0, NSL - 1), c = ensureAudio(), sl = gpadSlot(k); if (!c || !sl) return false;
       const id = sl.id && SMP.has(sl.id) ? sl.id : tmpKey(k), buf = sampleBuf(id, sl.fx.rev); if (!buf) return false;
-      const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = Math.pow(2, (sl.pit || 0) / 12); g.gain.value = .95;
-      s.connect(g); g.connect(AU.fxIn);
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = Math.pow(2, (sl.pit || 0) / 12) * clamp(+op.velocidad || 1, .1, 8); g.gain.value = .95 * (op.volumen == null ? 1 : clamp(+op.volumen || 0, 0, 2));
+      s.connect(g); g.connect(op.salida && op.salida.connect ? op.salida : AU.fxIn);
       const a = buf.duration * (sl.a || 0), e = Math.max(a + .03, buf.duration * sl.len); s.start(c.currentTime + .005, a, e - a);
       return { parar() { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .025); s.stop(t + .2); } catch {} } };
     },
@@ -2561,6 +2565,14 @@ function plugApi(rec) {
       return P.rec;
     },
     play() { if (!P.playing) play(); },
+    // toca un instrumento melódico en notas exactas (en Hz; para ACORDES y GUITARRA, una lista de 3 arma el acorde).
+    // En las bandejas sale por sus efectos. op: { volumen, dur (segundos que se sostiene) }
+    tocarNotas(pista, hz, op) {
+      op = op || {}; const t = plugTrk(pista), c = ensureAudio(); if (!c || !TR[t].mel) return;
+      const l = [].concat(hz).map(Number).filter(x => x > 15 && x < 8000); if (!l.length) return;
+      playTrack(t, null, clamp(op.volumen == null ? 1 : +op.volumen || 0, 0, 2), 1, clamp(+op.dur || .4, .05, 6), DJ.on && AU.fxIn ? AU.fxIn : undefined, l);
+      flashTrack(t); MX.active = true; loop();
+    },
     // transponer: todo lo melódico (bajo, guitarra, acordes, melodía y las grabaciones puestas ahí) sube o baja esa
     // cantidad de grados de la escala del tema, desde la próxima nota. 0 lo deja normal. No se guarda en el tema
     transponer(grados) { TRD = clamp(Math.round(+grados) || 0, -7, 14); return TRD; },
@@ -2871,7 +2883,7 @@ function warmDrums() { // deja listas las baterías de todos los tracks antes de
 // transposición en vivo, en grados de la escala (0 = normal). La usa el plugin Teclado: todo lo melódico sube o baja
 // dentro del ambiente del tema, así siempre suena bien. No se guarda en el tema
 let TRD = 0;
-function playTrack(tr, t, v = 1, val = 1, dur = .3, dest) {
+function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opcional): las notas en Hz, en vez de la altura
   const c = AU.ctx; if (!c) return;
   if (t == null) t = c.currentTime + .005;
   const o = dest || AU.master, hk = o === AU.master ? 0 : o === AU.fxIn ? 2 : 1;
@@ -2888,7 +2900,8 @@ function playTrack(tr, t, v = 1, val = 1, dur = .3, dest) {
   const vc0 = list[0] === VC(tr) ? null : voiceAt(tr, list[0]), cuk = vc0 && vc0.cu; // teclados y vientos: por su cuerpo (ver CUERPOS)
   const vg = c.createGain(); vg.connect(cuk ? cuerpoFor(c, o, cuk) : o); vg.__vg = true;
   const vt = clamp((val || 1) + TRD, 1, 24);
-  const info = TR[tr].mel ? { f: mtof(midiOf(tr, vt)), fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt) : null, dur } : null;
+  const info = TR[tr].mel ? (hzs && hzs.length ? { f: hzs[0], fs: TR[tr].chord || TR[tr].id === 'GT' ? (hzs.length > 2 ? hzs.slice(0, 3) : [hzs[0], hzs[0] * Math.pow(2, 4 / 12), hzs[0] * 1.5]) : null, dur }
+    : { f: mtof(midiOf(tr, vt)), fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt) : null, dur }) : null;
   const k = (S.lvl[tr] == null ? 1 : S.lvl[tr]) / Math.sqrt(list.length);
   const pf = Math.pow(2, (S.tune[tr] || 0) / 12);
   let end = t + .05;
@@ -3884,8 +3897,8 @@ function renderMoreSum() {
   const mb = $('#moreBtn'); if (!mb) return;
   if (DJ.on) {
     mb.style.removeProperty('--mc');
-    // teléfono acostado: la canción armada en la grilla, de referencia (las bandejas no la tocan)
-    if (innerWidth > innerHeight) {
+    // la canción armada en la grilla, de referencia (las bandejas no la tocan)
+    {
       const bl = S.song.map(b => `<i style="--c:var(--s${b.p})">${LET[b.p]}${b.n > 1 ? `<small>×${b.n}</small>` : ''}${S.ps[b.p].nm ? ' ' + escH(S.ps[b.p].nm) : ''}</i>`).join('');
       $('#moreSum').innerHTML = `<span class="ma"><span class="k">CANCIÓN</span></span><span class="ms sgref">${bl || 'Armala en la grilla con + y AUTO'}</span>`;
       mb.classList.add('sgw'); return;
@@ -7128,7 +7141,7 @@ function buildDJ() {
   DJ.knobs.rev = knob(kn, { label: 'REVERB', val: S.fx.rev, color: 'var(--s5)', onInput: (v) => { S.fx.rev = v; applyFx(); save(); } });
   DJ.knobs.eco = knob(kn, { label: 'ECO', val: S.fx.eco, color: 'var(--s1)', onInput: (v) => { S.fx.eco = v; applyFx(); save(); } });
   DJ.knobs.lofi = knob(kn, { label: 'LO-FI', val: S.fx.lofi, color: 'var(--s3)', onInput: (v) => { S.fx.lofi = v; applyFx(); save(); } });
-  if (PLG.fx.length || PLG.pads.length) { // perillas y botones de plugins: un bloque por plugin
+  if (PLG.fx.length || PLG.pads.length || PLG.list.some(r => r.panel)) { // perillas y botones de plugins: un bloque por plugin
     const pw = document.createElement('div'); pw.className = 'plgs'; pw.innerHTML = '<span class="lbl plh">PLUGINS</span>'; djEl.appendChild(pw); djEl.classList.add('djp'); // van abajo de las dos bandejas, ocupando todo el ancho
     // los que piden panel: una hoja que se abre con su botón en las bandejas (izquierda, derecha, izquierda abajo...)
     const hojas = [], verHoja = (h) => { hojas.forEach(x => { const on = x === h && x.el.hidden; x.el.hidden = !on; x.btn.classList.toggle('on', on); x.btn.setAttribute('aria-expanded', on); }); };
@@ -7186,6 +7199,12 @@ function buildDJ() {
         b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); down(); } });
         b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); up(); } });
       }
+    });
+    // los de panel con controles propios: su hoja aunque no tengan perillas ni botones, y armar() pone lo suyo
+    PLG.list.forEach((rec) => {
+      if (!rec.panel || !rec.ran || rec.err) return;
+      const G = grp(rec);
+      if (rec.armar && !G.x) { G.x = document.createElement('div'); G.x.className = 'pgx'; G.p.parentNode.appendChild(G.x); try { rec.armar(G.x); } catch (e) { plugErr(rec, e, 'panel'); } }
     });
     if (!pw.querySelector('.pg')) { pw.remove(); djEl.classList.remove('djp'); } // todos los plugins van con botón: abajo no queda nada
   }
@@ -7341,6 +7360,31 @@ function djLoop(now) {
   });
   if (busy) DJ.raf = requestAnimationFrame(djLoop);
 }
+// la onda de lo que suena, de fondo detrás de las bandejas: se ve en los huecos entre controles, que es donde
+// se puede tocar para hacer scroll. No toma toques
+const DJO = { raf: 0, cv: null, buf: null, col: '', n: 0 };
+function djOscGo() { if (!DJO.raf) DJO.raf = requestAnimationFrame(djOsc); }
+function djOsc() {
+  DJO.raf = 0; if (!DJ.on) return;
+  if (!DJO.cv || !DJO.cv.isConnected) { DJO.cv = document.createElement('canvas'); DJO.cv.className = 'djosc'; DJO.cv.setAttribute('aria-hidden', 'true'); djEl.prepend(DJO.cv); DJO.col = ''; }
+  if ((DJO.n = (DJO.n + 1) % 2)) { DJO.raf = requestAnimationFrame(djOsc); return; }   // a 30 cuadros por segundo alcanza
+  const cv = DJO.cv, w = djEl.clientWidth, h = djEl.clientHeight; if (!w || !h) { DJO.raf = requestAnimationFrame(djOsc); return; }
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  if (!DJO.col) DJO.col = getComputedStyle(djEl).getPropertyValue('--cy').trim() || '#3ee08a';
+  const g = cv.getContext('2d'); g.clearRect(0, 0, w, h);
+  const an = P.playing ? plugAnalyser() : null; let d = null;
+  if (an) { if (!DJO.buf || DJO.buf.length !== an.fftSize) DJO.buf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(DJO.buf); d = DJO.buf; }
+  g.strokeStyle = DJO.col; g.lineWidth = 2; g.lineJoin = 'round';
+  const gap = 130, filas = Math.max(1, Math.round(h / gap)), paso = h / filas, n = d ? d.length : 0;
+  for (let k = 0; k < filas; k++) {
+    const y0 = paso * (k + .5), off = (k * 173) % Math.max(1, n >> 1);
+    g.globalAlpha = .2; g.beginPath();
+    for (let x = 0; x <= w; x += 3) { const v = d ? d[(off + Math.floor(x / w * (n >> 1))) % n] : 0; const y = y0 + v * 46; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  DJO.raf = requestAnimationFrame(djOsc);
+}
 function layoutDJ(aw, ah) {
   const vert = L.vert, short = !vert && ah < 440;
   djEl.classList.toggle('dv', vert); djEl.classList.toggle('ds', short);
@@ -7368,6 +7412,7 @@ function setView(dj) {
   }
   routeDecks();
   app.classList.toggle('djv', dj); djEl.hidden = !dj; board.hidden = dj;
+  if (dj) djOscGo();
   $('#vGrid').classList.toggle('on', !dj); $('#vDj').classList.toggle('on', dj);
   applyDecks(); layout();
   if (dj) { renderDJ(); djKick(); if (!RM) DJ.els.forEach((E, d) => E.el.animate([{ transform: `translateY(18px) scale(.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: d * 90, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'backwards' })); }
