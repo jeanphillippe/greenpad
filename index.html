@@ -2580,6 +2580,13 @@ function plugApi(rec) {
     // transponer: todo lo melódico (bajo, guitarra, acordes, melodía y las grabaciones puestas ahí) sube o baja esa
     // cantidad de grados de la escala del tema, desde la próxima nota. 0 lo deja normal. No se guarda en el tema
     transponer(grados) { TRD = clamp(Math.round(+grados) || 0, -7, 14); return TRD; },
+    // transponerSemitonos: sube o baja todo lo melódico esa cantidad de semitonos (como un sample en un teclado).
+    // donde: nada (todo, también en la grilla), 'A' o 'B' (una bandeja) o 'ambas'. 0 lo deja normal. No se guarda
+    transponerSemitonos(semis, donde) {
+      const v = clamp(Math.round(+semis) || 0, -24, 24), w = String(donde == null ? '' : donde).toUpperCase();
+      if (w === 'A' || w === 'B') TRSD['AB'.indexOf(w)] = v; else if (w === 'AMBAS') { TRSD[0] = TRSD[1] = v; } else TRS = v;
+      return v;
+    },
     parar() { if (P.playing || P.paused) stop(); },
     // deshacer: marcarDeshacer guarda el estado de ahora (la grabación en vivo que sigue ya no guarda otro), deshacer vuelve al último guardado
     marcarDeshacer() { pushUndo(); P.recUndo = true; },
@@ -2887,6 +2894,9 @@ function warmDrums() { // deja listas las baterías de todos los tracks antes de
 // transposición en vivo, en grados de la escala (0 = normal). La usa el plugin Teclado: todo lo melódico sube o baja
 // dentro del ambiente del tema, así siempre suena bien. No se guarda en el tema
 let TRD = 0;
+// transposición en semitonos (la usa el plugin Teclas): TRS para todo, TRSD para cada bandeja; TRK es la de la bandeja
+// que se está programando en este momento. Mueve todo lo melódico (y las grabaciones puestas ahí). No se guarda
+let TRS = 0, TRK = 0; const TRSD = [0, 0];
 function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opcional): las notas en Hz, en vez de la altura
   const c = AU.ctx; if (!c) return;
   if (t == null) t = c.currentTime + .005;
@@ -2904,8 +2914,9 @@ function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opciona
   const vc0 = list[0] === VC(tr) ? null : voiceAt(tr, list[0]), cuk = vc0 && vc0.cu; // teclados y vientos: por su cuerpo (ver CUERPOS)
   const vg = c.createGain(); vg.connect(cuk ? cuerpoFor(c, o, cuk) : o); vg.__vg = true;
   const vt = clamp((val || 1) + TRD, 1, 24);
+  const trk = (TRS + TRK) ? Math.pow(2, (TRS + TRK) / 12) : 1;
   const info = TR[tr].mel ? (hzs && hzs.length ? { f: hzs[0], fs: TR[tr].chord || TR[tr].id === 'GT' ? (hzs.length > 2 ? hzs.slice(0, 3) : [hzs[0], hzs[0] * Math.pow(2, 4 / 12), hzs[0] * 1.5]) : null, dur }
-    : { f: mtof(midiOf(tr, vt)), fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt) : null, dur }) : null;
+    : { f: mtof(midiOf(tr, vt)) * trk, fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt).map(f => f * trk) : null, dur }) : null;
   const k = (S.lvl[tr] == null ? 1 : S.lvl[tr]) / Math.sqrt(list.length);
   const pf = Math.pow(2, (S.tune[tr] || 0) / 12);
   let end = t + .05;
@@ -3502,7 +3513,8 @@ function djSchedule(s, t) {
         if (done.has(key)) continue; done.add(key);
         CP = pp; // cada track suena con su sonido y ambiente
         const h = humanize(tr, s);
-        try { playTrack(tr, t + h.dt + mtOf(pp, tr, sp), h.v, v, TR[tr].mel ? noteLen(S.pats[pp][tr], sp, lenOf(pp)) : .3, dest); } finally { CP = null; }
+        TRK = TRSD[d] || 0;
+        try { playTrack(tr, t + h.dt + mtOf(pp, tr, sp), h.v, v, TR[tr].mel ? noteLen(S.pats[pp][tr], sp, lenOf(pp)) : .3, dest); } finally { CP = null; TRK = 0; }
       }
     }
   });
