@@ -1,22 +1,22 @@
-// TECLAS: modo teclado como el de Koala, para tocar lo que ya suena.
-// - En las bandejas (botón TECLAS): mientras mantenés una tecla, la bandeja A, la B o las dos suben o bajan a esa nota
-//   (como un loop en el teclado de Koala); al soltar vuelven. También puede tocar una de las 5 grabaciones.
-// - En la grilla (menú, Herramientas, Teclas): a pantalla completa, para que las teclas sean grandes. Mueve todo el tema
-//   a la nota que mantenés, o toca un instrumento (con REC prendido queda grabado) o una grabación.
-// Dos formas de tocar, se elige arriba:
+// TECLAS: modo teclado para tocar lo que ya suena.
+// Mientras mantenés una tecla, lo elegido sube o baja a esa nota; al soltar vuelve. Se elige arriba, igual en los dos lugares:
+// todo lo que suena, la bandeja A, la B, un instrumento (solo ese track, batería incluida) o una de las 5 grabaciones
+// (esa suena más aguda o más grave según la tecla). Las grabaciones puestas en la batería también se mueven con "todo"
+// y con las bandejas; la batería normal solo si elegís ese instrumento.
+// - En las bandejas: botón TECLAS. - En la grilla: menú, Herramientas, Teclas, a pantalla completa.
+// Dos formas de tocar:
 // - GRILLA: cada casilla es una nota; hacia la derecha sube la escala y cada fila empieza tres notas más arriba.
-//   Las casillas rojas son la nota base, las bordó la misma una octava más arriba.
+//   La nota base (roja) queda en la fila del medio; las bordó son la misma una octava más arriba o más abajo.
 // - PIANO: trabado a la escala (las teclas que no combinan se ven apagadas y no suenan); los números son los de la
 //   grilla de PAMPAD (el 1 es la nota base). ‹ › cambia de octava.
 // ESCALA: la del tema (siempre combina), pentatónica, pentatónica mayor, mayor, menor, blues o árabe.
-// Lo melódico (bajo, guitarra, acordes, melodía y las grabaciones puestas ahí) cambia de nota; la batería no.
 (window.PAMPAD || window.GREENPAD).plugin({
   id: 'teclas',
   nombre: 'Teclas',
   autor: 'PAMPAD',
-  version: '2.0',
+  version: '2.1',
   tipo: 'bandeja',
-  descripcion: 'Modo teclado como el de Koala: mientras mantenés una tecla, lo que suena (una bandeja, las dos, o todo el tema en la grilla) sube a esa nota. En grilla de notas o piano trabado a la escala; también toca tus grabaciones. En la grilla, a pantalla completa.',
+  descripcion: 'Modo teclado: mientras mantenés una tecla, lo que elegís (todo, la bandeja A, la B o un instrumento, batería y grabaciones incluidas) sube a esa nota. En grilla de notas o piano trabado a la escala; también toca tus grabaciones. En la grilla, a pantalla completa.',
 
   setup(gp) {
     const KEY = 'pampad.teclas.v2';
@@ -30,12 +30,9 @@
       ['arabe', 'Árabe', [0, 1, 4, 5, 7, 8, 10]],
     ];
     const GRABS = [1, 2, 3, 4, 5].map(n => ['g' + n, 'Grabación ' + n]);
-    const FUENTES = {   // [valor, nombre]
-      bandejas: [['ambas', 'Las dos bandejas'], ['A', 'Bandeja A'], ['B', 'Bandeja B'], ...GRABS],
-      grilla: [['todo', 'Todo el tema'], ['LD', 'Melodía'], ['GT', 'Guitarra'], ['CH', 'Acordes'], ['BS', 'Bajo'], ...GRABS],
-    };
-    const OCT = { LD: 60, GT: 48, CH: 48, BS: 36 };
-    const pref = Object.assign({ b: { modo: 'grilla', esc: 'tema', fu: 'ambas', oct: 0 }, g: { modo: 'piano', esc: 'tema', fu: 'todo', oct: 0 }, visto: false },
+    const PISTAS = [['BD', 'Bombo'], ['SN', 'Caja'], ['HH', 'Hi-hat'], ['PC', 'Percu'], ['BS', 'Bajo'], ['GT', 'Guitarra'], ['CH', 'Acordes'], ['LD', 'Melodía']];
+    const FUENTE = [['todo', 'Todo lo que suena'], ['A', 'Bandeja A'], ['B', 'Bandeja B'], ...PISTAS, ...GRABS];   // [valor, nombre], igual en los dos lugares
+    const pref = Object.assign({ b: { modo: 'grilla', esc: 'tema', fu: 'todo', oct: 0 }, g: { modo: 'piano', esc: 'tema', fu: 'todo', oct: 0 }, visto: false },
       (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } })());
     const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch {} };
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12), ftom = (f) => 69 + 12 * Math.log2(f / 440);
@@ -134,14 +131,15 @@
         soltarTodo() { pila.length = 0; aplicar(); },
       };
     }
-    const TR = { ambas: transpositor('ambas'), A: transpositor('A'), B: transpositor('B'), todo: transpositor('todo') };
+    const TR = { A: transpositor('A'), B: transpositor('B'), todo: transpositor('todo') };
+    PISTAS.forEach(p => { TR[p[0]] = transpositor(p[0]); });
     const soltarTodo = () => Object.values(TR).forEach(t => t.soltarTodo());
     gp.cuando('stop', soltarTodo);
 
     // ---------- arma un teclado (en la hoja de las bandejas o a pantalla completa) ----------
     // lugar: 'bandejas' o 'grilla'
     function armarTeclado(el, lugar, extra) {
-      const P = pref[lugar === 'bandejas' ? 'b' : 'g'], fuentes = FUENTES[lugar], full = lugar === 'grilla';
+      const P = pref[lugar === 'bandejas' ? 'b' : 'g'], fuentes = FUENTE, full = lugar === 'grilla';
       el.innerHTML = `<div class="tk-top">${extra || ''}<span class="tk-modo"><button data-m="grilla">GRILLA</button><button data-m="piano">PIANO</button></span>
         <select class="tk-esc" aria-label="Escala">${ESCALAS.map(e => `<option value="${e[0]}">${e[1]}</option>`).join('')}</select>
         <select class="tk-fu" aria-label="Qué suena">${fuentes.map(e => `<option value="${e[0]}">${e[1]}</option>`).join('')}</select>
@@ -149,13 +147,8 @@
       const body = el.querySelector('.tk-body'), selE = el.querySelector('.tk-esc'), selF = el.querySelector('.tk-fu'), modo = el.querySelector('.tk-modo'), est = el.querySelector('.tk-est');
       if (!fuentes.some(f => f[0] === P.fu)) P.fu = fuentes[0][0];
       selE.value = P.esc; selF.value = P.fu;
-      let notas = [0, 3, 5, 7, 10], raiz = 60, alt = [];
-      const inst = () => OCT[P.fu] != null;
-      function preparar() {
-        notas = escala(P);
-        alt = []; if (inst() && typeof gp.alturas === 'function') try { alt = gp.alturas(P.fu).map(f => Math.round(ftom(f))); } catch {}
-        raiz = (alt.length ? alt[0] : (inst() ? OCT[P.fu] : 60) + clave()) + P.oct * 12;   // la nota base, en la octava del sonido (el 1 de la grilla)
-      }
+      let notas = [0, 3, 5, 7, 10], raiz = 60, avisoB = false;
+      function preparar() { notas = escala(P); raiz = 60 + clave() + P.oct * 12; }   // la nota base del tema (el 1 de la grilla)
       const midiDe = (i) => raiz + notas[((i % notas.length) + notas.length) % notas.length] + 12 * Math.floor(i / notas.length);
       const indiceDe = (m) => { const d = m - raiz, o = Math.floor(d / 12), k = notas.indexOf(pc(d)); return k < 0 ? -1 : k + o * notas.length; };
       const mostrar = (txt) => { est.innerHTML = txt; };
@@ -167,11 +160,8 @@
           if (!h) gp.aviso(`La grabación ${n} está vacía. Grabala con el botón del micrófono.`, 2600);
           return h || null;
         }
-        if (TR[f]) return TR[f].mantener(m - (60 + clave()));                // lo que suena sube a esa nota (desde la base del tema)
-        const st = gp.estado() || {}, a = alt.indexOf(m);
-        if (a >= 0 && a < 8 && st.tocando && st.grabando) { gp.enVivo(f, a + 1); return null; }   // instrumento con REC: queda en la grilla
-        const hz = f === 'CH' && i >= 0 ? [0, 2, 4].map(k => mtof(midiDe(i + k))) : [mtof(m)];
-        return gp.tocarNotas(f, hz, { dur: 8, volumen: fuerza });
+        if ((f === 'A' || f === 'B') && !(gp.estado() || {}).bandejas && !avisoB) { avisoB = true; gp.aviso(`La bandeja ${f} se escucha en las bandejas (tecla B). En la grilla usá Todo lo que suena o un instrumento.`, 3600); }
+        return TR[f] ? TR[f].mantener(m - (60 + clave())) : null;   // lo que suena (todo, una bandeja o un instrumento) sube a esa nota, desde la base del tema
       }
       function dibujar() {
         preparar(); body.innerHTML = '';
@@ -199,7 +189,7 @@
       el.querySelector('.tk-oct').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; P.oct = Math.max(-2, Math.min(2, P.oct + +b.dataset.d)); guardar(); dibujar(); mostrar(P.oct ? `octava ${P.oct > 0 ? '+' : ''}${P.oct}` : 'octava normal'); });
       let tam = innerWidth + 'x' + innerHeight;
       addEventListener('resize', () => { const t = innerWidth + 'x' + innerHeight; if (t !== tam) { tam = t; if (el.isConnected && el.offsetParent !== null) dibujar(); } });
-      gp.cuando('track', () => { if (P.esc === 'tema' || inst()) dibujar(); });
+      gp.cuando('track', () => { if (P.esc === 'tema') dibujar(); });
       return { dibujar };
     }
 
@@ -217,7 +207,7 @@
         vista = { el: raizEl, t };
       }
       vista.el.hidden = false; requestAnimationFrame(() => vista.t.dibujar());
-      if (!pref.visto) { pref.visto = true; guardar(); gp.aviso('Mantené una tecla: todo lo melódico del tema sube a esa nota. Arriba elegís grilla o piano, la escala y qué suena.', 4600); }
+      if (!pref.visto) { pref.visto = true; guardar(); gp.aviso('Mantené una tecla: lo que suena sube a esa nota. Arriba elegís grilla o piano, la escala y qué se mueve: todo, una bandeja, un instrumento o una grabación.', 4800); }
     }
     function cerrarVista() { soltarTodo(); if (vista) vista.el.hidden = true; }
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && vista && !vista.el.hidden) { e.preventDefault(); cerrarVista(); } }, true);
@@ -226,8 +216,8 @@
     gp.panel({ nombre: 'Teclas', armar(el) { armarTeclado(el, 'bandejas').dibujar(); } });
     gp.herramienta({ id: 'teclas', nombre: 'Teclas', detalle: 'Teclado a pantalla completa: mientras mantenés una tecla, todo el tema sube a esa nota; o tocá un instrumento o una grabación', abrir: abrirVista });
     if (typeof gp.ayuda === 'function') gp.ayuda([
-      'Un teclado como el de Koala para tocar lo que ya suena: mientras mantenés una tecla, la bandeja elegida (o las dos) sube a esa nota; al soltar vuelve. La batería no cambia. También puede tocar una de tus grabaciones, más aguda o más grave según la tecla.',
-      'GRILLA: cada casilla es una nota. Hacia la derecha sube la escala y cada fila empieza tres notas más arriba. Las rojas son la nota base del tema; las bordó, la misma una octava más arriba.',
+      'Un teclado para tocar lo que ya suena: mientras mantenés una tecla, lo elegido sube a esa nota y al soltar vuelve. Podés elegir todo lo que suena, la bandeja A, la B o un instrumento (solo ese track; si es batería, también se afina). Las grabaciones puestas en la batería se mueven siempre. También puede tocar una de tus grabaciones, más aguda o más grave según la tecla.',
+      'GRILLA: cada casilla es una nota. Hacia la derecha sube la escala y cada fila empieza tres notas más arriba. La roja del medio es la nota base del tema; las otras rojas y bordó son la misma más arriba o más abajo.',
       'PIANO: trabado a la escala, las teclas apagadas no suenan. Los números son los de la grilla de PAMPAD: el 1 es la nota base. ‹ › cambia de octava.',
       'ESCALA: "Del tema" usa las notas del ambiente del track, así siempre combina. En la grilla, Teclas está en el menú, Herramientas, a pantalla completa.',
     ].join('\n'));

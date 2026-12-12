@@ -2581,10 +2581,11 @@ function plugApi(rec) {
     // cantidad de grados de la escala del tema, desde la próxima nota. 0 lo deja normal. No se guarda en el tema
     transponer(grados) { TRD = clamp(Math.round(+grados) || 0, -7, 14); return TRD; },
     // transponerSemitonos: sube o baja todo lo melódico esa cantidad de semitonos (como un sample en un teclado).
-    // donde: nada (todo, también en la grilla), 'A' o 'B' (una bandeja) o 'ambas'. 0 lo deja normal. No se guarda
+    // donde: nada (todo, también en la grilla), 'A' o 'B' (una bandeja), 'ambas', o una pista ('BD', 'LD'...: solo ese
+    // instrumento, batería incluida). Las grabaciones puestas en la batería se mueven siempre. 0 lo deja normal. No se guarda
     transponerSemitonos(semis, donde) {
-      const v = clamp(Math.round(+semis) || 0, -24, 24), w = String(donde == null ? '' : donde).toUpperCase();
-      if (w === 'A' || w === 'B') TRSD['AB'.indexOf(w)] = v; else if (w === 'AMBAS') { TRSD[0] = TRSD[1] = v; } else TRS = v;
+      const v = clamp(Math.round(+semis) || 0, -24, 24), w = String(donde == null ? '' : donde).toUpperCase(), ti = TR.findIndex(x => x.id === w);
+      if (w === 'A' || w === 'B') TRSD['AB'.indexOf(w)] = v; else if (w === 'AMBAS') { TRSD[0] = TRSD[1] = v; } else if (ti >= 0) TRST[ti] = v; else TRS = v;
       return v;
     },
     parar() { if (P.playing || P.paused) stop(); },
@@ -2896,7 +2897,7 @@ function warmDrums() { // deja listas las baterías de todos los tracks antes de
 let TRD = 0;
 // transposición en semitonos (la usa el plugin Teclas): TRS para todo, TRSD para cada bandeja; TRK es la de la bandeja
 // que se está programando en este momento. Mueve todo lo melódico (y las grabaciones puestas ahí). No se guarda
-let TRS = 0, TRK = 0; const TRSD = [0, 0];
+let TRS = 0, TRK = 0; const TRSD = [0, 0], TRST = Array(TR.length).fill(0); // TRST: la de cada instrumento (ahí también mueve la batería)
 function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opcional): las notas en Hz, en vez de la altura
   const c = AU.ctx; if (!c) return;
   if (t == null) t = c.currentTime + .005;
@@ -2914,16 +2915,16 @@ function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opciona
   const vc0 = list[0] === VC(tr) ? null : voiceAt(tr, list[0]), cuk = vc0 && vc0.cu; // teclados y vientos: por su cuerpo (ver CUERPOS)
   const vg = c.createGain(); vg.connect(cuk ? cuerpoFor(c, o, cuk) : o); vg.__vg = true;
   const vt = clamp((val || 1) + TRD, 1, 24);
-  const trk = (TRS + TRK) ? Math.pow(2, (TRS + TRK) / 12) : 1;
+  const tst = TRST[tr] || 0, trk = (TRS + TRK + tst) ? Math.pow(2, (TRS + TRK + tst) / 12) : 1;
   const info = TR[tr].mel ? (hzs && hzs.length ? { f: hzs[0], fs: TR[tr].chord || TR[tr].id === 'GT' ? (hzs.length > 2 ? hzs.slice(0, 3) : [hzs[0], hzs[0] * Math.pow(2, 4 / 12), hzs[0] * 1.5]) : null, dur }
     : { f: mtof(midiOf(tr, vt)) * trk, fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt).map(f => f * trk) : null, dur }) : null;
   const k = (S.lvl[tr] == null ? 1 : S.lvl[tr]) / Math.sqrt(list.length);
-  const pf = Math.pow(2, (S.tune[tr] || 0) / 12);
+  const pf = Math.pow(2, ((S.tune[tr] || 0) + (TR[tr].mel ? 0 : tst)) / 12); // la batería solo se mueve si se elige ese instrumento
   let end = t + .05;
   PF = pf; VLEN = 0;
   try {
     for (const st of list) {
-      if (st === VC(tr)) { playSample(c, vg, t, v * k, tr, info); end = Math.max(end, t + VLEN + .1); continue; }
+      if (st === VC(tr)) { playSample(c, vg, t, v * k, tr, info || (TRS + TRK ? { trk: Math.pow(2, (TRS + TRK) / 12) } : null)); end = Math.max(end, t + VLEN + .1); continue; }
       const bufs = tr > 0 && tr < 4 && !voiceAt(tr, st).smp ? drumBufs(tr, st, pf) : null; // el bombo queda en vivo para que pegue en fase con el bajo
       if (bufs) { // batería ya renderizada: un solo nodo
         const s = c.createBufferSource(); s.buffer = bufs[Math.random() < .5 ? 0 : 1];
@@ -3076,7 +3077,7 @@ function playSample(c, o, t, v, tr, info) {
   if (TR[tr].mel) {
     const base = mtof(midiOf(tr, 1));
     rates = TR[tr].chord ? info.fs.map(f => f / chordOf(tr, 1)[0]) : [info.f / base];
-  }
+  } else if (info && info.trk) rates = [info.trk]; // grabación puesta en la batería: también sube o baja con Teclas
   return voiceOut(c, o, t, v, sm, rates, maxLen);
 }
 
@@ -6545,7 +6546,7 @@ function styleKeys(e) {
   return false;
 }
 
-/* ================= voice recorder (estilo Koala) ================= */
+/* ================= voice recorder ================= */
 // 5 grabaciones. El audio de cada una queda en IndexedDB ('vslot0' a 'vslot4') y sus ajustes en las preferencias.
 // Cada grabación se separa sola en trozos (por los silencios y los golpes fuertes). Cada instrumento del track puede
 // usar un trozo distinto de la misma grabación: comparten el mismo audio y solo cambia el pedazo que suena.
