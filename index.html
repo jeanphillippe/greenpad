@@ -2531,7 +2531,7 @@ function plugApi(rec) {
     tocarSonido(c, o, t, v, h, op) { return plugPlaySound(c, o, t, v, h, op || {}); },
     tocar(pista, nota) { const t = typeof pista === 'number' ? pista - 1 : trackIndex(pista); if (t < 0 || !ensureAudio()) return; playTrack(t, null, 1, clamp(nota | 0 || NOTE[t] || 1, 1, 8), .4, DJ.on && AU.fxIn ? AU.fxIn : undefined); },
     aviso(msg, ms) { toast(plugTxt(msg, 160), ms); },
-    estado() { try { return { bpm: S.bpm, tocando: P.playing, track: LET[P.playing ? P.pat : S.cur], pendiente: P.pending >= 0 ? LET[P.pending] : null, paso: P.vstep, pasos: lenOf(P.playing ? P.pat : S.cur), nombre: S.name, notaBase: S.key, bandejas: DJ.on, tema: PREF.theme }; } catch { return null; } }, // dentro de setup todavía no hay nada cargado
+    estado() { try { return { bpm: S.bpm, tocando: P.playing, grabando: !!P.rec, track: LET[P.playing ? P.pat : S.cur], pendiente: P.pending >= 0 ? LET[P.pending] : null, paso: P.vstep, pasos: lenOf(P.playing ? P.pat : S.cur), nombre: S.name, notaBase: S.key, bandejas: DJ.on, tema: PREF.theme }; } catch { return null; } }, // dentro de setup todavía no hay nada cargado
     pistas: TR.map(x => x.id),
     // ---- herramientas: cosas que se suman a la pantalla mientras armás el tema ----
     // un botón en el menú (sección Herramientas) que llama a abrir()
@@ -2566,13 +2566,17 @@ function plugApi(rec) {
     },
     play() { if (!P.playing) play(); },
     // toca un instrumento melódico en notas exactas (en Hz; para ACORDES y GUITARRA, una lista de 3 arma el acorde).
-    // En las bandejas sale por sus efectos. op: { volumen, dur (segundos que se sostiene) }
+    // En las bandejas sale por sus efectos. op: { volumen, dur (segundos que se sostiene, hasta 8) }.
+    // Devuelve { parar() } para cortarla antes (por ejemplo, al soltar la tecla)
     tocarNotas(pista, hz, op) {
-      op = op || {}; const t = plugTrk(pista), c = ensureAudio(); if (!c || !TR[t].mel) return;
-      const l = [].concat(hz).map(Number).filter(x => x > 15 && x < 8000); if (!l.length) return;
-      playTrack(t, null, clamp(op.volumen == null ? 1 : +op.volumen || 0, 0, 2), 1, clamp(+op.dur || .4, .05, 6), DJ.on && AU.fxIn ? AU.fxIn : undefined, l);
+      op = op || {}; const t = plugTrk(pista), c = ensureAudio(); if (!c || !TR[t].mel) return null;
+      const l = [].concat(hz).map(Number).filter(x => x > 15 && x < 8000); if (!l.length) return null;
+      const x = playTrack(t, null, clamp(op.volumen == null ? 1 : +op.volumen || 0, 0, 2), 1, clamp(+op.dur || .4, .05, 8), DJ.on && AU.fxIn ? AU.fxIn : undefined, l);
       flashTrack(t); MX.active = true; loop();
+      return { parar() { if (x && AU.ctx) vgFade(x, AU.ctx.currentTime, .06); } };
     },
+    // las notas (en Hz) de las alturas 1 a 15 de un instrumento melódico en el track que se edita (1 a 8 son las de la grilla)
+    alturas(pista) { const t = plugTrk(pista); return Array.from({ length: 15 }, (_, i) => mtof(midiOf(t, i + 1))); },
     // transponer: todo lo melódico (bajo, guitarra, acordes, melodía y las grabaciones puestas ahí) sube o baja esa
     // cantidad de grados de la escala del tema, desde la próxima nota. 0 lo deja normal. No se guarda en el tema
     transponer(grados) { TRD = clamp(Math.round(+grados) || 0, -7, 14); return TRD; },
@@ -2920,6 +2924,7 @@ function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opciona
   if (vg.__echo) vg.connect(echoBus());
   const x = { g: vg, t, end, rec: isRec, sid };
   arr.push(x); VG.keys.set(key, arr); VG.live.push(x);
+  return x;
 }
 
 /* ================= voice samples ================= */
