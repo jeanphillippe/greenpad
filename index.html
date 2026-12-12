@@ -374,6 +374,17 @@ svg{display:block}
 .dbtns{display:flex;flex-direction:column;gap:6px}
 .dbtn{height:32px;padding:0 12px;border-radius:9px;background:var(--chip);font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--ink2);transition:background .15s,color .15s}
 .dbtn.on{background:var(--red);color:#fff}
+.dbtn.pnl{color:var(--cy)}
+.dbtn.pnl.on{background:var(--cy);color:var(--acc-ink)}
+.plsheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:600px;margin:0 auto;max-height:66vh;max-height:calc(var(--app-h,100vh)*.66);overflow:auto;overscroll-behavior:contain;padding:6px 6px 8px;border-radius:18px;background:color-mix(in srgb,var(--drawer) 96%,transparent);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.plsheet[hidden]{display:none}
+.plsheet .pg{background:none;box-shadow:none;max-width:none;padding-top:4px}
+.plsheet .plx{position:absolute;top:6px;right:8px;z-index:1;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--ink2);font:800 16px/30px var(--font);padding:0;cursor:pointer}
+#dj.ds .plsheet .pg>.lbl{display:block}
+.morebar.sgw{flex:1 1 auto;min-width:0}
+.morebar .ms.sgref{max-width:none;display:flex;gap:3px;overflow:hidden}
+.morebar .sgref i{font-style:normal;flex:none;padding:1px 4px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--ink2);font-size:11px}
+.morebar .sgref i small{opacity:.75;font-size:9px;margin-left:1px}
 .kills{display:flex;flex-direction:column;gap:4px}
 .kill{height:24px;padding:0 8px;border-radius:7px;background:var(--chip);font-size:8.5px;font-weight:800;letter-spacing:.08em;color:var(--ink)}
 .kill.on{background:var(--red);color:#fff}
@@ -2393,6 +2404,9 @@ function plugApi(rec) {
       PLG.ctl.push({ key, plug: rec, n: plugTxt(def.nombre, 10).toUpperCase() || 'PLUGIN', color: typeof def.color === 'string' ? def.color.slice(0, 40) : '', v0: clamp(+def.valor || 0, 0, 1), cambiar: fn(def.cambiar, 'cambiar') });
       rec.k.add('bandeja');
     },
+    // ---- bandejas: en vez de ir abajo de las bandejas, los controles del plugin se abren con un botón en las bandejas
+    // (el primero que lo pide va en la bandeja izquierda, el segundo en la derecha, el tercero abajo del primero...)
+    panel(def) { rec.panel = plugTxt((def && def.nombre) || rec.n, 10).toUpperCase() || 'PLUGIN'; rec.k.add('bandeja'); },
     // ---- bandejas: un "?" al lado del nombre del plugin que abre este texto (cada línea, un párrafo)
     ayuda(texto) { rec.ayuda = String(texto == null ? '' : texto).slice(0, 2400); },
     // apaga la luz de un botón fijo (por ejemplo, una grabación que terminó sola), sin llamar a soltar
@@ -3254,6 +3268,7 @@ function layout() {
 let layT = 0;
 function relayout() { cancelAnimationFrame(layT); layT = requestAnimationFrame(layout); }
 addEventListener('resize', relayout);
+addEventListener('resize', () => { if (DJ.on) renderMoreSum(); }); // bandejas: al girar el teléfono cambia lo que muestra la barra de arriba
 if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
 // con la grilla desplazable, sigue a la reproducción salvo que el usuario la esté moviendo
 stage.addEventListener('touchstart', () => { L.touchT = Date.now(); }, { passive: true });
@@ -3705,6 +3720,7 @@ function renderSong() {
   const bar = document.createElement('i'); bar.id = 'songBar'; songTrk.appendChild(bar);
   if (!(P.playing && songMode())) $('#songTime').textContent = S.song.length ? fmtT(songBars() * barSec()) : '0:00';
   renderSongTools(); vidDirty();
+  try { if (DJ.on) renderMoreSum(); } catch {}
 }
 function renderSongTools() {
   const T = $('#songTools'); if (!T) return;
@@ -3866,7 +3882,18 @@ const moreOpen = () => !morePanel.hidden;
 const moodIdx = () => MOODS.findIndex(m => m.sc === S.scale);
 function renderMoreSum() {
   const mb = $('#moreBtn'); if (!mb) return;
-  if (DJ.on) { $('#moreSum').innerHTML = '<span class="ma"><span class="k">MÁS</span><b>Grabar</b></span><span class="ms">Grabar en vivo · Grabar un sonido</span>'; mb.style.removeProperty('--mc'); return; }
+  if (DJ.on) {
+    mb.style.removeProperty('--mc');
+    // teléfono acostado: la canción armada en la grilla, de referencia (las bandejas no la tocan)
+    if (innerWidth > innerHeight) {
+      const bl = S.song.map(b => `<i style="--c:var(--s${b.p})">${LET[b.p]}${b.n > 1 ? `<small>×${b.n}</small>` : ''}${S.ps[b.p].nm ? ' ' + escH(S.ps[b.p].nm) : ''}</i>`).join('');
+      $('#moreSum').innerHTML = `<span class="ma"><span class="k">CANCIÓN</span></span><span class="ms sgref">${bl || 'Armala en la grilla con + y AUTO'}</span>`;
+      mb.classList.add('sgw'); return;
+    }
+    mb.classList.remove('sgw');
+    $('#moreSum').innerHTML = '<span class="ma"><span class="k">MÁS</span><b>Grabar</b></span><span class="ms">Grabar en vivo · Grabar un sonido</span>'; return;
+  }
+  mb.classList.remove('sgw');
   const fam = S.st.every((x, t) => x === S.st[0] && !S.lay[t]) && S.st[0] < 4 ? FAM[S.st[0]] : 'Mixto';
   const mx = bits(S.mix).filter(p => p !== S.cur).map(p => LET[p]).join(' '), mi = moodIdx();
   mb.style.setProperty('--mc', mi >= 0 ? MOODS[mi].c : 'var(--cy)');
@@ -7063,7 +7090,7 @@ function buildDJ() {
       <div class="arm">${ARM_SVG}</div>
     </div>
     <div class="dkc">
-      <div class="dbtns"><button class="dbtn brk" title="Frena el disco como un tocadiscos. Tocá otra vez para soltarlo.">FRENO</button><button class="dbtn rew" title="Tira el disco para atrás un instante">REBOBINAR</button><button class="dbtn var" title="Variación: un track parecido a este, en el próximo libre, que entra en esta bandeja al terminar el compás">VARIAR</button></div>
+      <div class="dbtns"><button class="dbtn brk" title="Frena el disco como un tocadiscos. Tocá otra vez para soltarlo.">FRENO</button><button class="dbtn var" title="Variación: un track parecido a este, en el próximo libre, que entra en esta bandeja al terminar el compás">VARIAR</button></div>
       <div class="dknobs" style="display:flex;gap:2px"></div>
       <div class="kills"><button class="kill" data-k="2">AGUDOS</button><button class="kill" data-k="1">MEDIOS</button><button class="kill" data-k="0">GRAVES</button></div>
     </div>
@@ -7093,7 +7120,6 @@ function buildDJ() {
     DJ.knobs['f' + d] = knob(kw, { label: 'FILTRO', min: -1, max: 1, val: 0, def: 0, bip: true, fmt: (v) => Math.abs(v) < .03 ? 'abierto' : v < 0 ? 'graves' : 'agudos', color: 'var(--or)', onInput: (v) => { dk.filt = Math.abs(v) < .03 ? 0 : v; applyDecks(); } });
     E.kills.forEach(b => b.addEventListener('click', () => { const k = +b.dataset.k; dk.kill[k] = dk.kill[k] ? 0 : 1; b.classList.toggle('on', !!dk.kill[k]); applyDecks(); }));
     E.brk.addEventListener('click', () => deckBrake(d));
-    E.rew.addEventListener('click', () => deckRewind(d));
     el.querySelector('.var').addEventListener('click', () => deckVariation(d));
     scratchBind(d, E);
     return E;
@@ -7104,10 +7130,21 @@ function buildDJ() {
   DJ.knobs.lofi = knob(kn, { label: 'LO-FI', val: S.fx.lofi, color: 'var(--s3)', onInput: (v) => { S.fx.lofi = v; applyFx(); save(); } });
   if (PLG.fx.length || PLG.pads.length) { // perillas y botones de plugins: un bloque por plugin
     const pw = document.createElement('div'); pw.className = 'plgs'; pw.innerHTML = '<span class="lbl plh">PLUGINS</span>'; djEl.appendChild(pw); djEl.classList.add('djp'); // van abajo de las dos bandejas, ocupando todo el ancho
+    // los que piden panel: una hoja que se abre con su botón en las bandejas (izquierda, derecha, izquierda abajo...)
+    const hojas = [], verHoja = (h) => { hojas.forEach(x => { const on = x === h && x.el.hidden; x.el.hidden = !on; x.btn.classList.toggle('on', on); x.btn.setAttribute('aria-expanded', on); }); };
+    const hoja = (rec) => {
+      const el = document.createElement('div'); el.className = 'plsheet'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', rec.n);
+      const x = document.createElement('button'); x.className = 'plx'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar ' + rec.n); el.appendChild(x); djEl.appendChild(el);
+      const btn = document.createElement('button'); btn.className = 'dbtn pnl'; btn.textContent = rec.panel; btn.title = 'Abrir ' + rec.n; btn.setAttribute('aria-expanded', 'false');
+      const H = { el, btn }; hojas.push(H);
+      const box = DJ.els[(hojas.length - 1) % 2].el.querySelector('.dbtns'); box.insertBefore(btn, box.querySelector('.var')); // donde estaba REBOBINAR
+      btn.addEventListener('click', () => verHoja(H)); x.addEventListener('click', () => verHoja(null));
+      return el;
+    };
     const groups = new Map(), grp = (rec) => {
       let G = groups.get(rec);
       if (!G) {
-        const el = document.createElement('div'); el.className = 'pg'; el.innerHTML = '<span class="lbl"></span><div class="pgk"></div><div class="pgp"></div>'; el.querySelector('.lbl').textContent = rec.n.toUpperCase(); pw.appendChild(el); G = { k: el.querySelector('.pgk'), p: el.querySelector('.pgp') }; groups.set(rec, G);
+        const el = document.createElement('div'); el.className = 'pg'; el.innerHTML = '<span class="lbl"></span><div class="pgk"></div><div class="pgp"></div>'; el.querySelector('.lbl').textContent = rec.n.toUpperCase(); (rec.panel ? hoja(rec) : pw).appendChild(el); G = { k: el.querySelector('.pgk'), p: el.querySelector('.pgp') }; groups.set(rec, G);
         if (rec.ayuda) { const q = document.createElement('button'); q.className = 'pgq'; q.textContent = '?'; q.setAttribute('aria-label', 'Cómo se usa ' + rec.n); q.addEventListener('click', () => plugAyuda(rec)); el.querySelector('.lbl').appendChild(q); }
       }
       return G;
@@ -7150,6 +7187,7 @@ function buildDJ() {
         b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); up(); } });
       }
     });
+    if (!pw.querySelector('.pg')) { pw.remove(); djEl.classList.remove('djp'); } // todos los plugins van con botón: abajo no queda nada
   }
   $('#vinBtn').addEventListener('click', () => { ensureAudio(); S.fx.vin = S.fx.vin ? 0 : 1; applyFx(); syncFxUI(); save(); });
   $('#m90Btn').addEventListener('click', mode90);
@@ -7260,7 +7298,7 @@ function renderDJ() {
     E.pbs.forEach((b, i) => { b.classList.toggle('on', i === p); b.classList.toggle('q', i === dk.pend); b.classList.toggle('has', hasNotes(i)); b.classList.toggle('mx', i !== p && !!(mx & (1 << i))); });
     E.mxl.textContent = bits(mx).filter(i => i !== p).map(i => '+' + LET[i]).join(' ');
     E.mts.forEach((b, t) => b.classList.toggle('off', !!(dk.mute & (1 << t))));
-    E.brk.classList.toggle('on', dk.brake); E.rew.classList.toggle('on', dk.rew);
+    E.brk.classList.toggle('on', dk.brake); if (E.rew) E.rew.classList.toggle('on', dk.rew);
     E.kills.forEach(b => b.classList.toggle('on', !!dk.kill[+b.dataset.k]));
     const pl = [p, ...mixedFor(p)];
     E.leds.forEach((l, s) => l.classList.toggle('n', pl.some(pp => S.pats[pp].some(r => r[s]))));

@@ -1,20 +1,21 @@
 // EN VIVO: todo lo de las bandejas para tocar en vivo, en un solo plugin (antes estaba repartido con DJ Kit).
-// - Sobre toda la mezcla: corte en 1/8 y 1/16, freno de cinta, scratch de lo que está sonando, filtro que cierra,
-//   subida (se van los graves y sube un soplido; al soltar vuelve todo el peso) y un eco que atrapa lo que suena.
+// Se abre con su botón en la bandeja izquierda (EN VIVO). Todo es sobre la mezcla, sin micrófono:
+// - Corte en 1/8 y 1/16, freno de cinta, scratch de lo que está sonando, filtro que cierra, subida (se van los graves y
+//   sube un soplido; al soltar vuelve todo el peso) y un eco que atrapa lo que suena.
+// - NUBE (la mezcla se lava en una reverb enorme), 8 BITS (suena como una consola vieja), OLA (un filtro que va y viene
+//   a tiempo) y HUECO (silencio total mientras lo tenés; al soltar entra de golpe, la cola de NUBE y ATRAPA sigue).
 // - Como GRABACIONES: mantenido suena hasta que lo soltás; un toque corto lo deja prendido y otro toque lo apaga.
-// - Micrófono en vivo, mantené apretado y hablá: voz limpia, voz con eco y robot.
-// - Grabar: ● GRABAR 1 y ● GRABAR 2 se tocan una vez para empezar y otra vez para terminar (hasta 8 segundos).
-//   No se mantienen apretados, así no se confunden con tocar. Lo grabado suena con GRABACIONES 1 y 2 de la consola:
-//   ahí, mantener apretado lo hace sonar mientras lo tenés.
-// - Perillas: bombeo, jet y radio.
+//   SOLTAR apaga todo lo que quedó prendido.
+// - Perillas: REBOTE, bombeo, jet y radio.
 GREENPAD.plugin({
   id: 'envivo',
   nombre: 'En vivo',
   autor: 'PAMPAD',
-  version: '2.2',
+  version: '3.0',
   tipo: 'bandeja',
-  descripcion: 'Para tocar en vivo con las bandejas: cortes a tiempo, freno, scratch de lo que suena, filtro, subida y eco que atrapa (mantenidos o prendidos con un toque); micrófono con voz, eco y robot; grabar en 1 y 2 tocando una vez para empezar y otra para terminar; y las perillas bombeo, jet y radio.',
+  descripcion: 'Para tocar en vivo con las bandejas, desde su botón en la bandeja: cortes a tiempo, freno, scratch, filtro, subida, eco que atrapa, nube, 8 bits, ola y hueco (mantenidos o prendidos con un toque), SOLTAR y las perillas rebote, bombeo, jet y radio.',
   setup(gp) {
+    if (typeof gp.panel === 'function') gp.panel({ nombre: 'En vivo' });   // se abre con un botón en la bandeja
     const GRIS = '#8fa69a', VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
     function filtro(ctx, tipo, f, q, gan) { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; if (gan) b.gain.value = gan; return b; }
     function cadena(...nodos) { for (let i = 0; i < nodos.length - 1; i++) nodos[i].connect(nodos[i + 1]); return nodos[0]; }
@@ -31,8 +32,14 @@ GREENPAD.plugin({
       }
       gp.boton(def);
     }
-    const CFG = { mic: .5, rebote: .55 };   // las perillas MIC y REBOTE (de 0 a 1)
-    const nivelMic = () => CFG.mic * 2, rebote = () => .3 + CFG.rebote * .55;
+    const CFG = { rebote: .55 };   // la perilla REBOTE (de 0 a 1)
+    const rebote = () => .3 + CFG.rebote * .55;
+    function curva8(ctx) { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.round(x * 7) / 7; } return c; }   // pocos escalones: sonido de 8 bits
+    function nubeIR(ctx) {                                                  // una reverb larga hecha con ruido que se apaga de a poco
+      const sr = ctx.sampleRate, n = Math.floor(sr * 4.5), b = ctx.createBuffer(2, n, sr);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.4); }
+      return b;
+    }
 
     // Un efecto "oculto" no tiene perilla: queda siempre enchufado y lo manejan los botones.
     // Con todo suelto no cambia nada: volumen 1, filtros abiertos, sin atraso.
@@ -41,7 +48,19 @@ GREENPAD.plugin({
       crear(ctx) {
         const ent = ctx.createGain(), corte = ctx.createGain(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), cinta = ctx.createDelay(4), mudo = ctx.createGain(), sal = ctx.createGain();
         lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = .7; hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = .7; cinta.delayTime.value = 0;
-        [ent, corte, lp, hp, cinta, mudo, sal].reduce((a, b) => (a.connect(b), b));
+        // después del freno: 8 BITS y OLA (cada uno con su parte seca y su parte con efecto) y HUECO al final
+        const bSeco = ctx.createGain(), bMoj = ctx.createGain(), bits = ctx.createWaveShaper(), bLp = filtro(ctx, 'lowpass', 3600, 1.2), bSal = ctx.createGain();
+        bMoj.gain.value = 0; bits.curve = curva8(ctx);
+        const oSeco = ctx.createGain(), oMoj = ctx.createGain(), ola = filtro(ctx, 'bandpass', 900, 3.5), oLfo = ctx.createOscillator(), oProf = ctx.createGain(), oSal = ctx.createGain(), hueco = ctx.createGain();
+        oMoj.gain.value = 0; oLfo.frequency.value = 2; oProf.gain.value = 700; oLfo.connect(oProf); oProf.connect(ola.frequency); oLfo.start();
+        [ent, corte, lp, hp, cinta, mudo].reduce((a, b) => (a.connect(b), b));
+        mudo.connect(bSeco); bSeco.connect(bSal); mudo.connect(bits); bits.connect(bLp); bLp.connect(bMoj); bMoj.connect(bSal);
+        bSal.connect(oSeco); oSeco.connect(oSal); bSal.connect(ola); ola.connect(oMoj); oMoj.connect(oSal);
+        oSal.connect(hueco); hueco.connect(sal);
+        // NUBE: una parte de la mezcla entra a una reverb enorme; la cola sale directo (sigue aunque haya HUECO)
+        const nManda = ctx.createGain(), nube = ctx.createConvolver(), nVuelve = ctx.createGain(); nManda.gain.value = 0; nVuelve.gain.value = .9;
+        try { nube.buffer = nubeIR(ctx); } catch (e) {}
+        mudo.connect(nManda); nManda.connect(nube); nube.connect(nVuelve); nVuelve.connect(sal);
         // eco: lo que entra mientras el botón está apretado queda dando vueltas. Cada vuelta pierde graves y agudos, así no se embarra
         const manda = ctx.createGain(), eco = ctx.createDelay(2), vuelve = ctx.createGain(), opaco = filtro(ctx, 'lowpass', 2800), limpio = filtro(ctx, 'highpass', 220);
         manda.gain.value = 0; vuelve.gain.value = rebote();
@@ -49,7 +68,7 @@ GREENPAD.plugin({
         // la forma del corte: medio paso suena, medio paso calla
         const N = 2048, forma = ctx.createBuffer(1, N, ctx.sampleRate), d = forma.getChannelData(0);
         for (let i = 0; i < N; i++) { const x = i / N; d[i] = x < .5 ? 0 : -Math.min(1, (x - .5) * 80, (1 - x) * 80); }   // se suma al volumen (que vale 1): 0 deja pasar, -1 calla
-        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, vuelve, forma, N, info: { bpm: 120, inicio: null }, gate: null };
+        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, vuelve, forma, N, bSeco, bMoj, oSeco, oMoj, oLfo, ola, hueco, nManda, info: { bpm: 120, inicio: null }, gate: null };
         if (typeof ctx.startRendering !== 'function') U = u;   // en Descargar la cadena existe pero nadie la toca
         return { entrada: ent, salida: sal, ajustar(valor, info) { u.info = info; } };
       },
@@ -154,88 +173,29 @@ GREENPAD.plugin({
       tocar(ctx, salida, t, info) { const u = U; if (!u) return false; u.eco.delayTime.setValueAtTime(Math.min(1.9, 60 / info.bpm * .75), t); u.manda.gain.setTargetAtTime(1, t, .01); },
       soltar(ctx, t) { const u = U; if (u) u.manda.gain.setTargetAtTime(0, t, .01); } });
 
-    // ================= MICRÓFONO (mantener apretado y hablar) =================
-    // La primera vez el navegador pide permiso. El micrófono se apaga solo si pasa un rato sin usarse.
-    const ecos = new WeakMap();
-    function ecoVoz(ctx, salida, bpm) {                                     // el eco de dub de la voz: repite a tiempo y cada vuelta sale más opaca
-      let e = ecos.get(ctx);
-      if (!e) {
-        const ent = ctx.createGain(), d = ctx.createDelay(2), fb = ctx.createGain(), lp = filtro(ctx, 'lowpass', 2400), hp = filtro(ctx, 'highpass', 320), out = ctx.createGain();
-        fb.gain.value = rebote() * .85; out.gain.value = .8;
-        cadena(ent, d, lp, hp, out, salida); hp.connect(fb); fb.connect(d);
-        ecos.set(ctx, e = { ent, d, fb });
-      }
-      e.d.delayTime.value = Math.min(1.9, 60 / (bpm || 100) * .75);       // tres semicorcheas
-      return e.ent;
-    }
-    // Las voces suenan solo mientras se mantiene apretado (no quedan prendidas con un toque): así el micrófono no queda
-    // abierto sin querer. Al soltar se cierra a los pocos segundos.
-    let voz = null;
-    function hablar(armar) {
-      return function (ctx, salida, t, info) {
-        if (voz) callar(ctx, ctx.currentTime, true);
-        const yo = voz = { vivo: true, fin: null, t0: performance.now(), ent: null };
-        return gp.microfono().then((mic) => {
-          if (!yo.vivo) return false;                                     // soltaron antes de que llegara el permiso
-          const ent = yo.ent = ctx.createGain(); ent.gain.setValueAtTime(0, ctx.currentTime); ent.gain.linearRampToValueAtTime(nivelMic(), ctx.currentTime + .03);
-          mic.connect(ent);
-          const extra = armar(ctx, ent, salida, info) || [];
-          yo.fin = (cuando) => {
-            ent.gain.cancelScheduledValues(cuando); ent.gain.setTargetAtTime(0, cuando, .02);
-            setTimeout(() => { try { mic.disconnect(ent); } catch (e) {} extra.forEach(o => { try { o.stop(); } catch (e) {} }); }, 250);
-          };
-          return true;
-        }).catch(() => { gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
-      };
-    }
-    function callar(ctx, t, otra) {
-      if (!voz) return; const v = voz; voz = null; v.vivo = false; if (v.fin) v.fin(t);
-      if (otra) return;
-      const corto = performance.now() - v.t0 < 260;
-      gp.soltarMicrofono(corto ? 300 : 5000);                               // un toque corto: el micrófono se cierra enseguida
-      if (corto) gp.aviso('Mantené apretado mientras hablás: la voz suena hasta que soltás.', 2600);
-    }
+    // ---------- NUBE: la mezcla se va lavando en una reverb enorme; al soltar queda la cola ----------
+    boton({ id: 'nube', nombre: 'Nube', detalle: 'La mezcla se lava en una reverb enorme; al soltar queda la cola', color: CELESTE,
+      tocar(ctx, salida, t) { const u = U; if (!u) return false; u.nManda.gain.cancelScheduledValues(t); u.nManda.gain.setTargetAtTime(.9, t, .25); },
+      soltar(ctx, t) { const u = U; if (u) { u.nManda.gain.cancelScheduledValues(t); u.nManda.gain.setTargetAtTime(0, t, .05); } } });
 
-    boton({ id: 'voz', nombre: 'Voz', detalle: 'Mantené apretado y hablá', color: ROJO, mantener: true, soltar: callar,
-      tocar: hablar((ctx, ent, salida) => {                                // voz de locutor: sin graves que retumben, con presencia y pareja
-        const comp = ctx.createDynamicsCompressor(), vol = ctx.createGain(); comp.threshold.value = -24; comp.ratio.value = 5; vol.gain.value = 1.5;
-        cadena(ent, filtro(ctx, 'highpass', 140), filtro(ctx, 'peaking', 3200, 1, 5), comp, vol, salida);
-      }) });
-    boton({ id: 'voz-eco', nombre: 'Voz eco', detalle: 'Mantené apretado: la voz queda rebotando', color: ROJO, mantener: true, soltar: callar,
-      tocar: hablar((ctx, ent, salida, info) => {
-        const vol = ctx.createGain(), manda = ctx.createGain(); vol.gain.value = 1.3; manda.gain.value = .85;
-        cadena(ent, filtro(ctx, 'highpass', 160), vol, salida); vol.connect(manda); manda.connect(ecoVoz(ctx, salida, info.bpm));
-      }) });
-    boton({ id: 'robot', nombre: 'Robot', detalle: 'Mantené apretado: voz de robot', color: ROJO, mantener: true, soltar: callar,
-      tocar: hablar((ctx, ent, salida) => {                                // la voz multiplicada por un tono fijo: quedan solo las "consonantes" metálicas
-        const anillo = ctx.createGain(), osc = ctx.createOscillator(), vol = ctx.createGain(); anillo.gain.value = 0; osc.type = 'sine'; osc.frequency.value = 72; vol.gain.value = 2.2;
-        osc.connect(anillo.gain); osc.start();
-        cadena(ent, filtro(ctx, 'highpass', 200), anillo, filtro(ctx, 'lowpass', 3400), vol, salida);
-        return [osc];
-      }) });
+    // ---------- 8 BITS: suena como una consola vieja ----------
+    boton({ id: 'bits', nombre: '8 bits', detalle: 'Toda la mezcla suena como una consola vieja', color: VERDE,
+      tocar(ctx, salida, t) { const u = U; if (!u) return false; u.bSeco.gain.setTargetAtTime(0, t, .01); u.bMoj.gain.setTargetAtTime(.9, t, .01); },
+      soltar(ctx, t) { const u = U; if (u) { u.bSeco.gain.setTargetAtTime(1, t, .01); u.bMoj.gain.setTargetAtTime(0, t, .01); } } });
 
-    // ================= GRABAR 1 y 2: un toque empieza, otro toque termina =================
-    // No se mantienen apretados (eso es para tocar): así no se graba sin querer. Lo grabado suena con GRABACIONES 1 y 2 de la consola.
-    let rec = null;
-    function terminar(yo, cancelar) {
-      clearTimeout(yo.tope); if (rec === yo) rec = null;
-      Promise.resolve(gp.pararGrabacion(cancelar)).catch(() => {});
-      gp.soltarMicrofono(5000);
-      if (cancelar) gp.aviso('Tocá una vez para empezar a grabar y otra vez para terminar.', 2600);
-    }
-    [1, 2].forEach((n) => boton({ id: 'grabar' + n, nombre: '● Grabar ' + n, fijo: true, color: ROJO,
-      detalle: 'Tocá para empezar a grabar y otra vez para terminar (hasta 8 segundos). Suena con GRABACIONES ' + n,
-      tocar() {
-        if (rec) { gp.aviso('Ya estás grabando en el ' + rec.n + '. Tocalo para terminar.', 2400); return false; }
-        const yo = rec = { n, t0: performance.now() };
-        return Promise.resolve(gp.grabar(n)).then((ok) => {
-          if (!ok || rec !== yo) { if (rec === yo) rec = null; return false; }
-          gp.aviso('Grabando en ' + n + '. Tocá ● Grabar ' + n + ' otra vez para terminar.', 2200);
-          yo.tope = setTimeout(() => { if (rec !== yo) return; terminar(yo, false); if (typeof gp.apagarBoton === 'function') gp.apagarBoton('grabar' + n); }, 8150);  // a los 8 segundos se guarda sola
-          return true;
-        }, () => { if (rec === yo) rec = null; gp.aviso('No pude usar el micrófono. Revisá el permiso del navegador.', 3600); return false; });
+    // ---------- OLA: un filtro que va y viene a tiempo (dos vueltas por tiempo) ----------
+    boton({ id: 'ola', nombre: 'Ola', detalle: 'Un filtro que va y viene a tiempo', color: ROSA,
+      tocar(ctx, salida, t, info) {
+        const u = U; if (!u) return false;
+        u.oLfo.frequency.setValueAtTime(info.bpm / 60 * 2, t); u.ola.frequency.setValueAtTime(900, t);
+        u.oSeco.gain.setTargetAtTime(.15, t, .02); u.oMoj.gain.setTargetAtTime(2.2, t, .02);
       },
-      soltar() { const yo = rec; if (!yo || yo.n !== n) return; terminar(yo, performance.now() - yo.t0 < 450); } }));   // dos toques seguidos: no pisa nada
+      soltar(ctx, t) { const u = U; if (u) { u.oSeco.gain.setTargetAtTime(1, t, .02); u.oMoj.gain.setTargetAtTime(0, t, .02); } } });
+
+    // ---------- HUECO: silencio total mientras lo tenés; al soltar entra de golpe ----------
+    boton({ id: 'hueco', nombre: 'Hueco', detalle: 'Silencio total mientras lo tenés; al soltar entra de golpe (la cola de NUBE y ATRAPA sigue)', color: GRIS,
+      tocar(ctx, salida, t) { const u = U; if (!u) return false; u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(0, t, .006); },
+      soltar(ctx, t) { const u = U; if (u) { u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(1, t, .004); } } });
 
     // ---------- SOLTAR: apaga de una todo lo que quedó prendido con un toque (cortes, freno, scratch, filtros, eco) ----------
     boton({ id: 'soltar', nombre: 'Soltar', detalle: 'Apaga todo lo de En vivo que quedó prendido', color: GRIS,
@@ -244,21 +204,15 @@ GREENPAD.plugin({
         for (const id of [...activos]) { activos.delete(id); if (typeof gp.apagarBoton === 'function') gp.apagarBoton(id); const f = SOLTAR[id]; if (f) try { f(ctx, t); } catch (e) {} }
       } });
 
-    // ---------- perillas del plugin: MIC (volumen de las voces) y REBOTE (cuánto dura el eco de ATRAPA y de VOZ ECO) ----------
+    // ---------- perilla del plugin: REBOTE (cuánto dura el eco de ATRAPA) ----------
     if (typeof gp.perilla === 'function') {
-      gp.perilla({ id: 'mic', nombre: 'Mic', color: ROJO, valor: .5, cambiar(v) { CFG.mic = v; if (voz && voz.ent) voz.ent.gain.setTargetAtTime(nivelMic(), voz.ent.context.currentTime, .03); } });
-      gp.perilla({ id: 'rebote', nombre: 'Rebote', color: NARANJA, valor: .55, cambiar(v) {
-        CFG.rebote = v;
-        if (U) U.vuelve.gain.setTargetAtTime(rebote(), U.ctx.currentTime, .05);
-        if (U) { const e = ecos.get(U.ctx); if (e) e.fb.gain.setTargetAtTime(rebote() * .85, U.ctx.currentTime, .05); }
-      } });
+      gp.perilla({ id: 'rebote', nombre: 'Rebote', color: NARANJA, valor: .55, cambiar(v) { CFG.rebote = v; if (U) U.vuelve.gain.setTargetAtTime(rebote(), U.ctx.currentTime, .05); } });
     }
     if (typeof gp.ayuda === 'function') gp.ayuda([
-      'Botones sobre toda la mezcla (cortes, freno, scratch, cierra, subida y atrapa): si los mantenés apretados, suenan hasta que los soltás. Si los tocás rápido, quedan prendidos (con un borde blanco) hasta que los volvés a tocar. SOLTAR apaga de una todo lo que quedó prendido.',
+      'Todo es sobre la mezcla que suena. Si mantenés un botón apretado, suena hasta que lo soltás. Si lo tocás rápido, queda prendido (con un borde blanco) hasta que lo volvés a tocar. SOLTAR apaga de una todo lo que quedó prendido.',
       'CORTE 1/8 y 1/16 cortan la música a tiempo. FRENO la frena como un tocadiscos. SCRATCH lleva y trae lo que suena, como un disco con la mano. CIERRA saca los agudos. SUBIDA saca los graves y sube un soplido: soltala en el uno y vuelve todo el peso. ATRAPA deja rebotando lo que suena.',
-      'VOZ, VOZ ECO y ROBOT: mantenelos apretados mientras hablás al micrófono; la voz suena por los parlantes solo mientras los tenés apretados y no se graba. La primera vez el navegador pide permiso para usar el micrófono.',
-      '● GRABAR 1 y 2: un toque empieza a grabar y otro termina (hasta 8 segundos). Lo grabado suena con GRABACIONES 1 y 2 de la consola.',
-      'Perillas: MIC es el volumen de las voces y REBOTE cuánto dura el eco de ATRAPA y de VOZ ECO. BOMBEO, JET y RADIO son efectos sobre toda la mezcla.',
+      'NUBE lava la mezcla en una reverb enorme y al soltar queda la cola. 8 BITS la hace sonar como una consola vieja. OLA es un filtro que va y viene a tiempo. HUECO es silencio total mientras lo tenés: al soltar entra todo de golpe (la cola de NUBE y de ATRAPA sigue sonando).',
+      'Perillas: REBOTE es cuánto dura el eco de ATRAPA. BOMBEO, JET y RADIO son efectos sobre toda la mezcla.',
     ].join('\n'));
 
     // ================= PERILLAS =================
