@@ -6,8 +6,9 @@ Batería (bombo, caja, hi-hat, ride, crash, toms) y percusión de mano (conga, b
   Virtuosity Drums, por Versilian Studios / sfzinstruments. Licencia CC0 (dominio público).
   https://github.com/sfzinstruments/virtuosity_drums
 
-Vibráfono, marimba, glockenspiel, armónica, palmas, pandereta y bombo legüero
+Vibráfono, marimba, glockenspiel, armónica (Hohner Special 20 en Do y en Fa), palmas, pandereta y bombo legüero
   Versilian Community Sample Library (VCSL). Licencia CC0 (dominio público).
+  En vibráfono, marimba, campanita y armónica, las _f_ son las tocadas fuerte y las _p_ las suaves.
   https://github.com/sgossner/VCSL
 
 Guitarras eléctricas (Hofner Club y Gretsch Anniversary: Eléctrica, Jazz, Muteada, Saturada)
