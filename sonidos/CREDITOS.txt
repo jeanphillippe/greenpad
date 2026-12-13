@@ -6,7 +6,7 @@ Batería (bombo, caja, hi-hat, ride, crash, toms) y percusión de mano (conga, b
   Virtuosity Drums, por Versilian Studios / sfzinstruments. Licencia CC0 (dominio público).
   https://github.com/sfzinstruments/virtuosity_drums
 
-Piano de cola, piano vertical, saxo tenor, vibráfono, marimba, glockenspiel, armónica, palmas, pandereta y bombo legüero
+Vibráfono, marimba, glockenspiel, armónica, palmas, pandereta y bombo legüero
   Versilian Community Sample Library (VCSL). Licencia CC0 (dominio público).
   https://github.com/sgossner/VCSL
 
@@ -18,8 +18,26 @@ Contrabajo (pizzicato)
   Meatbass, Karoryfer Lecolds. Licencia CC0.
   https://github.com/sfzinstruments/karoryfer.meatbass
 
-Bajo eléctrico, guitarra acústica, guitarra criolla, órgano, flauta y trompeta
+Bajo eléctrico, guitarra acústica, guitarra criolla y órgano
   tonejs-instruments, Nicholaus P. Brosowsky. Muestras con licencia CC BY 3.0
   (pide nombrar la fuente, por eso este archivo). Las muestras vienen de Karoryfer,
   University of Iowa Electronic Music Studios, VSCO 2 y Freesound.
   https://github.com/nbrosowsky/tonejs-instruments
+
+Saxo (ld_saxo_f_*, ld_saxo_p_*: tenor y, en lo agudo, alto)
+  MTG Solo Saxophones: grabaciones del Music Technology Group (Universitat Pompeu Fabra) en freesound.org,
+  editadas y en loop por kinwie. Licencia CC BY 4.0 (pide nombrar la fuente).
+  https://github.com/sfzinstruments/MTG.SoloSax
+  https://freesound.org/people/MTG/
+
+Trompeta, flauta (ld_trompeta_*, ld_flauta_*) y piano viejo (ch_vertical_f_*, ch_vertical_p_*)
+  VS Chamber Orchestra: Community Edition (VSCO 2 CE), Versilian Studios. Licencia CC0 (dominio público).
+  El piano de pared lo grabó Simon Dalzell (Ivy Audio).
+  https://github.com/sgossner/VSCO-2-CE
+
+Piano de cola (ch_piano_f_*, ch_piano_p_*)
+  Salamander Grand Piano, por Alexander Holm (Yamaha C5). Licencia CC BY 3.0 (pide nombrar la fuente).
+  https://github.com/sfzinstruments/SalamanderGrandPiano
+
+Las grabaciones nuevas se afinaron, se recortaron y se normalizaron; los vientos llevan un tramo empalmado
+para poder sostener la nota. Las _f_ son las tocadas fuerte y las _p_ las suaves.

@@ -1977,7 +1977,7 @@ const OLDV = [
 /* ================= banco de sonidos reales =================
    Muestras grabadas de instrumentos de verdad (carpeta sonidos/). Se bajan solo las que usa el beat,
    se guardan en la caché del service worker y, si todavía no llegaron, suena el sintetizado de PAMPAD. */
-const BANK = {"bd_banda":{"d":[["bd_banda_00.mp3","bd_banda_01.mp3","bd_banda_02.mp3"],["bd_banda_10.mp3","bd_banda_11.mp3","bd_banda_12.mp3"]]},"bd_sala":{"d":[["bd_sala_00.mp3","bd_sala_01.mp3","bd_sala_02.mp3"],["bd_sala_10.mp3","bd_sala_11.mp3","bd_sala_12.mp3"]]},"bd_lofi":{"d":[["bd_lofi_00.mp3","bd_lofi_01.mp3","bd_lofi_02.mp3"],["bd_lofi_10.mp3","bd_lofi_11.mp3","bd_lofi_12.mp3"]]},"sn_banda":{"d":[["sn_banda_00.mp3","sn_banda_01.mp3"],["sn_banda_10.mp3","sn_banda_11.mp3"],["sn_banda_20.mp3","sn_banda_21.mp3"]]},"sn_sala":{"d":[["sn_sala_00.mp3","sn_sala_01.mp3"],["sn_sala_10.mp3","sn_sala_11.mp3"],["sn_sala_20.mp3","sn_sala_21.mp3"]]},"sn_lofi":{"d":[["sn_lofi_00.mp3","sn_lofi_01.mp3"],["sn_lofi_10.mp3","sn_lofi_11.mp3"],["sn_lofi_20.mp3","sn_lofi_21.mp3"]]},"sn_aro":{"d":[["sn_aro_00.mp3","sn_aro_01.mp3"],["sn_aro_10.mp3","sn_aro_11.mp3"]]},"sn_rim":{"d":[["sn_rim_00.mp3","sn_rim_01.mp3"],["sn_rim_10.mp3","sn_rim_11.mp3"]]},"hh_banda":{"d":[["hh_banda_00.mp3","hh_banda_01.mp3","hh_banda_02.mp3"],["hh_banda_10.mp3","hh_banda_11.mp3","hh_banda_12.mp3"]]},"hh_sala":{"d":[["hh_sala_00.mp3","hh_sala_01.mp3","hh_sala_02.mp3"],["hh_sala_10.mp3","hh_sala_11.mp3","hh_sala_12.mp3"]]},"hh_lofi":{"d":[["hh_lofi_00.mp3","hh_lofi_01.mp3","hh_lofi_02.mp3"],["hh_lofi_10.mp3","hh_lofi_11.mp3","hh_lofi_12.mp3"]]},"hh_open":{"d":[["hh_open_00.mp3","hh_open_01.mp3"],["hh_open_10.mp3","hh_open_11.mp3"]]},"hh_half":{"d":[["hh_half_00.mp3","hh_half_01.mp3"],["hh_half_10.mp3","hh_half_11.mp3"]]},"hh_ride":{"d":[["hh_ride_00.mp3","hh_ride_01.mp3"],["hh_ride_10.mp3","hh_ride_11.mp3"]]},"hh_bell":{"d":[["hh_bell_00.mp3","hh_bell_01.mp3"],["hh_bell_10.mp3","hh_bell_11.mp3"]]},"pc_crash":{"d":[["pc_crash_00.mp3","pc_crash_01.mp3"],["pc_crash_10.mp3","pc_crash_11.mp3"]]},"pc_htom":{"d":[["pc_htom_00.mp3","pc_htom_01.mp3"],["pc_htom_10.mp3","pc_htom_11.mp3"]]},"pc_ltom":{"d":[["pc_ltom_00.mp3","pc_ltom_01.mp3"],["pc_ltom_10.mp3","pc_ltom_11.mp3"]]},"pc_conga":{"d":[["pc_conga_00.mp3","pc_conga_01.mp3"],["pc_conga_10.mp3","pc_conga_11.mp3"]]},"pc_bongo":{"d":[["pc_bongo_00.mp3","pc_bongo_01.mp3"],["pc_bongo_10.mp3","pc_bongo_11.mp3"]]},"pc_shaker":{"d":[["pc_shaker_00.mp3","pc_shaker_01.mp3"],["pc_shaker_10.mp3","pc_shaker_11.mp3"]]},"pc_cowbell":{"d":[["pc_cowbell_00.mp3","pc_cowbell_01.mp3"],["pc_cowbell_10.mp3","pc_cowbell_11.mp3"]]},"pc_claves":{"d":[["pc_claves_00.mp3","pc_claves_01.mp3"],["pc_claves_10.mp3","pc_claves_11.mp3"]]},"pc_palmas":{"d":[["pc_palmas_00.mp3","pc_palmas_01.mp3","pc_palmas_02.mp3","pc_palmas_03.mp3"]]},"pc_pandereta":{"d":[["pc_pandereta_00.mp3","pc_pandereta_01.mp3"]]},"bd_leguero":{"d":[["bd_leguero_00.mp3","bd_leguero_01.mp3"],["bd_leguero_10.mp3","bd_leguero_11.mp3"]]},"bs_electrico":{"z":[[28,"bs_electrico_28.mp3"],[31,"bs_electrico_31.mp3"],[34,"bs_electrico_34.mp3"],[37,"bs_electrico_37.mp3"],[40,"bs_electrico_40.mp3"],[43,"bs_electrico_43.mp3"],[46,"bs_electrico_46.mp3"],[49,"bs_electrico_49.mp3"],[52,"bs_electrico_52.mp3"],[55,"bs_electrico_55.mp3"],[58,"bs_electrico_58.mp3"],[61,"bs_electrico_61.mp3"],[64,"bs_electrico_64.mp3"],[67,"bs_electrico_67.mp3"]]},"bs_contrabajo":{"z":[[24,"bs_contrabajo_24.mp3"],[27,"bs_contrabajo_27.mp3"],[30,"bs_contrabajo_30.mp3"],[33,"bs_contrabajo_33.mp3"],[36,"bs_contrabajo_36.mp3"],[39,"bs_contrabajo_39.mp3"],[42,"bs_contrabajo_42.mp3"],[45,"bs_contrabajo_45.mp3"],[48,"bs_contrabajo_48.mp3"],[51,"bs_contrabajo_51.mp3"],[54,"bs_contrabajo_54.mp3"],[57,"bs_contrabajo_57.mp3"],[60,"bs_contrabajo_60.mp3"]]},"gt_electrica":{"z":[[40,"gt_electrica_40.mp3"],[43,"gt_electrica_43.mp3"],[46,"gt_electrica_46.mp3"],[49,"gt_electrica_49.mp3"],[52,"gt_electrica_52.mp3"],[55,"gt_electrica_55.mp3"],[58,"gt_electrica_58.mp3"],[61,"gt_electrica_61.mp3"],[64,"gt_electrica_64.mp3"],[67,"gt_electrica_67.mp3"],[70,"gt_electrica_70.mp3"],[73,"gt_electrica_73.mp3"]]},"gt_jazz":{"z":[[40,"gt_jazz_40.mp3"],[43,"gt_jazz_43.mp3"],[46,"gt_jazz_46.mp3"],[49,"gt_jazz_49.mp3"],[52,"gt_jazz_52.mp3"],[55,"gt_jazz_55.mp3"],[58,"gt_jazz_58.mp3"],[61,"gt_jazz_61.mp3"],[64,"gt_jazz_64.mp3"],[67,"gt_jazz_67.mp3"],[70,"gt_jazz_70.mp3"],[73,"gt_jazz_73.mp3"]]},"gt_muteada":{"z":[[40,"gt_muteada_40.mp3"],[43,"gt_muteada_43.mp3"],[46,"gt_muteada_46.mp3"],[49,"gt_muteada_49.mp3"],[52,"gt_muteada_52.mp3"],[55,"gt_muteada_55.mp3"],[58,"gt_muteada_58.mp3"],[61,"gt_muteada_61.mp3"],[64,"gt_muteada_64.mp3"],[67,"gt_muteada_67.mp3"],[70,"gt_muteada_70.mp3"],[73,"gt_muteada_73.mp3"]]},"gt_acustica":{"z":[[38,"gt_acustica_38.mp3"],[41,"gt_acustica_41.mp3"],[44,"gt_acustica_44.mp3"],[47,"gt_acustica_47.mp3"],[50,"gt_acustica_50.mp3"],[53,"gt_acustica_53.mp3"],[56,"gt_acustica_56.mp3"],[59,"gt_acustica_59.mp3"],[62,"gt_acustica_62.mp3"],[65,"gt_acustica_65.mp3"],[68,"gt_acustica_68.mp3"],[71,"gt_acustica_71.mp3"],[74,"gt_acustica_74.mp3"]]},"gt_criolla":{"z":[[38,"gt_criolla_38.mp3"],[42,"gt_criolla_42.mp3"],[45,"gt_criolla_45.mp3"],[49,"gt_criolla_49.mp3"],[52,"gt_criolla_52.mp3"],[55,"gt_criolla_55.mp3"],[59,"gt_criolla_59.mp3"],[63,"gt_criolla_63.mp3"],[66,"gt_criolla_66.mp3"],[69,"gt_criolla_69.mp3"],[73,"gt_criolla_73.mp3"],[76,"gt_criolla_76.mp3"],[79,"gt_criolla_79.mp3"],[82,"gt_criolla_82.mp3"]]},"ch_piano":{"z":[[48,"ch_piano_48.mp3"],[52,"ch_piano_52.mp3"],[56,"ch_piano_56.mp3"],[60,"ch_piano_60.mp3"],[64,"ch_piano_64.mp3"],[68,"ch_piano_68.mp3"],[72,"ch_piano_72.mp3"],[76,"ch_piano_76.mp3"],[80,"ch_piano_80.mp3"],[83,"ch_piano_83.mp3"],[87,"ch_piano_87.mp3"],[90,"ch_piano_90.mp3"],[93,"ch_piano_93.mp3"],[96,"ch_piano_96.mp3"],[99,"ch_piano_99.mp3"],[102,"ch_piano_102.mp3"]]},"ch_vertical":{"z":[[48,"ch_vertical_48.mp3"],[55,"ch_vertical_55.mp3"],[60,"ch_vertical_60.mp3"],[67,"ch_vertical_67.mp3"],[72,"ch_vertical_72.mp3"],[79,"ch_vertical_79.mp3"],[84,"ch_vertical_84.mp3"],[91,"ch_vertical_91.mp3"],[96,"ch_vertical_96.mp3"]]},"ch_organo":{"z":[[36,"ch_organo_36.mp3"],[39,"ch_organo_39.mp3"],[42,"ch_organo_42.mp3"],[45,"ch_organo_45.mp3"],[48,"ch_organo_48.mp3"],[51,"ch_organo_51.mp3"],[54,"ch_organo_54.mp3"],[57,"ch_organo_57.mp3"],[60,"ch_organo_60.mp3"],[63,"ch_organo_63.mp3"],[66,"ch_organo_66.mp3"],[69,"ch_organo_69.mp3"],[72,"ch_organo_72.mp3"],[75,"ch_organo_75.mp3"],[78,"ch_organo_78.mp3"],[81,"ch_organo_81.mp3"],[84,"ch_organo_84.mp3"]]},"ld_saxo":{"z":[[44,"ld_saxo_44.mp3"],[46,"ld_saxo_46.mp3"],[48,"ld_saxo_48.mp3"],[50,"ld_saxo_50.mp3"],[52,"ld_saxo_52.mp3"],[54,"ld_saxo_54.mp3"],[56,"ld_saxo_56.mp3"],[58,"ld_saxo_58.mp3"],[60,"ld_saxo_60.mp3"],[62,"ld_saxo_62.mp3"],[64,"ld_saxo_64.mp3"],[66,"ld_saxo_66.mp3"],[68,"ld_saxo_68.mp3"],[70,"ld_saxo_70.mp3"],[72,"ld_saxo_72.mp3"],[74,"ld_saxo_74.mp3"],[76,"ld_saxo_76.mp3"],[78,"ld_saxo_78.mp3"],[80,"ld_saxo_80.mp3"],[82,"ld_saxo_82.mp3"],[84,"ld_saxo_84.mp3"],[86,"ld_saxo_86.mp3"],[88,"ld_saxo_88.mp3"]]},"ld_vibrafono":{"z":[[53,"ld_vibrafono_53.mp3"],[57,"ld_vibrafono_57.mp3"],[60,"ld_vibrafono_60.mp3"],[64,"ld_vibrafono_64.mp3"],[67,"ld_vibrafono_67.mp3"],[71,"ld_vibrafono_71.mp3"],[74,"ld_vibrafono_74.mp3"],[77,"ld_vibrafono_77.mp3"],[81,"ld_vibrafono_81.mp3"],[84,"ld_vibrafono_84.mp3"],[88,"ld_vibrafono_88.mp3"]]},"ld_marimba":{"z":[[41,"ld_marimba_41.mp3"],[48,"ld_marimba_48.mp3"],[55,"ld_marimba_55.mp3"],[59,"ld_marimba_59.mp3"],[65,"ld_marimba_65.mp3"],[72,"ld_marimba_72.mp3"],[79,"ld_marimba_79.mp3"],[83,"ld_marimba_83.mp3"],[89,"ld_marimba_89.mp3"],[96,"ld_marimba_96.mp3"]]},"ld_flauta":{"z":[[60,"ld_flauta_60.mp3"],[64,"ld_flauta_64.mp3"],[69,"ld_flauta_69.mp3"],[72,"ld_flauta_72.mp3"],[76,"ld_flauta_76.mp3"],[81,"ld_flauta_81.mp3"],[84,"ld_flauta_84.mp3"],[88,"ld_flauta_88.mp3"]]},"ld_trompeta":{"z":[[53,"ld_trompeta_53.mp3"],[57,"ld_trompeta_57.mp3"],[60,"ld_trompeta_60.mp3"],[63,"ld_trompeta_63.mp3"],[65,"ld_trompeta_65.mp3"],[67,"ld_trompeta_67.mp3"],[70,"ld_trompeta_70.mp3"],[74,"ld_trompeta_74.mp3"],[77,"ld_trompeta_77.mp3"],[81,"ld_trompeta_81.mp3"],[84,"ld_trompeta_84.mp3"]]},"ld_campanita":{"z":[[79,"ld_campanita_79.mp3"],[84,"ld_campanita_84.mp3"],[91,"ld_campanita_91.mp3"],[96,"ld_campanita_96.mp3"],[103,"ld_campanita_103.mp3"],[108,"ld_campanita_108.mp3"]]},"ld_armonica":{"z":[[60,"ld_armonica_60.mp3"],[64,"ld_armonica_64.mp3"],[72,"ld_armonica_72.mp3"],[76,"ld_armonica_76.mp3"],[79,"ld_armonica_79.mp3"],[84,"ld_armonica_84.mp3"],[88,"ld_armonica_88.mp3"],[91,"ld_armonica_91.mp3"],[96,"ld_armonica_96.mp3"]]}};
+const BANK = {"bd_banda":{"d":[["bd_banda_00.mp3","bd_banda_01.mp3","bd_banda_02.mp3"],["bd_banda_10.mp3","bd_banda_11.mp3","bd_banda_12.mp3"]]},"bd_sala":{"d":[["bd_sala_00.mp3","bd_sala_01.mp3","bd_sala_02.mp3"],["bd_sala_10.mp3","bd_sala_11.mp3","bd_sala_12.mp3"]]},"bd_lofi":{"d":[["bd_lofi_00.mp3","bd_lofi_01.mp3","bd_lofi_02.mp3"],["bd_lofi_10.mp3","bd_lofi_11.mp3","bd_lofi_12.mp3"]]},"sn_banda":{"d":[["sn_banda_00.mp3","sn_banda_01.mp3"],["sn_banda_10.mp3","sn_banda_11.mp3"],["sn_banda_20.mp3","sn_banda_21.mp3"]]},"sn_sala":{"d":[["sn_sala_00.mp3","sn_sala_01.mp3"],["sn_sala_10.mp3","sn_sala_11.mp3"],["sn_sala_20.mp3","sn_sala_21.mp3"]]},"sn_lofi":{"d":[["sn_lofi_00.mp3","sn_lofi_01.mp3"],["sn_lofi_10.mp3","sn_lofi_11.mp3"],["sn_lofi_20.mp3","sn_lofi_21.mp3"]]},"sn_aro":{"d":[["sn_aro_00.mp3","sn_aro_01.mp3"],["sn_aro_10.mp3","sn_aro_11.mp3"]]},"sn_rim":{"d":[["sn_rim_00.mp3","sn_rim_01.mp3"],["sn_rim_10.mp3","sn_rim_11.mp3"]]},"hh_banda":{"d":[["hh_banda_00.mp3","hh_banda_01.mp3","hh_banda_02.mp3"],["hh_banda_10.mp3","hh_banda_11.mp3","hh_banda_12.mp3"]]},"hh_sala":{"d":[["hh_sala_00.mp3","hh_sala_01.mp3","hh_sala_02.mp3"],["hh_sala_10.mp3","hh_sala_11.mp3","hh_sala_12.mp3"]]},"hh_lofi":{"d":[["hh_lofi_00.mp3","hh_lofi_01.mp3","hh_lofi_02.mp3"],["hh_lofi_10.mp3","hh_lofi_11.mp3","hh_lofi_12.mp3"]]},"hh_open":{"d":[["hh_open_00.mp3","hh_open_01.mp3"],["hh_open_10.mp3","hh_open_11.mp3"]]},"hh_half":{"d":[["hh_half_00.mp3","hh_half_01.mp3"],["hh_half_10.mp3","hh_half_11.mp3"]]},"hh_ride":{"d":[["hh_ride_00.mp3","hh_ride_01.mp3"],["hh_ride_10.mp3","hh_ride_11.mp3"]]},"hh_bell":{"d":[["hh_bell_00.mp3","hh_bell_01.mp3"],["hh_bell_10.mp3","hh_bell_11.mp3"]]},"pc_crash":{"d":[["pc_crash_00.mp3","pc_crash_01.mp3"],["pc_crash_10.mp3","pc_crash_11.mp3"]]},"pc_htom":{"d":[["pc_htom_00.mp3","pc_htom_01.mp3"],["pc_htom_10.mp3","pc_htom_11.mp3"]]},"pc_ltom":{"d":[["pc_ltom_00.mp3","pc_ltom_01.mp3"],["pc_ltom_10.mp3","pc_ltom_11.mp3"]]},"pc_conga":{"d":[["pc_conga_00.mp3","pc_conga_01.mp3"],["pc_conga_10.mp3","pc_conga_11.mp3"]]},"pc_bongo":{"d":[["pc_bongo_00.mp3","pc_bongo_01.mp3"],["pc_bongo_10.mp3","pc_bongo_11.mp3"]]},"pc_shaker":{"d":[["pc_shaker_00.mp3","pc_shaker_01.mp3"],["pc_shaker_10.mp3","pc_shaker_11.mp3"]]},"pc_cowbell":{"d":[["pc_cowbell_00.mp3","pc_cowbell_01.mp3"],["pc_cowbell_10.mp3","pc_cowbell_11.mp3"]]},"pc_claves":{"d":[["pc_claves_00.mp3","pc_claves_01.mp3"],["pc_claves_10.mp3","pc_claves_11.mp3"]]},"pc_palmas":{"d":[["pc_palmas_00.mp3","pc_palmas_01.mp3","pc_palmas_02.mp3","pc_palmas_03.mp3"]]},"pc_pandereta":{"d":[["pc_pandereta_00.mp3","pc_pandereta_01.mp3"]]},"bd_leguero":{"d":[["bd_leguero_00.mp3","bd_leguero_01.mp3"],["bd_leguero_10.mp3","bd_leguero_11.mp3"]]},"bs_electrico":{"z":[[28,"bs_electrico_28.mp3"],[31,"bs_electrico_31.mp3"],[34,"bs_electrico_34.mp3"],[37,"bs_electrico_37.mp3"],[40,"bs_electrico_40.mp3"],[43,"bs_electrico_43.mp3"],[46,"bs_electrico_46.mp3"],[49,"bs_electrico_49.mp3"],[52,"bs_electrico_52.mp3"],[55,"bs_electrico_55.mp3"],[58,"bs_electrico_58.mp3"],[61,"bs_electrico_61.mp3"],[64,"bs_electrico_64.mp3"],[67,"bs_electrico_67.mp3"]]},"bs_contrabajo":{"z":[[24,"bs_contrabajo_24.mp3"],[27,"bs_contrabajo_27.mp3"],[30,"bs_contrabajo_30.mp3"],[33,"bs_contrabajo_33.mp3"],[36,"bs_contrabajo_36.mp3"],[39,"bs_contrabajo_39.mp3"],[42,"bs_contrabajo_42.mp3"],[45,"bs_contrabajo_45.mp3"],[48,"bs_contrabajo_48.mp3"],[51,"bs_contrabajo_51.mp3"],[54,"bs_contrabajo_54.mp3"],[57,"bs_contrabajo_57.mp3"],[60,"bs_contrabajo_60.mp3"]]},"gt_electrica":{"z":[[40,"gt_electrica_40.mp3"],[43,"gt_electrica_43.mp3"],[46,"gt_electrica_46.mp3"],[49,"gt_electrica_49.mp3"],[52,"gt_electrica_52.mp3"],[55,"gt_electrica_55.mp3"],[58,"gt_electrica_58.mp3"],[61,"gt_electrica_61.mp3"],[64,"gt_electrica_64.mp3"],[67,"gt_electrica_67.mp3"],[70,"gt_electrica_70.mp3"],[73,"gt_electrica_73.mp3"]]},"gt_jazz":{"z":[[40,"gt_jazz_40.mp3"],[43,"gt_jazz_43.mp3"],[46,"gt_jazz_46.mp3"],[49,"gt_jazz_49.mp3"],[52,"gt_jazz_52.mp3"],[55,"gt_jazz_55.mp3"],[58,"gt_jazz_58.mp3"],[61,"gt_jazz_61.mp3"],[64,"gt_jazz_64.mp3"],[67,"gt_jazz_67.mp3"],[70,"gt_jazz_70.mp3"],[73,"gt_jazz_73.mp3"]]},"gt_muteada":{"z":[[40,"gt_muteada_40.mp3"],[43,"gt_muteada_43.mp3"],[46,"gt_muteada_46.mp3"],[49,"gt_muteada_49.mp3"],[52,"gt_muteada_52.mp3"],[55,"gt_muteada_55.mp3"],[58,"gt_muteada_58.mp3"],[61,"gt_muteada_61.mp3"],[64,"gt_muteada_64.mp3"],[67,"gt_muteada_67.mp3"],[70,"gt_muteada_70.mp3"],[73,"gt_muteada_73.mp3"]]},"gt_acustica":{"z":[[38,"gt_acustica_38.mp3"],[41,"gt_acustica_41.mp3"],[44,"gt_acustica_44.mp3"],[47,"gt_acustica_47.mp3"],[50,"gt_acustica_50.mp3"],[53,"gt_acustica_53.mp3"],[56,"gt_acustica_56.mp3"],[59,"gt_acustica_59.mp3"],[62,"gt_acustica_62.mp3"],[65,"gt_acustica_65.mp3"],[68,"gt_acustica_68.mp3"],[71,"gt_acustica_71.mp3"],[74,"gt_acustica_74.mp3"]]},"gt_criolla":{"z":[[38,"gt_criolla_38.mp3"],[42,"gt_criolla_42.mp3"],[45,"gt_criolla_45.mp3"],[49,"gt_criolla_49.mp3"],[52,"gt_criolla_52.mp3"],[55,"gt_criolla_55.mp3"],[59,"gt_criolla_59.mp3"],[63,"gt_criolla_63.mp3"],[66,"gt_criolla_66.mp3"],[69,"gt_criolla_69.mp3"],[73,"gt_criolla_73.mp3"],[76,"gt_criolla_76.mp3"],[79,"gt_criolla_79.mp3"],[82,"gt_criolla_82.mp3"]]},"ch_piano":{"z":[[33,"ch_piano_f_33.mp3"],[36,"ch_piano_f_36.mp3"],[39,"ch_piano_f_39.mp3"],[42,"ch_piano_f_42.mp3"],[45,"ch_piano_f_45.mp3"],[48,"ch_piano_f_48.mp3"],[51,"ch_piano_f_51.mp3"],[54,"ch_piano_f_54.mp3"],[57,"ch_piano_f_57.mp3"],[60,"ch_piano_f_60.mp3"],[63,"ch_piano_f_63.mp3"],[66,"ch_piano_f_66.mp3"],[69,"ch_piano_f_69.mp3"],[72,"ch_piano_f_72.mp3"],[75,"ch_piano_f_75.mp3"],[78,"ch_piano_f_78.mp3"],[81,"ch_piano_f_81.mp3"],[84,"ch_piano_f_84.mp3"],[87,"ch_piano_f_87.mp3"],[90,"ch_piano_f_90.mp3"]],"zp":[[33,"ch_piano_p_33.mp3"],[36,"ch_piano_p_36.mp3"],[39,"ch_piano_p_39.mp3"],[42,"ch_piano_p_42.mp3"],[45,"ch_piano_p_45.mp3"],[48,"ch_piano_p_48.mp3"],[51,"ch_piano_p_51.mp3"],[54,"ch_piano_p_54.mp3"],[57,"ch_piano_p_57.mp3"],[60,"ch_piano_p_60.mp3"],[63,"ch_piano_p_63.mp3"],[66,"ch_piano_p_66.mp3"],[69,"ch_piano_p_69.mp3"],[72,"ch_piano_p_72.mp3"],[75,"ch_piano_p_75.mp3"],[78,"ch_piano_p_78.mp3"],[81,"ch_piano_p_81.mp3"],[84,"ch_piano_p_84.mp3"],[87,"ch_piano_p_87.mp3"],[90,"ch_piano_p_90.mp3"]]},"ch_vertical":{"z":[[37,"ch_vertical_f_37.mp3"],[41,"ch_vertical_f_41.mp3"],[45,"ch_vertical_f_45.mp3"],[49,"ch_vertical_f_49.mp3"],[53,"ch_vertical_f_53.mp3"],[57,"ch_vertical_f_57.mp3"],[61,"ch_vertical_f_61.mp3"],[65,"ch_vertical_f_65.mp3"],[69,"ch_vertical_f_69.mp3"],[73,"ch_vertical_f_73.mp3"],[77,"ch_vertical_f_77.mp3"],[81,"ch_vertical_f_81.mp3"],[85,"ch_vertical_f_85.mp3"],[89,"ch_vertical_f_89.mp3"]],"zp":[[37,"ch_vertical_p_37.mp3"],[41,"ch_vertical_p_41.mp3"],[45,"ch_vertical_p_45.mp3"],[49,"ch_vertical_p_49.mp3"],[53,"ch_vertical_p_53.mp3"],[57,"ch_vertical_p_57.mp3"],[61,"ch_vertical_p_61.mp3"],[65,"ch_vertical_p_65.mp3"],[69,"ch_vertical_p_69.mp3"],[73,"ch_vertical_p_73.mp3"],[77,"ch_vertical_p_77.mp3"],[81,"ch_vertical_p_81.mp3"],[85,"ch_vertical_p_85.mp3"],[89,"ch_vertical_p_89.mp3"]]},"ld_saxo":{"z":[[44.12,"ld_saxo_f_44.mp3",1.0,2.6],[45.08,"ld_saxo_f_45.mp3",1.0,2.6],[46.08,"ld_saxo_f_46.mp3",1.0,2.6],[47.13,"ld_saxo_f_47.mp3",1.0,2.6],[48.07,"ld_saxo_f_48.mp3",1.0,2.6],[48.97,"ld_saxo_f_49.mp3",1.0,2.6],[50.07,"ld_saxo_f_50.mp3",1.0,2.6],[51.09,"ld_saxo_f_51.mp3",1.0,2.6],[52.14,"ld_saxo_f_52.mp3",1.0,2.6],[53.2,"ld_saxo_f_53.mp3",1.0,2.6],[54.15,"ld_saxo_f_54.mp3",1.0,2.6],[55.15,"ld_saxo_f_55.mp3",1.0,2.6],[56.12,"ld_saxo_f_56.mp3",1.0,2.6],[57.07,"ld_saxo_f_57.mp3",1.0,2.6],[58.19,"ld_saxo_f_58.mp3",1.0,2.6],[59.18,"ld_saxo_f_59.mp3",1.0,2.6],[60.12,"ld_saxo_f_60.mp3",1.0,2.6],[61.09,"ld_saxo_f_61.mp3",1.0,2.6],[62.18,"ld_saxo_f_62.mp3",1.0,2.6],[63.12,"ld_saxo_f_63.mp3",1.0,2.6],[64.1,"ld_saxo_f_64.mp3",1.0,2.6],[65.22,"ld_saxo_f_65.mp3",1.0,2.6],[66.17,"ld_saxo_f_66.mp3",1.0,2.6],[67.23,"ld_saxo_f_67.mp3",1.0,2.6],[68.13,"ld_saxo_f_68.mp3",1.0,2.6],[69.04,"ld_saxo_f_69.mp3",1.0,2.6],[70.09,"ld_saxo_f_70.mp3",1.0,2.6],[71.16,"ld_saxo_f_71.mp3",1.0,2.6],[72.19,"ld_saxo_f_72.mp3",1.0,2.6],[73.23,"ld_saxo_f_73.mp3",1.0,2.6],[74.23,"ld_saxo_f_74.mp3",1.0,2.6],[75.26,"ld_saxo_f_75.mp3",1.0,2.6],[76.4,"ld_saxo_f_76.mp3",1.0,2.6],[77.32,"ld_saxo_f_77.mp3",1.0,2.6],[78.33,"ld_saxo_f_78.mp3",1.0,2.6],[79.34,"ld_saxo_f_79.mp3",1.0,2.6],[80.25,"ld_saxo_f_80.mp3",1.0,2.6],[81.22,"ld_saxo_f_81.mp3",1.0,2.6]],"zp":[[44.15,"ld_saxo_p_44.mp3",1.0,2.6],[45.13,"ld_saxo_p_45.mp3",1.0,2.6],[46.13,"ld_saxo_p_46.mp3",1.0,2.6],[47.16,"ld_saxo_p_47.mp3",1.0,2.6],[48.09,"ld_saxo_p_48.mp3",1.0,2.6],[48.98,"ld_saxo_p_49.mp3",1.0,2.6],[50.07,"ld_saxo_p_50.mp3",1.0,2.6],[51.11,"ld_saxo_p_51.mp3",1.0,2.6],[52.14,"ld_saxo_p_52.mp3",1.0,2.6],[53.17,"ld_saxo_p_53.mp3",1.0,2.6],[54.13,"ld_saxo_p_54.mp3",1.0,2.6],[55.15,"ld_saxo_p_55.mp3",1.0,2.6],[56.1,"ld_saxo_p_56.mp3",1.0,2.6],[57.1,"ld_saxo_p_57.mp3",1.0,2.6],[58.17,"ld_saxo_p_58.mp3",1.0,2.6],[59.1,"ld_saxo_p_59.mp3",1.0,2.6],[60.15,"ld_saxo_p_60.mp3",1.0,2.6],[61.07,"ld_saxo_p_61.mp3",1.0,2.6],[62.15,"ld_saxo_p_62.mp3",1.0,2.6],[63.17,"ld_saxo_p_63.mp3",1.0,2.6],[64.17,"ld_saxo_p_64.mp3",1.0,2.6],[65.2,"ld_saxo_p_65.mp3",1.0,2.6],[66.18,"ld_saxo_p_66.mp3",1.0,2.6],[67.21,"ld_saxo_p_67.mp3",1.0,2.6],[68.17,"ld_saxo_p_68.mp3",1.0,2.6],[69.12,"ld_saxo_p_69.mp3",1.0,2.6],[70.12,"ld_saxo_p_70.mp3",1.0,2.6],[71.2,"ld_saxo_p_71.mp3",1.0,2.6],[72.1,"ld_saxo_p_72.mp3",1.0,2.6],[73.14,"ld_saxo_p_73.mp3",1.0,2.6],[74.12,"ld_saxo_p_74.mp3",1.0,2.6],[75.16,"ld_saxo_p_75.mp3",1.0,2.6],[76.25,"ld_saxo_p_76.mp3",1.0,2.6],[77.24,"ld_saxo_p_77.mp3",1.0,2.6],[78.22,"ld_saxo_p_78.mp3",1.0,2.6],[79.27,"ld_saxo_p_79.mp3",1.0,2.6],[80.22,"ld_saxo_p_80.mp3",1.0,2.6],[81.2,"ld_saxo_p_81.mp3",1.0,2.6]]},"ld_vibrafono":{"z":[[53,"ld_vibrafono_53.mp3"],[57,"ld_vibrafono_57.mp3"],[60,"ld_vibrafono_60.mp3"],[64,"ld_vibrafono_64.mp3"],[67,"ld_vibrafono_67.mp3"],[71,"ld_vibrafono_71.mp3"],[74,"ld_vibrafono_74.mp3"],[77,"ld_vibrafono_77.mp3"],[81,"ld_vibrafono_81.mp3"],[84,"ld_vibrafono_84.mp3"],[88,"ld_vibrafono_88.mp3"]]},"ld_marimba":{"z":[[41,"ld_marimba_41.mp3"],[48,"ld_marimba_48.mp3"],[55,"ld_marimba_55.mp3"],[59,"ld_marimba_59.mp3"],[65,"ld_marimba_65.mp3"],[72,"ld_marimba_72.mp3"],[79,"ld_marimba_79.mp3"],[83,"ld_marimba_83.mp3"],[89,"ld_marimba_89.mp3"],[96,"ld_marimba_96.mp3"]]},"ld_flauta":{"z":[[59.98,"ld_flauta_f_60.mp3",1.0,2.6],[64.0,"ld_flauta_f_64.mp3",1.0,2.6],[69.0,"ld_flauta_f_69.mp3",1.0,2.6],[72.0,"ld_flauta_f_72.mp3",1.0,2.6],[76.0,"ld_flauta_f_76.mp3",1.0,2.6],[81.0,"ld_flauta_f_81.mp3",1.0,2.6],[84.0,"ld_flauta_f_84.mp3",1.0,2.6],[88.0,"ld_flauta_f_88.mp3",1.0,2.6],[93.01,"ld_flauta_f_93.mp3",1.0,2.6],[96.02,"ld_flauta_f_96.mp3",1.0,2.6]]},"ld_trompeta":{"z":[[52.96,"ld_trompeta_f_53.mp3",1.0,2.6],[56.97,"ld_trompeta_f_57.mp3",1.0,2.6],[59.99,"ld_trompeta_f_60.mp3",1.0,2.6],[63.01,"ld_trompeta_f_63.mp3",1.0,2.6],[67.06,"ld_trompeta_f_67.mp3",1.0,2.6],[70.05,"ld_trompeta_f_70.mp3",1.0,2.6],[74.08,"ld_trompeta_f_74.mp3",1.0,2.6],[76.99,"ld_trompeta_f_77.mp3",1.0,2.6],[81.07,"ld_trompeta_f_81.mp3",1.0,2.6],[84.01,"ld_trompeta_f_84.mp3",1.0,2.6]],"zp":[[53.01,"ld_trompeta_p_53.mp3",1.0,2.6],[57.0,"ld_trompeta_p_57.mp3",1.0,2.6],[59.98,"ld_trompeta_p_60.mp3",1.0,2.6],[63.01,"ld_trompeta_p_63.mp3",1.0,2.6],[67.08,"ld_trompeta_p_67.mp3",1.0,2.6],[70.08,"ld_trompeta_p_70.mp3",1.0,2.6],[73.99,"ld_trompeta_p_74.mp3",1.0,2.6],[77.07,"ld_trompeta_p_77.mp3",1.0,2.6],[80.95,"ld_trompeta_p_81.mp3",1.0,2.6],[84.01,"ld_trompeta_p_84.mp3",1.0,2.6]]},"ld_campanita":{"z":[[79,"ld_campanita_79.mp3"],[84,"ld_campanita_84.mp3"],[91,"ld_campanita_91.mp3"],[96,"ld_campanita_96.mp3"],[103,"ld_campanita_103.mp3"],[108,"ld_campanita_108.mp3"]]},"ld_armonica":{"z":[[60,"ld_armonica_60.mp3"],[64,"ld_armonica_64.mp3"],[72,"ld_armonica_72.mp3"],[76,"ld_armonica_76.mp3"],[79,"ld_armonica_79.mp3"],[84,"ld_armonica_84.mp3"],[88,"ld_armonica_88.mp3"],[91,"ld_armonica_91.mp3"],[96,"ld_armonica_96.mp3"]]},"ch_organo":{"z":[[36,"ch_organo_36.mp3"],[39,"ch_organo_39.mp3"],[42,"ch_organo_42.mp3"],[45,"ch_organo_45.mp3"],[48,"ch_organo_48.mp3"],[51,"ch_organo_51.mp3"],[54,"ch_organo_54.mp3"],[57,"ch_organo_57.mp3"],[60,"ch_organo_60.mp3"],[63,"ch_organo_63.mp3"],[66,"ch_organo_66.mp3"],[69,"ch_organo_69.mp3"],[72,"ch_organo_72.mp3"],[75,"ch_organo_75.mp3"],[78,"ch_organo_78.mp3"],[81,"ch_organo_81.mp3"],[84,"ch_organo_84.mp3"]]}};
 const BANK_URL = 'sonidos/';
 const BK = new Map();
 function decodeAB(c, ab) { return new Promise((res, rej) => { try { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); }
@@ -1986,27 +1986,50 @@ function trimLead(c, b) { // el mp3 trae unos milisegundos de silencio al princi
   for (let i = 0; i < n; i++) { const a = Math.abs(d[i]); if (a > mx) mx = a; }
   const th = mx * .004; let i0 = 0; while (i0 < n && Math.abs(d[i0]) < th) i0++;
   i0 = Math.max(0, i0 - 6); if (i0 < 16) return b;
-  const o = c.createBuffer(1, d.length - i0, b.sampleRate); o.getChannelData(0).set(d.subarray(i0)); return o;
+  const o = c.createBuffer(b.numberOfChannels, d.length - i0, b.sampleRate); // los pianos vienen en estéreo
+  for (let k = 0; k < b.numberOfChannels; k++) o.getChannelData(k).set(b.getChannelData(k).subarray(i0));
+  o.__cut = i0 / b.sampleRate; return o;
 }
+// archivos de cada instrumento: golpes (d) o notas (z), y en algunos una segunda grabación tocada más suave (zp)
+const bankFiles = (sp) => sp.d ? sp.d.flat() : [...sp.z, ...(sp.zp || [])].map(z => z[1]);
 function bankFetch(key) {
   let e = BK.get(key); if (e) return e;
   const spec = BANK[key]; if (!spec) return null;
   e = { st: 1, d: null, z: null, dec: false }; BK.set(key, e);
   e.done = new Promise(r => { e.fin = r; });
-  const files = spec.d ? spec.d.flat() : spec.z.map(z => z[1]);
-  e.raw = Promise.all(files.map(f => fetch(BANK_URL + f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
-  e.raw.catch(() => { e.st = 3; e.fin(); });
+  const files = bankFiles(spec);
+  // cada archivo se reintenta un par de veces; si igual falta alguno, el instrumento suena con los que llegaron
+  // (antes, un solo archivo que no bajaba dejaba todo el instrumento en su versión sintetizada)
+  const get = (f, n) => fetch(BANK_URL + f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })
+    .catch(() => n > 0 ? new Promise(r => setTimeout(r, 800)).then(() => get(f, n - 1)) : null);
+  e.raw = Promise.all(files.map(f => get(f, 2)));
   if (AU.ctx) bankDecode(key, e);
   return e;
 }
 function bankDecode(key, e) {
   if (e.dec || !AU.ctx || e.st === 3) return; e.dec = true;
   const c = AU.ctx, spec = BANK[key];
-  e.raw.then(abs => Promise.all(abs.map(ab => decodeAB(c, ab.slice(0)).then(b => trimLead(c, b)))))
-    .then(bufs => { let k = 0; if (spec.d) e.d = spec.d.map(L => L.map(() => bufs[k++])); else e.z = spec.z.map(([m]) => ({ m, b: bufs[k++] })); e.st = 2; e.fin(); })
-    .catch(() => { e.st = 3; e.fin(); });
+  e.raw.then(abs => Promise.all(abs.map(ab => ab ? decodeAB(c, ab.slice(0)).then(b => trimLead(c, b)).catch(() => null) : null)))
+    .then(bufs => {
+      let k = 0;
+      // cada nota: su altura real (m), la grabación y, en los vientos, dónde empieza y termina la parte que se repite al sostener
+      const zs = (L) => L.map(([m, , la, lb]) => { const b = bufs[k++]; if (!b) return null; const cut = b.__cut || 0; return { m, b, la: la == null ? null : Math.max(0, la - cut), lb: lb == null ? null : lb - cut }; }).filter(Boolean);
+      if (spec.d) {
+        e.d = spec.d.map(L => L.map(() => bufs[k++]).filter(Boolean));
+        const ok = e.d.find(L => L.length); if (!ok) throw new Error(key); e.d = e.d.map(L => L.length ? L : ok);
+      } else {
+        e.z = zs(spec.z); e.zp = spec.zp ? zs(spec.zp) : null;
+        if (!e.z.length) e.z = e.zp || []; if (!e.z.length) throw new Error(key); if (e.zp && !e.zp.length) e.zp = null;
+      }
+      e.st = 2; e.fin();
+    })
+    .catch(() => { e.st = 3; e.ft = Date.now(); e.fin(); });
 }
-function bankGet(key) { const e = bankFetch(key); if (!e) return null; if (e.st === 1 && AU.ctx) bankDecode(key, e); return e.st === 2 ? e : null; }
+function bankGet(key) {
+  let e = bankFetch(key); if (!e) return null;
+  if (e.st === 3 && e.ft && Date.now() - e.ft > 20000 && navigator.onLine !== false) { BK.delete(key); e = bankFetch(key); } // no llegó: se vuelve a intentar más tarde
+  if (e.st === 1 && AU.ctx) bankDecode(key, e); return e.st === 2 ? e : null;
+}
 function bankKeysInUse(all) {
   const ks = new Set();
   for (let p = 0; p < NP; p++) {
@@ -2036,54 +2059,80 @@ function smpHit(c, o, t, v, key, g = 1) {
   s.connect(gn); gn.connect(o); s.start(t);
   return gn;
 }
-function zoneOf(e, m) { let best = e.z[0], bd = 1e9; for (const z of e.z) { const d = Math.abs(z.m - m) + (z.m > m ? .1 : 0); if (d < bd) { bd = d; best = z; } } return best; }
+const zoneIn = (L, m) => { let best = L[0], bd = 1e9; for (const z of L) { const d = Math.abs(z.m - m) + (z.m > m ? .1 : 0); if (d < bd) { bd = d; best = z; } } return best; };
+function zoneOf(e, m) { return zoneIn(e.z, m); }
 const midiF = (f) => 69 + 12 * Math.log2(f / 440);
-// una nota de un instrumento grabado: la muestra más cercana, afinada a la altura pedida
-function smpNote(c, o, t, v, key, f, dur, op = {}) {
+const LEG = new Map(); // vientos: la última nota de cada uno (un saxo toca una nota por vez, y así se ligan)
+// una nota de un instrumento grabado: la muestra más cercana, afinada a la altura pedida.
+// vel: la fuerza con que se tocó (sin el volumen del track). Donde hay dos grabaciones (suave y fuerte) elige cuál:
+// cerca del medio, al azar, como un músico que nunca toca dos notas exactamente igual
+function smpNote(c, o, t, v, key, f, dur, op = {}, vel) {
   const e = bankGet(key); if (!e) return null;
-  const m = midiF(f * PF) + (op.oct || 0), z = zoneOf(e, m);
+  const m = midiF(f * PF) + (op.oct || 0), vv = Math.min(1.15, v), sp = op.sopla;
+  const vl = Math.min(1.15, vel == null ? v : vel);
+  const z = zoneIn(e.zp && Math.random() >= clamp((vl - .8) / .2, 0, 1) ? e.zp : e.z, m);
+  // vientos: si la nota anterior todavía suena, se corta justo acá. Si terminaba justo donde empieza esta, se ligan:
+  // sin golpe de lengua y con la altura que llega desde la nota anterior, como cuando el músico no corta el aire
+  let leg = false, dm = null;
+  if (sp) {
+    const p = LEG.get(key);
+    if (p && p.c === c && p.t < t - .03 && p.he > t - Math.max(.05, (p.he - p.t) * .4)) {
+      dm = m - p.m; leg = Math.abs(dm) > .5 && Math.abs(dm) < 13; if (!leg) dm = null;
+      if (p.he > t) try { p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, leg ? .02 : .012); } catch {}
+    }
+  }
   const s = c.createBufferSource(); s.buffer = z.b;
   const rate = Math.pow(2, (m - z.m) / 12 + (Math.random() - .5) * (op.det == null ? 6 : op.det) / 1200);
   s.playbackRate.value = rate;
   let node = s;
-  const vv = Math.min(1.15, v);
-  if (op.lp !== 0) { // más fuerte = más brillante, como en un instrumento de verdad
-    const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = .4;
-    fl.frequency.value = Math.min(18000, (op.lp || 14000) * (.35 + .65 * vv * vv)); node.connect(fl); node = fl;
+  if (op.lp !== 0) { // más fuerte = más brillante (lpk: cuánto; donde hay grabación suave y fuerte, el color ya viene de ahí)
+    const fl = c.createBiquadFilter(), lk = op.lpk == null ? .65 : op.lpk; fl.type = 'lowpass'; fl.Q.value = .4;
+    fl.frequency.value = Math.min(18000, (op.lp || 14000) * (1 - lk + lk * vv * vv)); node.connect(fl); node = fl;
   }
-  const g = c.createGain(), pk = Math.max(.0002, (op.g || 1) * vv), att = op.att || .002, sp = op.sopla;
+  const g = c.createGain(), pk = Math.max(.0002, (op.g || 1) * vv), att = leg ? .03 : (op.att || .002);
   g.gain.setValueAtTime(0, t);
-  if (sp) { g.gain.linearRampToValueAtTime(pk * 1.08, t + att); g.gain.setTargetAtTime(pk * .86, t + att, .09); } // vientos: entran con un acento y se asientan
+  if (sp && !leg) { g.gain.linearRampToValueAtTime(pk * 1.06, t + att); g.gain.setTargetAtTime(pk * .9, t + att, .1); } // entra con un acento y se asienta
   else g.gain.linearRampToValueAtTime(pk, t + att);
-  const len = z.b.duration / rate;
-  let hold = op.sus ? dur : dur + (op.ring == null ? .1 : op.ring);
+  const off = leg ? Math.min(op.legOff || .07, z.b.duration * .3) : (op.off || 0); // ligada: empieza pasado el golpe de la grabación
+  let hold = op.sus ? dur * (sp ? 1.08 : 1) : dur + (op.ring == null ? .1 : op.ring); // un viento sostiene hasta la nota siguiente
   if (op.max) hold = Math.min(hold, op.max);
   hold = Math.max(att + .01, hold);
   const rel = op.rel || (op.sus ? .12 : .07);
+  // nota larga en un viento: la parte del medio de la grabación se repite, empalmada, mientras se sostenga
+  const loop = !!(op.sus && z.lb && z.la != null && z.lb > z.la + .2 && off + (hold + rel) * rate > z.lb - .05);
+  if (loop) { s.loop = true; s.loopStart = z.la; s.loopEnd = z.lb; }
+  const len = loop ? 1e4 : (z.b.duration - off) / rate;
   let end = t + len;
   if (hold < len) { if (!sp) g.gain.setValueAtTime(pk, t + hold); g.gain.setTargetAtTime(0, t + hold, rel / 3); end = Math.min(end, t + hold + rel * 3); }
-  if (sp) soplar(c, s, g, t, end, rate, hold, vv, sp);
-  node.connect(g); g.connect(op.pan ? panNode(c, o, (m - 62) / 30 * op.pan) : o); s.start(t, op.off || 0); s.stop(end + .02);
+  if (sp) { soplar(c, s, g, t, end, rate, hold, vv, sp, dm); LEG.set(key, { c, t, he: t + hold, m, g }); }
+  node.connect(g); g.connect(op.pan ? panNode(c, o, (m - 62) / 30 * op.pan) : o); s.start(t, off); s.stop(end + .02);
   return g;
 }
-// lo que hace un músico con un viento y que una grabación suelta no tiene: entra un poquito abajo y sube a la nota,
-// se escucha el aire al empezar (y en la flauta, todo el tiempo) y las notas largas tienen vibrato, que llega de a poco
-function soplar(c, s, g, t, end, rate, hold, vv, sp) {
-  if (Math.random() < .7) { // no todas las notas: un músico no las ataca todas igual
-    const sc = sp.sc * (.45 + Math.random() * .55) * Math.min(1, hold / .25);
-    s.playbackRate.setValueAtTime(rate * Math.pow(2, -sc / 1200), t); s.playbackRate.exponentialRampToValueAtTime(rate, t + .045 + sc / 1000);
+// lo que hace un músico con un viento y que una grabación suelta no tiene: a veces entra un poquito abajo y sube a la nota,
+// al ligar la altura viene desde la nota anterior, se escucha el aire al empezar y las notas largas tienen vibrato,
+// que llega de a poco. dm: distancia desde la nota anterior cuando va ligada (null si no)
+function soplar(c, s, g, t, end, rate, hold, vv, sp, dm) {
+  if (dm != null) {
+    const st = clamp(dm, -3, 3) * .5;
+    s.playbackRate.setValueAtTime(rate * Math.pow(2, -st / 12), t); s.playbackRate.exponentialRampToValueAtTime(rate, t + .035);
+  } else if (sp.sc && Math.random() < .4) {
+    const sc = sp.sc * (.4 + Math.random() * .6) * Math.min(1, hold / .3);
+    s.playbackRate.setValueAtTime(rate * Math.pow(2, -sc / 1200), t); s.playbackRate.exponentialRampToValueAtTime(rate, t + .03 + sc / 1500);
   }
-  if (hold > .28 && sp.vib) {
+  if (hold > .3 && sp.vib) {
     const lf = c.createOscillator(), lg = c.createGain(), d = rate * (Math.pow(2, sp.vib / 1200) - 1);
     lf.frequency.value = sp.hz * (.94 + Math.random() * .12);
-    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + .18); lg.gain.linearRampToValueAtTime(d, t + Math.min(hold, .75));
+    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + .22); lg.gain.linearRampToValueAtTime(d, t + Math.min(hold, .8));
     lf.connect(lg); lg.connect(s.playbackRate); lf.start(t); lf.stop(end + .05);
   }
-  if (sp.ch || sp.aire) {
+  const a = sp.aire || 0;
+  if ((sp.ch && dm == null) || a) {
     const nz = c.createBufferSource(); nz.buffer = NZ(c); nz.loop = true;
     const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = sp.bf * (.9 + vv * .25); bp.Q.value = 1.1;
-    const ng = c.createGain(), a = sp.aire || 0;
-    ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(sp.ch * vv, t + .012); ng.gain.setTargetAtTime(a, t + .012, .035);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0, t);
+    if (dm == null && sp.ch) { ng.gain.linearRampToValueAtTime(sp.ch * vv, t + .012); ng.gain.setTargetAtTime(a, t + .012, .035); }
+    else ng.gain.linearRampToValueAtTime(a, t + .03);
     nz.connect(bp); bp.connect(ng); ng.connect(g); nz.start(t, Math.random() * .5); nz.stop(end + .02);
   }
 }
@@ -2091,10 +2140,10 @@ function smpChord(c, o, t, v, key, n, op = {}) {
   if (!bankGet(key)) return null;
   const fs = n.fs || [n.f]; let g = null;
   if (op.voz) { // mano derecha en la misma zona y, si hay mano izquierda, la fundamental abajo
-    voicing(fs, op.voz, op.izq).forEach((x, i) => { g = smpNote(c, o, t + (x.izq ? 0 : Math.random() * (op.spread == null ? .014 : op.spread)), v * x.g * (.88 + Math.random() * .12), key, x.f, n.dur, op) || g; });
+    voicing(fs, op.voz, op.izq).forEach((x, i) => { g = smpNote(c, o, t + (x.izq ? 0 : Math.random() * (op.spread == null ? .014 : op.spread)), v * x.g * (.88 + Math.random() * .12), key, x.f, n.dur, op, n.vel == null ? null : n.vel * x.g) || g; });
     return g;
   }
-  fs.forEach((f, i) => { g = smpNote(c, o, t + (i ? Math.random() * (op.spread == null ? .012 : op.spread) : 0), v * (i ? .86 : 1), key, f, n.dur, op) || g; });
+  fs.forEach((f, i) => { g = smpNote(c, o, t + (i ? Math.random() * (op.spread == null ? .012 : op.spread) : 0), v * (i ? .86 : 1), key, f, n.dur, op, n.vel) || g; });
   return g;
 }
 // cómo arma el acorde un tecladista: en vez de subir el acorde entero con cada nota (y saltar de grave a agudo),
@@ -2134,13 +2183,13 @@ function salaFor(c, o) { // sala corta estéreo, una por salida
   o.__gpSala = { c, n: hp }; return hp;
 }
 const CUERPOS = {
-  piano(c, o, sala) { // un poco menos de barro, un poco más de aire
-    const a = bq(c, 'lowshelf', 220, null, -2), b = bq(c, 'peaking', 2600, .9, 1), d = bq(c, 'highshelf', 7000, null, 2.5);
-    a.connect(b); b.connect(d); d.connect(o); if (sala) { const s = gn(c, .2); d.connect(s); s.connect(sala); } return a;
+  piano(c, o, sala) { // el grave entero (sin recortarlo), un poco menos de barro en los medios bajos y más aire arriba
+    const a = bq(c, 'lowshelf', 130, null, 1.5), b = bq(c, 'peaking', 420, 1, -1.5), d = bq(c, 'peaking', 2600, .9, 1), h = bq(c, 'highshelf', 8000, null, 2);
+    a.connect(b); b.connect(d); d.connect(h); h.connect(o); if (sala) { const s = gn(c, .22); h.connect(s); s.connect(sala); } return a;
   },
-  vertical(c, o, sala) { // piano de pared: más medios y más sala
-    const a = bq(c, 'lowshelf', 260, null, -1.5), b = bq(c, 'peaking', 1800, .8, 2);
-    a.connect(b); b.connect(o); if (sala) { const s = gn(c, .28); b.connect(s); s.connect(sala); } return a;
+  vertical(c, o, sala) { // piano de pared: medios al frente y más sala
+    const a = bq(c, 'lowshelf', 150, null, .5), b = bq(c, 'peaking', 1600, .8, 1.5);
+    a.connect(b); b.connect(o); if (sala) { const s = gn(c, .3); b.connect(s); s.connect(sala); } return a;
   },
   organo(c, o, sala) { // válvula que calienta y parlante giratorio: la bocina de agudos gira rápido, el tambor de graves más lento
     const inp = gn(c, 1.5), ws = c.createWaveShaper(), post = gn(c, .62); ws.curve = distCurve(1.6); ws.oversample = '2x';
@@ -2156,11 +2205,13 @@ const CUERPOS = {
     const g = gn(c, .8), p = panLfo(c, o, 5.3, .18); lfoTo(c, 5.3, .2, g.gain); g.connect(p);
     const inp = gn(c, 1); inp.connect(g); if (sala) { const s = gn(c, .26); inp.connect(s); s.connect(sala); } return inp;
   },
-  viento(c, o, sala) { // presencia de micrófono cerca y el rebote en las paredes a los dos lados
-    const a = bq(c, 'highpass', 90), b = bq(c, 'peaking', 1500, .8, 2.5), d = bq(c, 'highshelf', 8500, null, -3);
-    a.connect(b); b.connect(d); d.connect(o);
-    [[.021, -.55, .12], [.033, .55, .1]].forEach(([dt, pn, lv]) => { const dl = c.createDelay(.05); dl.delayTime.value = dt; const g = gn(c, lv); d.connect(dl); dl.connect(g); g.connect(panNode(c, o, pn)); });
-    if (sala) { const s = gn(c, .26); d.connect(s); s.connect(sala); }
+  viento(c, o, sala) { // micrófono cerca: el cuerpo del instrumento abajo, presencia arriba, sin la nariz de los medios
+    const a = bq(c, 'highpass', 60, .6), b = bq(c, 'lowshelf', 240, null, 2), d = bq(c, 'peaking', 2800, .8, 1.5), h = bq(c, 'highshelf', 9000, null, -2);
+    a.connect(b); b.connect(d); d.connect(h); h.connect(o);
+    // los rebotes en las paredes, más oscuros que el sonido directo y a los dos lados: dan tamaño sin sonar a caja
+    const lp = bq(c, 'lowpass', 3800, .5); h.connect(lp);
+    [[.013, -.6, .08], [.019, .6, .07], [.031, -.4, .055], [.043, .45, .045]].forEach(([dt, pn, lv]) => { const dl = c.createDelay(.06); dl.delayTime.value = dt; const g = gn(c, lv); lp.connect(dl); dl.connect(g); g.connect(panNode(c, o, pn)); });
+    if (sala) { const s = gn(c, .32); h.connect(s); s.connect(sala); }
     return a;
   },
   mazo(c, o, sala) { const inp = gn(c, 1); inp.connect(o); if (sala) { const s = gn(c, .22); inp.connect(s); s.connect(sala); } return inp; },
@@ -2244,14 +2295,15 @@ function smpSat(c, o, t, v, n) {
 const FAM = ['Banda', 'Acústico', 'Noventa', 'Electro'];
 const O = (t, i) => OLDV[t][i].f;
 const dk = (n, d, key, g, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpHit(c, o, t, v, key, g) || fb(c, o, t, v, x) });
-const mk = (n, d, key, op, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpNote(c, o, t, v, key, x.f, x.dur, op) || fb(c, o, t, v, x) });
+const mk = (n, d, key, op, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpNote(c, o, t, v, key, x.f, x.dur, op, x.vel) || fb(c, o, t, v, x) });
 const ck = (n, d, key, op, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpChord(c, o, t, v, key, x, op) || fb(c, o, t, v, x) });
 const sk = (n, d, key, op, fb) => ({ n, d, keys: [key], smp: 1, f: (c, o, t, v, x) => smpStrum(c, o, t, v, key, x, op) || fb(c, o, t, v, x) });
 const sy = (n, d, f) => ({ n, d, f });
 const cu = (v, k) => { v.cu = k; return v; }; // el cuerpo por el que pasa (ver CUERPOS)
 // vientos: cuánto suben a la nota (cents), vibrato (cents y velocidad), golpe de aire al empezar, aire sostenido y su color
-const SAXO = { sc: 45, vib: 16, hz: 5, ch: .42, aire: .03, bf: 2300 }, FLAUTA = { sc: 15, vib: 18, hz: 5.4, ch: .3, aire: .09, bf: 5200 },
-  TROMPETA = { sc: 30, vib: 9, hz: 5.6, ch: .32, aire: .02, bf: 3000 }, ARMONICA = { sc: 70, vib: 16, hz: 4.6, ch: .2, aire: .03, bf: 2600 };
+// (las grabaciones nuevas ya traen su soplido: acá va poquito, solo para que cada nota no sea idéntica a la anterior)
+const SAXO = { sc: 28, vib: 14, hz: 5.2, ch: .1, aire: .012, bf: 2400 }, FLAUTA = { sc: 10, vib: 16, hz: 5.4, ch: .14, aire: .03, bf: 5200 },
+  TROMPETA = { sc: 22, vib: 8, hz: 5.6, ch: .1, aire: .008, bf: 3000 }, ARMONICA = { sc: 60, vib: 16, hz: 4.6, ch: .15, aire: .02, bf: 2600 };
 const VOICES = [
   [ // BOMBO
     dk('Banda', 'Batería grabada, micrófono cerca', 'bd_banda', 1.05, O(0, 0)),
@@ -2311,21 +2363,21 @@ const VOICES = [
     sk('Rasguido', 'Acorde rasgueado, acústica', 'gt_acustica', { g: .3 }, O(5, 0)),
   ],
   [ // ACORDES
-    cu(ck('Piano', 'Piano de cola', 'ch_piano', { g: .7, ring: 1.1, rel: .35, voz: 57, izq: 43, pan: 1 }, O(6, 0)), 'piano'),
+    cu(ck('Piano', 'Piano de cola en estéreo, suave o fuerte según el golpe', 'ch_piano', { g: .6, ring: 1.2, rel: .4, voz: 57, izq: 43, pan: .45, lpk: .35 }, O(6, 0)), 'piano'),
     sk('Rasguido', 'Guitarra acústica rasgueada', 'gt_acustica', { g: .3 }, O(6, 0)),
-    cu(ck('Piano viejo', 'Piano vertical, apenas desafinado', 'ch_vertical', { g: .38, ring: .8, rel: .3, det: 18, lp: 5200, voz: 57, izq: 43, pan: 1 }, O(6, 0)), 'vertical'),
+    cu(ck('Piano viejo', 'Piano de pared, apenas desafinado', 'ch_vertical', { g: .42, ring: .9, rel: .3, det: 14, lp: 7000, lpk: .35, voz: 57, izq: 43, pan: .45 }, O(6, 0)), 'vertical'),
     cu(sy('Pad', 'Colchón suave (sintetizado)', O(6, 4)), 'ancho'),
     cu(sy('Órgano', 'De soul y reggae, con parlante giratorio', organ), 'organo'),
     cu(ck('Vibráfono', 'Acordes de vibráfono', 'ld_vibrafono', { g: .2, ring: .6, rel: .3, voz: 60, pan: .7 }, O(6, 0)), 'vibra'),
     cu(sy('Stab', 'Acorde de sinte', O(6, 1)), 'ancho'),
   ],
   [ // MELODÍA
-    cu(mk('Saxo', 'Saxo tenor', 'ld_saxo', { g: .46, sus: true, oct: -12, att: .022, rel: .09, sopla: SAXO }, O(7, 4)), 'viento'),
-    cu(mk('Flauta', 'Flauta traversa', 'ld_flauta', { g: .66, sus: true, oct: -12, att: .035, rel: .12, sopla: FLAUTA }, O(7, 4)), 'viento'),
+    cu(mk('Saxo', 'Tenor (y alto en lo agudo), con notas ligadas', 'ld_saxo', { g: .44, sus: true, oct: -12, att: .018, rel: .1, sopla: SAXO, lpk: .3, legOff: .08 }, O(7, 4)), 'viento'),
+    cu(mk('Flauta', 'Flauta traversa, en su registro brillante', 'ld_flauta', { g: .6, sus: true, att: .03, rel: .14, sopla: FLAUTA, lpk: .3, legOff: .1 }, O(7, 4)), 'viento'),
     cu(mk('Vibráfono', 'Metal con motor, de jazz', 'ld_vibrafono', { g: .38, ring: .7, rel: .3, pan: .7 }, O(7, 0)), 'vibra'),
     cu(sy('Lead', 'Sinte que canta (sintetizado)', O(7, 1)), 'ancho'),
     cu(mk('Marimba', 'Madera golpeada', 'ld_marimba', { g: .62, ring: .5, pan: .8 }, O(7, 0)), 'mazo'),
-    cu(mk('Trompeta', 'Trompeta', 'ld_trompeta', { g: .4, sus: true, oct: -12, att: .022, rel: .1, sopla: TROMPETA }, O(7, 1)), 'viento'),
+    cu(mk('Trompeta', 'Trompeta, suave o brillante según el golpe', 'ld_trompeta', { g: .52, sus: true, oct: -12, att: .015, rel: .1, sopla: TROMPETA, lpk: .3, legOff: .07 }, O(7, 1)), 'viento'),
     cu(mk('Campanita', 'Glockenspiel', 'ld_campanita', { g: .55, ring: 1, pan: .8 }, O(7, 3)), 'mazo'),
     cu(mk('Armónica', 'Armónica de blues', 'ld_armonica', { g: .4, sus: true, att: .028, rel: .1, sopla: ARMONICA }, O(7, 4)), 'viento'),
   ],
@@ -2916,8 +2968,8 @@ function playTrack(tr, t, v = 1, val = 1, dur = .3, dest, hzs) { // hzs (opciona
   const vg = c.createGain(); vg.connect(cuk ? cuerpoFor(c, o, cuk) : o); vg.__vg = true;
   const vt = clamp((val || 1) + TRD, 1, 24);
   const tst = TRST[tr] || 0, trk = (TRS + TRK + tst) ? Math.pow(2, (TRS + TRK + tst) / 12) : 1;
-  const info = TR[tr].mel ? (hzs && hzs.length ? { f: hzs[0], fs: TR[tr].chord || TR[tr].id === 'GT' ? (hzs.length > 2 ? hzs.slice(0, 3) : [hzs[0], hzs[0] * Math.pow(2, 4 / 12), hzs[0] * 1.5]) : null, dur }
-    : { f: mtof(midiOf(tr, vt)) * trk, fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt).map(f => f * trk) : null, dur }) : null;
+  const info = TR[tr].mel ? (hzs && hzs.length ? { f: hzs[0], fs: TR[tr].chord || TR[tr].id === 'GT' ? (hzs.length > 2 ? hzs.slice(0, 3) : [hzs[0], hzs[0] * Math.pow(2, 4 / 12), hzs[0] * 1.5]) : null, dur, vel: v }
+    : { f: mtof(midiOf(tr, vt)) * trk, fs: TR[tr].chord || TR[tr].id === 'GT' ? chordOf(tr, vt).map(f => f * trk) : null, dur, vel: v }) : null;
   const k = (S.lvl[tr] == null ? 1 : S.lvl[tr]) / Math.sqrt(list.length);
   const pf = Math.pow(2, ((S.tune[tr] || 0) + (TR[tr].mel ? 0 : tst)) / 12); // la batería solo se mueve si se elige ese instrumento
   let end = t + .05;
@@ -8603,14 +8655,17 @@ function offlineWarm() {
   if (!sw.controller) { sw.addEventListener('controllerchange', () => setTimeout(offlineWarm, 3000), { once: true }); return; }
   if (!window.caches || (navigator.connection && navigator.connection.saveData)) return;
   fetch('lame.min.js').catch(() => {}); // el conversor a MP3 se carga solo al exportar: queda guardado para poder bajar MP3 sin conexión
-  const files = [...new Set(Object.values(BANK).flatMap(sp => sp.d ? sp.d.flat() : sp.z.map(z => z[1])))];
-  caches.open('greenpad-sonidos-v1').then(c => c.keys()).then(ks => {
+  const files = [...new Set(Object.values(BANK).flatMap(bankFiles))];
+  caches.open('greenpad-sonidos-v1').then(c => c.keys().then(ks => {
+    // las grabaciones que se reemplazaron (de versiones viejas) se borran del teléfono
+    const want = new Set(files);
+    ks = ks.filter(r => { const u = new URL(r.url), f = decodeURIComponent(u.pathname.split('/').pop()); if (u.pathname.includes('/sonidos/') && !want.has(f)) { c.delete(r).catch(() => {}); return false; } return true; });
     const have = new Set(ks.map(r => decodeURIComponent(new URL(r.url).pathname.split('/').pop())));
     const miss = files.filter(f => !have.has(f));
     let i = 0;
     const next = () => { if (i >= miss.length || !navigator.onLine) return; const f = miss[i++]; fetch(BANK_URL + f).then(r => r.arrayBuffer()).catch(() => {}).finally(() => setTimeout(next, 40)); };
     for (let k = 0; k < 3; k++) next();
-  }).catch(() => {});
+  })).catch(() => {});
 }
 window.__greenpad = { get S() { return S; }, P, AU, DJ, VG, DR, KS, WD, POLY, BK, SG, bankWhenReady, humanize, get MAXV() { return MAXV; }, setLite, toText, parseAny, encodeLink, playTrack, applyFx, PLG, renderOffline, drawVideoFrame, voiceAt };
 })();
