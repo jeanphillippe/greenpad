@@ -539,3 +539,4 @@ No hace falta tocar `index.html` ni subir `VERSION` en `sw.js`. El botón "Manda
 - El menú tiene íconos en los botones (`.bi`).
 - Plugins renombrados: Guitar (antes Guitarra), Live (En vivo), Keys (Teclas), Wave (Onda), Recorder (Grabadora), Night Drive (Ruta de noche), Hand (Mano). Los ids no cambiaron. Subieron de versión para que quien los tiene instalados reciba la nueva.
 - En los plugins, los botones y perillas también van en inglés corto (Live: CUT, BRAKE, SCRATCH, MUFFLE, RISER, CATCH, CLOUD, 8 BITS, WAVE, GAP, RESET y las perillas BOUNCE, PUMP, JET, RADIO).
+- En DECKS, los botones de los plugins con panel (LIVE, KEYS...) van sobre el borde del disco, en la esquina libre de abajo: el 1.º en la bandeja A (abajo a la izquierda), el 2.º en la B (abajo a la derecha, lejos del brazo), y los siguientes al lado, siguiendo la curva. Cada uno lleva el color del plugin y late hasta que se usa uno por primera vez (`.porb`; los ángulos están en `ANG`, en `buildDJ`).

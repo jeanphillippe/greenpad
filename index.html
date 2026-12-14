@@ -462,6 +462,19 @@ svg{display:block}
 .djosc{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .dbtn.pnl{color:var(--cy)}
 .dbtn.pnl.on{background:var(--cy);color:var(--acc-ink)}
+/* botones de los plugins con panel (LIVE, KEYS...): satélites sobre el borde del disco, en la esquina libre de abajo
+   (A abajo a la izquierda, B abajo a la derecha, lejos del brazo). --a: ángulo sobre el borde · --pc: color del plugin */
+.porb{--ob:clamp(40px,calc(var(--pl)*.19),62px);position:absolute;left:50%;top:50%;z-index:3;width:var(--ob);height:var(--ob);margin:calc(var(--ob)/-2);padding:0;border-radius:50%;
+  transform:rotate(var(--a)) translateX(calc(var(--pl)*.53)) rotate(calc(var(--a)*-1));display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 32%,#2a3530,#101512 72%);color:var(--pc,var(--cy));font:800 calc(var(--ob)*.2)/1 var(--font);letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 0 0 2px var(--pc,var(--cy)),0 0 16px color-mix(in srgb,var(--pc,var(--cy)) 45%,transparent),0 6px 14px rgba(0,0,0,.55);cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s,box-shadow .15s}
+.porb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--pc,var(--cy));opacity:0;pointer-events:none}
+.porb.nuevo::after{animation:orbPulso 2.2s ease-out infinite}
+@keyframes orbPulso{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.45);opacity:0}}
+.porb:active{transform:rotate(var(--a)) translateX(calc(var(--pl)*.53)) rotate(calc(var(--a)*-1)) scale(.93)}
+.porb.on{background:var(--pc,var(--cy));color:#07130c;box-shadow:0 0 0 2px var(--pc,var(--cy)),0 0 26px var(--pc,var(--cy)),0 6px 14px rgba(0,0,0,.55)}
+:root[data-theme="day"] .porb:not(.on){background:radial-gradient(circle at 50% 32%,#ffffff,#e3eae5 72%)}
+@media (prefers-reduced-motion:reduce){.porb.nuevo::after{animation:none}}
 .plsheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:600px;margin:0 auto;max-height:66vh;max-height:calc(var(--app-h,100vh)*.66);overflow:auto;overscroll-behavior:contain;padding:6px 6px 8px;border-radius:18px;background:color-mix(in srgb,var(--drawer) 96%,transparent);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .plsheet[hidden]{display:none}
 .plsheet .pg{background:none;box-shadow:none;max-width:none;padding-top:4px}
@@ -7408,10 +7421,15 @@ function buildDJ() {
     const hoja = (rec) => {
       const el = document.createElement('div'); el.className = 'plsheet'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', rec.n);
       const x = document.createElement('button'); x.className = 'plx'; x.textContent = '×'; x.setAttribute('aria-label', 'Close ' + rec.n); el.appendChild(x); djEl.appendChild(el);
-      const btn = document.createElement('button'); btn.className = 'dbtn pnl'; btn.textContent = rec.panel; btn.title = rec.n; btn.setAttribute('aria-expanded', 'false');
+      // su botón va sobre el borde del disco: el 1.º en la bandeja A, el 2.º en la B, el 3.º otra vez en la A...
+      const k = hojas.length, d = k % 2, ANG = [[130, 108, 152, 86], [50, 72, 28, 94]];
+      const col = (PLG.pads.find(p => p.plug === rec && p.color) || {}).color || ['#ffae5c', '#6fc3ff', '#ff8fb1', '#b49cff'][k % 4];
+      const btn = document.createElement('button'); btn.className = 'porb' + (store.get(LS_PREF + '.orb1') ? '' : ' nuevo'); btn.textContent = rec.panel; btn.title = rec.n; btn.setAttribute('aria-expanded', 'false');
+      btn.style.setProperty('--a', ANG[d][Math.floor(k / 2) % 4] + 'deg'); btn.style.setProperty('--pc', col);
       const H = { el, btn }; hojas.push(H);
-      const box = DJ.els[(hojas.length - 1) % 2].el.querySelector('.dbtns'); box.insertBefore(btn, box.querySelector('.var')); // donde estaba REBOBINAR
-      btn.addEventListener('click', () => verHoja(H)); x.addEventListener('click', () => verHoja(null));
+      btn.addEventListener('pointerdown', (e) => e.stopPropagation()); // que no agarre el disco para scratch
+      DJ.els[d].plat.appendChild(btn);
+      btn.addEventListener('click', () => { verHoja(H); if (!store.get(LS_PREF + '.orb1')) { store.set(LS_PREF + '.orb1', 1); djEl.querySelectorAll('.porb.nuevo').forEach(b => b.classList.remove('nuevo')); } }); x.addEventListener('click', () => verHoja(null));
       return el;
     };
     const groups = new Map(), grp = (rec) => {
@@ -8586,7 +8604,7 @@ function setLang(code) {
 }
 // lo que no se traduce: el logo y la frase amarilla
 // lingua franca: los rótulos cortos en inglés, los nombres y las teclas no pasan por el traductor; los textos largos sí
-const NO_TR = '.logo, .in-logo, .dh b, .splash, .lbl, .tlab, .chain, .chip, .btn, .mbt, .sgt, .sgsw, .vchip, .vcut, .xfo b, .xfo small, .seg button, .dbtn, .kill, .about-l, .ftag, .keys div, kbd, #drawer h3, #drawer h4, .sl, .tg, .k, .ma b, .ms, .ne, .nh, .nd, .in-play, .in-guia, .in-lbl, .in-sty button, .gu-x, .gu-n, #guT, .gu-lbl, .gu-op button, .mp-x, .moods button, .later, .sb, .dn, .mxh, .rep, .gpad, .kl, .kv, .pt, .exg, .ex b, .sts b, #shNum, #shName, #mpTitle, .ppad, #drop, #plugs b, .card h2, #export h4, .ttip';
+const NO_TR = '.logo, .in-logo, .dh b, .splash, .lbl, .tlab, .chain, .chip, .btn, .mbt, .sgt, .sgsw, .vchip, .vcut, .xfo b, .xfo small, .seg button, .dbtn, .porb, .kill, .about-l, .ftag, .keys div, kbd, #drawer h3, #drawer h4, .sl, .tg, .k, .ma b, .ms, .ne, .nh, .nd, .in-play, .in-guia, .in-lbl, .in-sty button, .gu-x, .gu-n, #guT, .gu-lbl, .gu-op button, .mp-x, .moods button, .later, .sb, .dn, .mxh, .rep, .gpad, .kl, .kv, .pt, .exg, .ex b, .sts b, #shNum, #shName, #mpTitle, .ppad, #drop, #plugs b, .card h2, #export h4, .ttip';
 const noTr = (root) => { const m = (el) => { el.classList.add('notranslate'); el.setAttribute('translate', 'no'); }; if (root.matches && root.matches(NO_TR)) m(root); if (root.querySelectorAll) root.querySelectorAll(NO_TR).forEach(m); };
 let noTrObs = null;
 function noTrOn() { // al usar el traductor: marca lo que ya está y lo que se va creando (bandejas, menús, avisos)
