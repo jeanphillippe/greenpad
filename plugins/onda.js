@@ -5,9 +5,9 @@
 
 GREENPAD.plugin({
   id: 'onda',
-  nombre: 'Onda',
+  nombre: 'Wave',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'herramienta',
   descripcion: 'La onda de lo que suena, sobre la barra de la canción, con el color de cada track.',
 

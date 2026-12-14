@@ -2,9 +2,9 @@
 // Suma estilos a GUITARRA, a ACORDES y a MELODÍA, pensados para usarse juntos (base + solo), y ejemplos listos.
 GREENPAD.plugin({
   id: 'guitarra',
-  nombre: 'Guitarra',
+  nombre: 'Guitar',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'sonido',
   descripcion: 'Guitarras de verdad con pedales: crunch, metal, wah, chorus, trémolo, arpegio, 12 cuerdas, rasgueo eléctrico y solo con vibrato. Trae ejemplos que las combinan.',
   setup(gp) {

@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Temas · PAMPAD</title>
+<title>PAMPAD songs · Temas de la comunidad</title>
 <meta name="description" content="Temas hechos con PAMPAD por quienes lo usan. Se abren con un toque en la app y se pueden cambiar. También cómo sumar el tuyo.">
 <meta name="theme-color" content="#0f1612">
+<link rel="canonical" href="https://pampad.minigeo.org/temas">
+<meta property="og:title" content="PAMPAD songs · Free music in your browser">
+<meta property="og:image" content="https://pampad.minigeo.org/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -92,37 +96,37 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="./" aria-label="PAMPAD, volver a la app">PAM<span>PAD</span></a>
-    <a class="btn" href="./"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a PAMPAD</span></a>
+    <a class="logo" href="./" aria-label="PAMPAD">PAM<span>PAD</span></a>
+    <a class="btn" href="./"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>PAMPAD</span></a>
   </header>
 
   <div class="hero">
-    <span class="lbl">Temas</span>
-    <h1>Temas hechos con <em>PAMPAD</em></h1>
-    <p class="lead">Abrilos con un toque y cambialos como quieras: cada tema llega a PAMPAD con sus partes, sonidos y efectos, y queda guardado en Mis beats.</p>
+    <span class="lbl">Songs</span>
+    <h1><em>PAMPAD</em> songs</h1>
+    <p class="lead">Abrilos con un toque y cambialos como quieras: cada tema llega a PAMPAD con sus partes, sonidos y efectos, y queda guardado en My beats.</p>
     <div class="row">
-      <a class="btn pri" href="#lista">Ver los temas</a>
-      <a class="btn" href="#sumar">Sumar el tuyo</a>
+      <a class="btn pri" href="#lista">Browse</a>
+      <a class="btn" href="#sumar">Send yours</a>
     </div>
   </div>
 
   <section id="lista">
-    <h2>Temas</h2>
-    <p class="sub">Tocá <b>Abrir en PAMPAD</b> y después Play. Si tenías un tema sin guardar, queda en Mis beats.</p>
-    <div class="filt" id="filt" role="tablist" aria-label="Filtrar por género"></div>
+    <h2>Songs</h2>
+    <p class="sub">Tocá <b>▶ Open</b> y después Play. Si tenías un tema sin guardar, queda en My beats.</p>
+    <div class="filt" id="filt" role="tablist" aria-label="Filter"></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <section id="sumar">
-    <h2>Sumá el tuyo</h2>
+    <h2>Send yours</h2>
     <ol class="steps">
-      <li><b>Armá tu tema</b> en PAMPAD. Con una plantilla de canción (en el menú) es más fácil: las partes y el orden ya están.</li>
-      <li><b>Copiá el enlace</b>: en el menú, Archivo de texto, <b>Copiar enlace</b>. El tema entero viaja adentro del enlace.</li>
+      <li><b>Armá tu tema</b> en PAMPAD. Con Menu > Templates es más fácil: las partes y el orden ya están.</li>
+      <li><b>Menu > File > Copy link</b>: el tema entero viaja adentro del enlace.</li>
       <li><b>Mandalo</b> con tu nombre (o el apodo con el que querés figurar), el nombre del tema y el género. Se escucha y se suma a esta página.</li>
     </ol>
     <div class="send">
-      <div><h3>¿Lo terminaste?</h3><p>Si tu tema usa grabaciones o instrumentos de plugins, el enlace no los lleva: exportá el .txt desde el menú (Archivo de texto) y mandá el archivo.</p></div>
-      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">Mandar mi tema</a>
+      <div><h3>¿Lo terminaste?</h3><p>Si tu tema usa grabaciones o instrumentos de plugins, el enlace no los lleva: usá Menu > File > Export .txt y mandá el archivo.</p></div>
+      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Send song</a>
     </div>
   </section>
 </div>
@@ -189,12 +193,12 @@ async function copy(text) {
   document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
 }
 
-const list = TEMAS.map(t => ({ ...t, h: hashOf(t.enlace), g: txt(t.genero, 30) || 'Otros' })).filter(t => t.h);
+const list = TEMAS.map(t => ({ ...t, h: hashOf(t.enlace), g: txt(t.genero, 30) || 'Other' })).filter(t => t.h);
 let filter = '';
 function render() {
   const fw = $('#filt'); fw.innerHTML = '';
   const gens = [...new Map(list.map(t => [norm(t.g), t.g])).entries()];
-  if (gens.length > 1) for (const [k, name] of [['', 'Todos'], ...gens]) {
+  if (gens.length > 1) for (const [k, name] of [['', 'All'], ...gens]) {
     const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === filter);
     b.className = k === filter ? 'on' : ''; b.textContent = name;
     const i = document.createElement('i'); i.textContent = k ? list.filter(t => norm(t.g) === k).length : list.length; b.appendChild(i);
@@ -202,19 +206,19 @@ function render() {
   }
   const grid = $('#grid'); grid.innerHTML = '';
   const show = list.filter(t => !filter || norm(t.g) === filter);
-  if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Todavía no hay temas publicados. Puede ser el tuyo.'; grid.appendChild(e); return; }
+  if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '∅'; grid.appendChild(e); return; }
   for (const t of show) {
     const el = document.createElement('article'); el.className = 'tm'; el.style.setProperty('--k', colorOf(t.g));
-    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><a class="btn pri">Abrir en PAMPAD</a><button class="cp" type="button">Copiar enlace</button></div>';
+    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><a class="btn pri">▶ Open</a><button class="cp" type="button">Copy link</button></div>';
     el.querySelector('.tag').textContent = t.g;
-    el.querySelector('h3').textContent = txt(t.nombre, 60) || 'Sin nombre';
+    el.querySelector('h3').textContent = txt(t.nombre, 60) || 'Untitled';
     el.querySelector('p').textContent = txt(t.descripcion, 240);
     const m = info(t.h);
-    el.querySelector('.meta').textContent = [t.autor && 'de ' + txt(t.autor, 40), m.bpm && m.bpm + ' bpm', m.dur].filter(Boolean).join(' · ');
+    el.querySelector('.meta').textContent = [t.autor && txt(t.autor, 40), m.bpm && m.bpm + ' BPM', m.dur].filter(Boolean).join(' · ');
     el.querySelector('.btn').href = './' + t.h;
     el.querySelector('.cp').addEventListener('click', async () => {
       const ok = await copy(new URL('./', location.href).href + t.h);
-      toast(ok ? 'Enlace copiado. Pegalo donde quieras: se abre en PAMPAD.' : 'No se pudo copiar el enlace.');
+      toast(ok ? 'Link copied' : 'No se pudo copiar el enlace.');
     });
     grid.appendChild(el);
   }

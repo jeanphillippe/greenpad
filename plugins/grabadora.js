@@ -14,15 +14,15 @@
 
 (window.PAMPAD || window.GREENPAD).plugin({
   id: 'grabadora',
-  nombre: 'Grabadora',
+  nombre: 'Recorder',
   autor: 'PAMPAD',
-  version: '1.1',
+  version: '1.2',
   tipo: 'herramienta',
-  descripcion: 'Las 5 grabaciones siempre a mano abajo de la grilla: mantené un número para grabar, tocalo para escuchar, tocá un instrumento para usarla (en este track o en todos) y LOOP arma ritmos con ella según lo que dura.',
+  descripcion: 'Los 5 samples siempre a mano abajo de la grilla: hold un número para grabar, tap para escuchar, tocá un instrumento para usarlo (en este track o en todos) y LOOP arma ritmos con el sample.',
 
   setup(gp) {
     const KEY = 'pampad.grabadora.v1', LETS = 'ABCDEFGH', PIS = gp.pistas, N = 5, MAX = 8, HOLD = 280;
-    const NOMBRES = ['bombo', 'caja', 'hi-hat', 'percu', 'bajo', 'guitarra', 'acordes', 'melodía'];
+    const NOMBRES = ['kick', 'snare', 'hi-hat', 'perc', 'bass', 'guitar', 'chords', 'melody'];
     const NECESITA = ['grabacionDe', 'ondaGrabacion', 'abrirGrabaciones', 'usarGrabacion', 'grabar', 'pararGrabacion', 'misGrabaciones', 'ultimaGrabacion', 'grabacionLargo', 'notas', 'ponerNotas', 'marcarDeshacer'];
     const MEL = [false, false, false, false, true, true, true, true];   // bajo, guitarra, acordes y melodía: el número es la altura
     const DADO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>';
@@ -92,14 +92,14 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
 
     // ---------- armado ----------
     const ui = gp.zona('pantalla');
-    const dock = document.createElement('div'); dock.className = 'grd'; dock.hidden = true; dock.setAttribute('role', 'region'); dock.setAttribute('aria-label', 'Grabadora');
+    const dock = document.createElement('div'); dock.className = 'grd'; dock.hidden = true; dock.setAttribute('role', 'region'); dock.setAttribute('aria-label', 'Recorder');
     dock.innerHTML = `<div class="grd-h"><span class="grd-t">${MIC}<span>TRACK</span><b>A</b></span>
-      <button class="grd-todos" aria-pressed="false" title="Lo que pongas queda en ese instrumento en los 8 tracks"><i></i>Todos los tracks</button>
-      <button class="grd-ic grd-ed" aria-label="Editar la grabación: trozos, efectos y tono" title="Editar: trozos, efectos y tono">${LAPIZ}</button>
-      <button class="grd-ic grd-min" aria-label="Achicar">–</button>
-      <button class="grd-ic grd-x" aria-label="Cerrar la grabadora">×</button></div>
-      <div class="grd-sl"></div><div class="grd-in"></div><div class="grd-pie"><p class="grd-msg" aria-live="polite"></p><button class="grd-dado" hidden title="Armar un loop con la grabación (cada toque, otro)">${DADO}LOOP</button></div>`;
-    const dot = document.createElement('button'); dot.className = 'grd-dot'; dot.hidden = true; dot.setAttribute('aria-label', 'Mostrar la grabadora'); dot.innerHTML = MIC;
+      <button class="grd-todos" aria-pressed="false" title="Lo que pongas queda en ese instrumento en los 8 tracks"><i></i>All tracks</button>
+      <button class="grd-ic grd-ed" aria-label="Edit" title="Edit: slices, FX, pitch">${LAPIZ}</button>
+      <button class="grd-ic grd-min" aria-label="Minimize">–</button>
+      <button class="grd-ic grd-x" aria-label="Close">×</button></div>
+      <div class="grd-sl"></div><div class="grd-in"></div><div class="grd-pie"><p class="grd-msg" aria-live="polite"></p><button class="grd-dado" hidden title="Loop 🎲">${DADO}LOOP</button></div>`;
+    const dot = document.createElement('button'); dot.className = 'grd-dot'; dot.hidden = true; dot.setAttribute('aria-label', 'Recorder'); dot.innerHTML = MIC;
     ui.appendChild(dock); ui.appendChild(dot);
     const $ = (s) => dock.querySelector(s);
     const elTrack = $('.grd-t b'), elTodos = $('.grd-todos'), elMsg = $('.grd-msg'), elDado = $('.grd-dado'), slRow = $('.grd-sl'), inRow = $('.grd-in');
@@ -126,7 +126,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
         if (b.querySelector('svg')) return;
         const sv = trk[p] && trk[p].querySelector('svg');
         if (sv) b.insertBefore(sv.cloneNode(true), b.firstChild); else if (!b.querySelector('span')) b.insertAdjacentHTML('afterbegin', `<span style="font-size:11px;font-weight:800">${p + 1}</span>`);
-        b.setAttribute('aria-label', `Usar la grabación en ${NOMBRES[p]}`);
+        b.setAttribute('aria-label', `→ ${NOMBRES[p]}`);
       });
     }
     // en el teléfono parado, cada instrumento queda justo debajo de su columna
@@ -148,7 +148,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       slots.forEach((b, i) => {
         const n = i + 1, grabando = rec && rec.n === n;
         b.classList.toggle('vacia', !lleno[i] && !grabando); b.classList.toggle('sel', n === sel && !grabando); b.classList.toggle('rec', !!grabando);
-        b.setAttribute('aria-label', `Grabación ${n}` + (lleno[i] ? ': tocá para escuchar, mantené apretado para grabar de nuevo' : ' (vacía): mantené apretado para grabar'));
+        b.setAttribute('aria-label', `Sample ${n}` + (lleno[i] ? ' · tap ▶ · hold ●' : ' (empty) · hold ●'));
         const w = b.querySelector('.grd-w'), bars = lleno[i] && !grabando ? gp.ondaGrabacion(n, 9) : null, key = bars ? bars.join() : '';
         if (w._k !== key) { w._k = key; w.innerHTML = bars ? bars.map(v => `<i style="height:${Math.max(12, Math.round(v * 100))}%"></i>`).join('') : ''; }
       });
@@ -158,13 +158,13 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       });
       dot.classList.toggle('rec', !!rec);
       const dp = destino(); elDado.hidden = !!rec || dp < 0;
-      if (dp >= 0) elDado.setAttribute('aria-label', `Armar un loop con la ${sel} en ${NOMBRES[dp]}`);
-      if (rec) { elMsg.innerHTML = rec.ok ? `Grabando en la <b>${rec.n}</b>. Soltá para terminar` : 'Pidiendo permiso para usar el micrófono…'; return; }
+      if (dp >= 0) elDado.setAttribute('aria-label', `Loop ${sel} → ${NOMBRES[dp]}`);
+      if (rec) { elMsg.innerHTML = rec.ok ? `● <b>${rec.n}</b> · soltá para terminar` : '🎤 …'; return; }
       if (aviso) { elMsg.innerHTML = aviso; return; }
-      elMsg.innerHTML = !lleno.some(Boolean) ? 'Mantené apretado un número y grabá cualquier sonido'
-        : !lleno[sel - 1] ? `Mantené apretado el <b>${sel}</b> para grabar ahí`
-        : dp >= 0 ? `En ${NOMBRES[dp]}: marcá cuadros o <b>LOOP</b>`
-        : `Tocá un instrumento para usar la <b>${sel}</b> ${pref.todos ? 'en <b>todos los tracks</b>' : `en el track <b>${track}</b>`}`;
+      elMsg.innerHTML = !lleno.some(Boolean) ? 'Hold 1–5 ● y grabá cualquier sonido'
+        : !lleno[sel - 1] ? `Hold <b>${sel}</b> ●`
+        : dp >= 0 ? `${NOMBRES[dp]}: marcá cuadros o <b>LOOP</b>`
+        : `Tocá un instrumento: <b>${sel}</b> → ${pref.todos ? '<b>all tracks</b>' : `track <b>${track}</b>`}`;
     }
     function refrescar() {
       return Promise.resolve(gp.misGrabaciones()).then((l) => { lleno = Array.from({ length: N }, (_, i) => !!(l && l[i])); pintar(); }).catch(() => pintar());
@@ -191,12 +191,12 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       pref.abierta = true; pref.min = false; guardar();
       const st = est(); if (st.track) track = st.track;
       ver(); refrescar();
-      if (dock.hidden) gp.aviso('La grabadora aparece en la grilla. Volvé a la vista de la grilla para usarla.', 2800);
+      if (dock.hidden) gp.aviso('Recorder aparece en la grilla (B)', 2400);
     }
     function cerrar() {
       if (rec) parar();
       pref.abierta = false; guardar(); ver();
-      gp.aviso('Grabadora cerrada. Se vuelve a abrir desde el menú, en Herramientas.', 2400);
+      gp.aviso('Recorder ✕ · Menu > Tools', 2000);
     }
     $('.grd-min').addEventListener('click', () => { pref.min = true; guardar(); ver(); });
     $('.grd-x').addEventListener('click', cerrar);
@@ -239,7 +239,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       pintar();
       Promise.resolve(gp.grabar(n)).then((ok) => {
         if (rec !== r) return;                                   // ya soltaron
-        if (!ok) { rec = null; decir('Ahora no se puede grabar. Probá de nuevo en un momento', 2600); return; }
+        if (!ok) { rec = null; decir('Ahora no se puede grabar. Probá en un momento', 2400); return; }
         r.ok = true; r.t0 = performance.now(); pintar(); reloj(r);
       }, (err) => {
         if (rec === r) rec = null;
@@ -259,7 +259,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       rec = null; cancelAnimationFrame(r.raf);
       const b = slots[r.n - 1]; b.querySelector('em').style.width = '0';
       if (!r.ok) { gp.pararGrabacion(true, true); pintar(); return; }                         // soltaron antes del permiso
-      if (performance.now() - r.t0 < 250) { gp.pararGrabacion(true, true); decir(`Mantené apretado el <b>${r.n}</b> mientras sonás`, 2600); return; }
+      if (performance.now() - r.t0 < 250) { gp.pararGrabacion(true, true); decir(`Hold <b>${r.n}</b> mientras sonás`, 2200); return; }
       Promise.resolve(gp.pararGrabacion(false, true)).then((k) => {
         const u = gp.ultimaGrabacion();
         if (!k && u && u.numero === r.n) k = r.n;   // la app ya la había cortado por largo
@@ -268,7 +268,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
         const cambios = [...r.usos].map(([p, ls]) => gp.usarGrabacion(k, PIS[p], ls));
         return Promise.all(cambios).then(() => {
           const lugares = [...r.usos.keys()].map(p => NOMBRES[p]);
-          decir(lugares.length ? `La <b>${k}</b> nueva ya suena en ${lugares.join(', ')}` : `La <b>${k}</b> está lista. Tocá un instrumento para usarla`, 4000);
+          decir(lugares.length ? `<b>${k}</b> ✓ → ${lugares.join(', ')}` : `<b>${k}</b> ✓ · tocá un instrumento`, 3200);
           gp.tocarGrabacion(k);
         });
       }).catch(() => pintar());
@@ -278,16 +278,16 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
     function poner(p) {
       if (rec) return;
       const n = pref.sel, b = insts[p];
-      if (!lleno[n - 1]) { decir(`La <b>${n}</b> está vacía. Mantené apretado el <b>${n}</b> para grabar`, 2600); return; }
+      if (!lleno[n - 1]) { decir(`<b>${n}</b>: vacío · hold ●`, 2200); return; }
       b.classList.add('toca'); setTimeout(() => b.classList.remove('toca'), 140);
       const yaEsta = pref.todos ? [...LETS].every(L => gp.grabacionDe(PIS[p], L) === n) : gp.grabacionDe(PIS[p]) === n;
       if (yaEsta) { gp.tocar(PIS[p]); return; }   // ya la tiene: solo suena
       gp.marcarDeshacer();                         // así se puede volver atrás con deshacer
       Promise.resolve(gp.usarGrabacion(n, PIS[p], pref.todos ? 'todos' : undefined)).then((ok) => {
-        if (!ok) { decir('No pude poner esa grabación. Probá grabarla de nuevo', 2600); return; }
+        if (!ok) { decir('No pude poner ese sample. Probá grabarlo de nuevo', 2400); return; }
         pref.ult = p; guardar();
         gp.tocar(PIS[p]);
-        decir(`La <b>${n}</b> suena en ${NOMBRES[p]}${pref.todos ? ' en todos los tracks' : ''}`, 2600);
+        decir(`<b>${n}</b> → ${NOMBRES[p]}${pref.todos ? ' · all tracks' : ''}`, 2200);
       });
     }
 
@@ -308,22 +308,22 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       const add = (nombre, f) => { if (f.some(Boolean) && !v.some(x => x.f.join() === f.join())) v.push({ nombre, f }); };
       { const f = fila(); for (let s = 0; s < N; s += P) f[s] = 1; add(P >= N ? 'Entera, una vez' : 'Entera', f); }
       if (Lc > N) return { v, larga: true };                 // dura más que el track: solo entera
-      { const f = fila(); for (let s = P / 2; s < N; s += P) f[s] = 1; add('Entera, corrida', f); }
+      { const f = fila(); for (let s = P / 2; s < N; s += P) f[s] = 1; add('Full, offset', f); }
       // picada: repite el principio y después entra entera, justo a tiempo para terminar con el track
       const Pf = Math.max(4, pot(Lc)), R = N - Pf;
       if (R >= 3) {
-        const f = fila(); for (let s = 0; s < R - 2; s += 2) f[s] = 1; f[R - 2] = f[R - 1] = 1; f[R] = 1; add('Picada y entera', f);
-        if (R >= 6) { const g = fila(); for (let s = 0; s <= R - 2; s += 3) g[s] = 1; g[R] = 1; add('Tresillo y entera', g); }
-        if (mel) { const g = fila(), sube = [1, 2, 3, 5, 6, 8]; const hs = []; for (let s = Math.max(0, R - 6); s < R; s++) hs.push(s); hs.forEach((s, i) => { g[s] = sube[Math.min(sube.length - 1, i)]; }); g[R] = 1; add('Sube y entera', g); }
+        const f = fila(); for (let s = 0; s < R - 2; s += 2) f[s] = 1; f[R - 2] = f[R - 1] = 1; f[R] = 1; add('Chop + full', f);
+        if (R >= 6) { const g = fila(); for (let s = 0; s <= R - 2; s += 3) g[s] = 1; g[R] = 1; add('Triplet + full', g); }
+        if (mel) { const g = fila(), sube = [1, 2, 3, 5, 6, 8]; const hs = []; for (let s = Math.max(0, R - 6); s < R; s++) hs.push(s); hs.forEach((s, i) => { g[s] = sube[Math.min(sube.length - 1, i)]; }); g[R] = 1; add('Rise + full', g); }
       }
       // remate: entera al principio y un redoble con el pedazo del principio en el lugar que sobra al final
       const libre = N - (N - P) - Lc;                          // lo que sobra después de la última entera
       if (libre >= 2) {
         const f = fila(); for (let s = 0; s < N; s += P) f[s] = 1;
-        const r = Math.min(4, libre); for (let s = N - r; s < N; s++) f[s] = 1; add('Entera y redoble', f);
+        const r = Math.min(4, libre); for (let s = N - r; s < N; s++) f[s] = 1; add('Full + roll', f);
       }
       // eco: entera y al rato el principio dos veces, en el espacio libre del compás
-      if (P <= N / 2 && Lc <= P / 2) { const f = fila(); f[0] = 1; f[P] = 1; f[P + P / 2] = 1; if (P * 2 < N) for (let s = P * 2; s < N; s += P) f[s] = 1; add('Llamada', f); }
+      if (P <= N / 2 && Lc <= P / 2) { const f = fila(); f[0] = 1; f[P] = 1; f[P + P / 2] = 1; if (P * 2 < N) for (let s = P * 2; s < N; s += P) f[s] = 1; add('Call', f); }
       return { v, larga: false };
     }
     let ultLoop = '';
@@ -343,7 +343,7 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
       gp.marcarDeshacer(); gp.ponerNotas(notas);
       if (!(est().tocando)) gp.play();
       elDado.classList.remove('tira'); void elDado.offsetWidth; elDado.classList.add('tira');
-      decir(`<b>${nombre}</b> en ${NOMBRES[p]}${letras.length > 1 || pref.todos ? ` (${cuantos} track${cuantos > 1 ? 's' : ''})` : ''}` + (larga ? '. Dura más que el track' : ''), 3600);
+      decir(`<b>${nombre}</b> → ${NOMBRES[p]}${letras.length > 1 || pref.todos ? ` (${cuantos} track${cuantos > 1 ? 's' : ''})` : ''}` + (larga ? ' · más largo que el track' : ''), 3200);
     }
     elDado.addEventListener('click', tirar);
 
@@ -363,14 +363,14 @@ html.grd-pad #app:not(.v) #stage{padding-bottom:calc(var(--grd-h,170px) + 16px)}
 
     function falta() {
       const f = NECESITA.filter(k => typeof gp[k] !== 'function');
-      if (f.length) gp.aviso('La grabadora necesita la versión nueva de PAMPAD. Recargá la página.', 3200);
+      if (f.length) gp.aviso('Recorder necesita la versión nueva de PAMPAD. Recargá la página.', 3200);
       return f.length > 0;
     }
 
     gp.herramienta({
       id: 'grabadora',
-      nombre: 'Grabadora',
-      detalle: 'Las 5 grabaciones a mano abajo de la grilla, para grabar y usarlas sin salir del tema',
+      nombre: 'Recorder',
+      detalle: 'Los 5 samples abajo de la grilla, para grabar y usarlos sin salir del tema',
       abrir() { if (pref.abierta && !pref.min && !dock.hidden) cerrar(); else abrir(); },
     });
 

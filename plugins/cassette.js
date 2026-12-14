@@ -4,7 +4,7 @@ GREENPAD.plugin({
   id: 'cassette',
   nombre: 'Cassette',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'visual',
   descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.',
   setup(gp) {
@@ -124,15 +124,15 @@ GREENPAD.plugin({
         const s = Math.floor(v.ahora), reloj = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
         g.fillStyle = v.color; g.font = '700 56px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(reloj, 185, 153);
         g.textAlign = 'right'; g.fillStyle = CREMA; g.font = '800 22px system-ui,sans-serif'; g.fillText('▶ PLAY', 660, 138);
-        g.globalAlpha = .55; g.font = '700 17px system-ui,sans-serif'; g.fillText('LADO ' + v.track, 660, 168); g.globalAlpha = 1;
+        g.globalAlpha = .55; g.font = '700 17px system-ui,sans-serif'; g.fillText('SIDE ' + v.track, 660, 168); g.globalAlpha = 1;
         for (let i = 0; i < 16; i++) {
           g.fillStyle = i === v.paso ? v.color : i % 4 === 0 ? 'rgba(239,230,210,.4)' : 'rgba(239,230,210,.16)';
           caja(g, 60 + i * 37.9, 232, 31, i === v.paso ? 14 : 8, 3); g.fill();
         }
 
         cassette(g, v, m);
-        vumetro(g, 60, 842, m.vu[0], 'GRAVES', v.color);
-        vumetro(g, 374, 842, m.vu[1], 'AGUDOS', v.color2);
+        vumetro(g, 60, 842, m.vu[0], 'LOW', v.color);
+        vumetro(g, 374, 842, m.vu[1], 'HIGH', v.color2);
 
         // una luz por instrumento
         for (let t = 0; t < 8; t++) {

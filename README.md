@@ -529,3 +529,13 @@ No hace falta tocar `index.html` ni subir `VERSION` en `sw.js`. El botón "Manda
 - `og-image.png` (1200 x 630) es la imagen que aparece al compartir el enlace en WhatsApp, redes, etc.
 - `index.html` tiene un `<noscript>` con la descripción de PAMPAD en español e inglés, para buscadores y asistentes de IA que no ejecutan JavaScript. Si cambia el texto de `acerca.txt`, conviene actualizarlo ahí también.
 - Al sumar una página nueva, agregarla a `sitemap.xml`.
+
+## Interfaz independiente del idioma (íconos + inglés corto)
+
+- Los rótulos de la interfaz son íconos y palabras cortas en inglés que se entienden en cualquier país (Play, REC, Sample, Export, Save, OK, Undo). Los textos largos (ayuda, avisos, explicaciones, Acerca de, la intro) quedan en español, cortos, y los traduce el selector de idioma.
+- Nombres: SONG (antes CANCIÓN), DECKS (bandejas), MOOD (ambiente), CHAIN (cadena), OUT OF TEMPO (destiempo), SOUND (sonido), My beats (Mis beats, ahora arriba en el menú, debajo de Beat), My sounds, SAMPLES (grabaciones), Templates, Demos, Tools, File, View, Help, About. Instrumentos: KICK, SNARE, HI-HAT, PERC, BASS, GUITAR, CHORDS, MELODY. En DECKS: DECK A/B, BRAKE, VARY, HIGH/MID/LOW, MIX, VINYL, 90s MODE, REPEAT, VOLUME, FILTER, ECHO.
+- Los nombres internos siguen en español (estilos, ambientes, ejemplos, plantillas, partes): son los que usan el .txt exportado, los enlaces y los plugins, así que todo lo viejo se sigue abriendo. Lo que se ve pasa por `UI_EN` (al principio del código, después de `MOODS`): para traducir un nombre nuevo, sumarlo ahí. Los plugins lo usan con `PAMPAD.etiqueta(nombre)` y `PAMPAD.etiquetaParte(nombre)`.
+- Los rótulos en inglés llevan `notranslate` (lista `NO_TR` en el código): con el traductor prendido quedan igual y se traduce solo lo largo.
+- El menú tiene íconos en los botones (`.bi`).
+- Plugins renombrados: Guitar (antes Guitarra), Live (En vivo), Keys (Teclas), Wave (Onda), Recorder (Grabadora), Night Drive (Ruta de noche), Hand (Mano). Los ids no cambiaron. Subieron de versión para que quien los tiene instalados reciba la nueva.
+- En los plugins, los botones y perillas también van en inglés corto (Live: CUT, BRAKE, SCRATCH, MUFFLE, RISER, CATCH, CLOUD, 8 BITS, WAVE, GAP, RESET y las perillas BOUNCE, PUMP, JET, RADIO).

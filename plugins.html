@@ -223,54 +223,54 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="index.html" aria-label="PAMPAD, volver a la app">PAM<span>PAD</span></a>
-    <a class="btn" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>Volver a PAMPAD</span></a>
+    <a class="logo" href="index.html" aria-label="PAMPAD">PAM<span>PAD</span></a>
+    <a class="btn" href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg><span>PAMPAD</span></a>
   </header>
 
   <div class="hero">
     <span class="lbl">Plugins</span>
-    <h1>Sumale cosas a <em>PAMPAD</em></h1>
+    <h1><em>PAMPAD</em> plugins</h1>
     <p class="lead">Instrumentos nuevos, mods para las bandejas y visuales para el video, hechos por quienes lo usan. Se instalan con un toque y quedan guardados en tu equipo.</p>
     <div class="row">
-      <a class="btn pri" href="#catalogo">Ver los plugins</a>
-      <a class="btn" href="#hacer">Hacer el tuyo</a>
+      <a class="btn pri" href="#catalogo">Browse</a>
+      <a class="btn" href="#hacer">Make yours</a>
     </div>
   </div>
 
   <div class="kinds">
-    <div class="kind k-sonido"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24V7.5l13-3.5v16"/><circle cx="8.6" cy="24" r="3.4"/><circle cx="21.6" cy="20" r="3.4"/></svg><b>Sonido</b><p>Estilos nuevos para cualquiera de los 8 instrumentos: aparecen al mantener apretado el ícono, junto a los que ya trae.</p></div>
-    <div class="kind k-bandeja"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="3.5"/><path d="M16 4a12 12 0 018.5 3.5"/></svg><b>Bandejas</b><p>Perillas de efectos, botones que disparan sonidos y otra pinta para los discos.</p></div>
-    <div class="kind k-visual"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M13 22v-5M16 22V11M19 22v-8"/></svg><b>Visuales</b><p>Estilos nuevos para el video vertical que se baja desde Descargar.</p></div>
-    <div class="kind k-herramienta"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="24" height="24" rx="4"/><path d="M4 21l6-6 5 4 6-8 7 6"/></svg><b>Herramientas</b><p>Cosas que se suman a la pantalla mientras armás el tema: una onda que se mueve con la música, una guía para volver a armar un tema.</p></div>
+    <div class="kind k-sonido"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24V7.5l13-3.5v16"/><circle cx="8.6" cy="24" r="3.4"/><circle cx="21.6" cy="20" r="3.4"/></svg><b>Sound</b><p>Estilos nuevos para los 8 instrumentos: aparecen al mantener apretado el ícono.</p></div>
+    <div class="kind k-bandeja"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="3.5"/><path d="M16 4a12 12 0 018.5 3.5"/></svg><b>Decks</b><p>Perillas de efectos, botones que disparan sonidos y otra pinta para los discos.</p></div>
+    <div class="kind k-visual"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M13 22v-5M16 22V11M19 22v-8"/></svg><b>Visuals</b><p>Estilos nuevos para el video vertical de Export.</p></div>
+    <div class="kind k-herramienta"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="24" height="24" rx="4"/><path d="M4 21l6-6 5 4 6-8 7 6"/></svg><b>Tools</b><p>Cosas que se suman a la pantalla mientras armás el tema.</p></div>
   </div>
 
   <section id="catalogo">
-    <h2>Plugins disponibles</h2>
-    <p class="sub">Instalá los que quieras. Después se prenden, apagan o quitan desde el menú de PAMPAD, en Plugins.</p>
-    <div class="filt" id="filt" role="tablist" aria-label="Filtrar por tipo"></div>
+    <h2>Plugins</h2>
+    <p class="sub">Instalá los que quieras. Se prenden, apagan o quitan en PAMPAD, Menu > Plugins.</p>
+    <div class="filt" id="filt" role="tablist" aria-label="Filter"></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <section>
-    <h2>Cómo se usan</h2>
+    <h2>How to</h2>
     <ol class="steps">
       <li><b>Instalá</b> el plugin desde esta página. Queda guardado en este equipo y sigue andando sin conexión.</li>
-      <li><b>Volvé a PAMPAD.</b> Los instrumentos aparecen al mantener apretado el ícono de cada uno, las perillas y botones en las bandejas (debajo de los dos canales), los visuales en Descargar, en el estilo del video, y las herramientas en el menú, en Herramientas.</li>
-      <li><b>Administralos</b> desde el menú, en Plugins: ahí se prenden, se apagan o se quitan.</li>
+      <li><b>Volvé a PAMPAD.</b> Los instrumentos aparecen al mantener apretado su ícono, las perillas y botones en DECKS, los visuales en Export (VIDEO STYLE) y las herramientas en Menu > Tools.</li>
+      <li><b>Menu > Plugins:</b> ON, OFF o Remove.</li>
     </ol>
   </section>
 
   <section id="hacer">
-    <h2>Hacé tu plugin</h2>
+    <h2>Make yours</h2>
     <p class="sub">Un plugin es un archivo de texto que termina en <code>.js</code>. No hace falta saber programar: una IA (ChatGPT, Claude, Gemini) lo puede escribir con estas instrucciones.</p>
     <ol class="steps">
       <li><b>Copiá las instrucciones</b> de abajo y pegalas en la IA que uses.</li>
       <li><b>Abajo de todo, contá qué querés</b> con tus palabras. Por ejemplo: "un bombo de reggaetón más grave" o "un visual con fuegos artificiales que exploten con la caja".</li>
-      <li><b>Guardá lo que te devuelve</b> como <code>mi-plugin.js</code> y probalo: en PAMPAD, menú, Plugins, <b>Probar un plugin propio</b>. Si algo falla, pasale el error a la IA.</li>
+      <li><b>Guardá lo que te devuelve</b> como <code>mi-plugin.js</code> y probalo: en PAMPAD, Menu > Plugins > <b>Test plugin (.js)</b>. Si algo falla, pasale el error a la IA.</li>
     </ol>
 
     <div class="prompt">
-      <div class="ph"><div><b>Instrucciones para la IA</b><small>Todo lo que necesita saber, en un solo texto</small></div><button class="btn pri" id="copyPrompt" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 5V3.8A1.3 1.3 0 009.2 2.5H3.8a1.3 1.3 0 00-1.3 1.3v5.4a1.3 1.3 0 001.3 1.3H5"/></svg>Copiar</button></div>
+      <div class="ph"><div><b>AI prompt</b><small>Todo lo que la IA necesita saber, en un solo texto</small></div><button class="btn pri" id="copyPrompt" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M10.5 5V3.8A1.3 1.3 0 009.2 2.5H3.8a1.3 1.3 0 00-1.3 1.3v5.4a1.3 1.3 0 001.3 1.3H5"/></svg>Copy</button></div>
       <pre id="promptTxt" tabindex="0">Escribí un plugin para PAMPAD, una caja de ritmos web (16 pasos, 8 instrumentos, tracks A a H). Devolvé UN solo archivo .js completo, listo para guardar, y después explicá en 2 o 3 líneas cómo probarlo. Respondé en mi idioma. Si algo de lo que pido no se puede con lo de abajo, decilo y proponé lo más parecido.
 
 REGLAS
@@ -308,7 +308,7 @@ gp.visual({ id, nombre, detalle, dibujar(g, v) })
 - El logo de PAMPAD se dibuja solo abajo; logo: false lo saca.
 
 4. HERRAMIENTA (tipo &#x27;herramienta&#x27;)
-- gp.herramienta({ id, nombre, detalle, abrir() }): un botón en el menú, en Herramientas.
+- gp.herramienta({ id, nombre, detalle, abrir() }): un botón en Menu > Tools.
 - gp.zona(&#x27;cancion&#x27;) (sobre la barra de la canción, no tapa los toques) o gp.zona(&#x27;pantalla&#x27;) (capa encima de la app): un elemento donde poner lo tuyo.
 - gp.analizador(): AnalyserNode con lo que suena, o null hasta que suena algo.
 - Notas: gp.notas() da [track][pista][paso] (0 vacío, 1 a 8 altura); gp.ponerNotas(notas); gp.poner(pista, paso, nota, corrimiento) (corrimiento -50 a 50 % del paso); gp.cancion() da [{ track, veces }]; gp.irATrack(letra); gp.transponer(grados) sube o baja todo lo melódico esa cantidad de grados de la escala (0 = normal, no se guarda). gp.transponerSemitonos(semitonos, donde) lo sube en semitonos, como un sample en un teclado: donde puede faltar (todo, también la grilla), ser 'A' o 'B' (una bandeja), 'ambas' o una pista como 'BD' o 'LD' (solo ese instrumento, batería incluida); las grabaciones puestas en la batería se mueven siempre (0 = normal, no se guarda).
@@ -324,20 +324,21 @@ gp.visual({ id, nombre, detalle, dibujar(g, v) })
 PARA TODOS
 - gp.cuando(evento, fn): &#x27;paso&#x27; ({ paso, track }), &#x27;play&#x27;, &#x27;stop&#x27;, &#x27;toque&#x27; ({ pista, paso, valor, antes, track }), &#x27;track&#x27; ({ track }), &#x27;cambio&#x27;.
 - gp.tocar(pista, nota): toca un instrumento de PAMPAD. gp.aviso(texto): un cartel corto. gp.estado(): tempo, si suena, track y nombre (después de setup).
+- Textos: la interfaz de PAMPAD usa íconos y palabras cortas en inglés (Play, REC, Save, OK); los nombres de botones y perillas del plugin, igual. Los avisos y explicaciones largas, en español. PAMPAD.etiqueta(nombre) da el rótulo en inglés de un estilo, ambiente o parte de PAMPAD.
 - Audios propios: const s = gp.sonido(&#x27;plugins/&lt;id&gt;/golpe.mp3&#x27;) en setup, y gp.tocarSonido(ctx, salida, t, fuerza, s, { velocidad }).
 
 LO QUE QUIERO:
 </pre>
-      <button class="more" id="promptMore" type="button">Ver todo</button>
+      <button class="more" id="promptMore" type="button">Show all</button>
     </div>
 
-    <p class="sub" style="margin-top:22px">¿Lo querés hacer a mano? Bajá la plantilla, mirá el código de los plugins de la lista (enlace Ver código) y abrí la guía completa.</p>
+    <p class="sub" style="margin-top:22px">¿Lo querés hacer a mano? Bajá la plantilla, mirá el código de los plugins de la lista (enlace Code) y abrí la guía completa.</p>
     <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px">
-      <a class="btn" href="plugins/plantilla.js" download="mi-plugin.js"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7"/><path d="M2.8 11.2v1.3a1.5 1.5 0 001.5 1.5h7.4a1.5 1.5 0 001.5-1.5v-1.3"/></svg>Bajar la plantilla</a>
+      <a class="btn" href="plugins/plantilla.js" download="mi-plugin.js"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7"/><path d="M2.8 11.2v1.3a1.5 1.5 0 001.5 1.5h7.4a1.5 1.5 0 001.5-1.5v-1.3"/></svg>Template .js</a>
     </div>
 
     <details class="ref">
-    <summary>Guía completa, con ejemplos</summary>
+    <summary>Guide · examples</summary>
     <div class="doc">
       <div>
         <h3>1. La forma del archivo</h3>
@@ -376,7 +377,7 @@ LO QUE QUIERO:
 });</code></pre>
         <div class="tbl"><table>
           <tr><th>Dato</th><th>Qué es</th></tr>
-          <tr><td><code>ctx</code></td><td>El AudioContext (Web Audio). En Descargar es uno sin conexión: el mismo código arma el archivo.</td></tr>
+          <tr><td><code>ctx</code></td><td>El AudioContext (Web Audio). En Export es uno sin conexión: el mismo código arma el archivo.</td></tr>
           <tr><td><code>salida</code></td><td>Adonde se conecta el sonido. Nunca a <code>ctx.destination</code>.</td></tr>
           <tr><td><code>t</code></td><td>El momento exacto en que tiene que sonar. Todo se programa con <code>t</code>, sin <code>setTimeout</code>.</td></tr>
           <tr><td><code>fuerza</code></td><td>De 0 a 1 (más con el destiempo prendido). Qué tan fuerte es el golpe.</td></tr>
@@ -486,7 +487,7 @@ LO QUE QUIERO:
         <p>Una herramienta suma algo a la pantalla mientras se arma el tema. Puede dibujar sobre la barra de la canción, leer lo que suena, marcar botones de la grilla y decidir qué nota se pone al tocarlos. Los plugins <b>Onda</b> y <b>Shadow</b> de la lista son ejemplos completos.</p>
 <pre><code>gp.herramienta({
   id: 'mi-guia',
-  nombre: 'Mi guía',                <span class="c">// aparece en el menú, en Herramientas</span>
+  nombre: 'Mi guía',                <span class="c">// aparece en Menu > Tools</span>
   detalle: 'Qué hace',
   abrir() { <span class="c">/* se llama al tocar el botón del menú */</span> },
 });
@@ -502,7 +503,7 @@ function cuadro() {
 requestAnimationFrame(cuadro);</code></pre>
         <div class="tbl"><table>
           <tr><th>Función</th><th>Para qué</th></tr>
-          <tr><td><code>gp.herramienta({...})</code></td><td>Un botón en el menú, en Herramientas, que llama a <code>abrir()</code>.</td></tr>
+          <tr><td><code>gp.herramienta({...})</code></td><td>Un botón en Menu > Tools que llama a <code>abrir()</code>.</td></tr>
           <tr><td><code>gp.zona('cancion')</code></td><td>Un lugar para dibujar sobre la barra de la canción. No tapa los toques: los bloques se siguen tocando.</td></tr>
           <tr><td><code>gp.zona('pantalla')</code></td><td>Una capa encima de la app para carteles y paneles propios. Lo que pongas adentro se puede tocar; lo vacío deja pasar los toques.</td></tr>
           <tr><td><code>gp.analizador()</code></td><td>Un <code>AnalyserNode</code> con lo que suena (fftSize 2048). Da <code>null</code> hasta que se toca algo por primera vez.</td></tr>
@@ -524,11 +525,11 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.marcarDeshacer()</code>, <code>gp.deshacer()</code>, <code>gp.rehacer()</code></td><td>Guarda cómo está el tema (antes de cambiarlo), vuelve al último guardado (Deshacer) y lo vuelve a hacer (Rehacer).</td></tr>
           <tr><td><code>gp.partes()</code>, <code>gp.nombrarParte(letra, nombre)</code></td><td>El nombre de la parte de cada track (Intro, Estrofa, Estribillo...), y ponerle uno. <code>gp.estado().pendiente</code> dice qué track entra al terminar el compás y <code>gp.cancelarSiguiente()</code> lo deja sin efecto.</td></tr>
           <tr><td><code>gp.alTiempo(pista)</code></td><td>Saca los corrimientos de lo grabado en vivo para que caiga justo en los pasos. Sin pista, todo el track que se edita.</td></tr>
-          <tr><td><code>gp.modoCancion(true / false)</code></td><td>Prende o apaga CANCIÓN.</td></tr>
+          <tr><td><code>gp.modoCancion(true / false)</code></td><td>Prende o apaga SONG.</td></tr>
           <tr><td><code>gp.siguiente(letra, copiarSonido)</code></td><td>El track que entra al terminar el compás, sin cartel. Con <code>copiarSonido</code>, si está vacío le pasa los instrumentos y el ambiente del que suena.</td></tr>
           <tr><td><code>gp.estilos(pista)</code></td><td>Los estilos de un instrumento: <code>[{ indice, nombre }]</code>.</td></tr>
           <tr><td><code>gp.estiloDe(pista)</code>, <code>gp.elegirEstilo(pista, indice)</code></td><td>El estilo que tiene un instrumento en el track que se edita, y cambiarlo.</td></tr>
-          <tr><td><code>gp.ponerCancion(lista, prender)</code></td><td>Arma la línea de tiempo: <code>[{ track: 'A', veces: 2 }]</code>. Con <code>prender</code> prende o apaga CANCIÓN.</td></tr>
+          <tr><td><code>gp.ponerCancion(lista, prender)</code></td><td>Arma la línea de tiempo: <code>[{ track: 'A', veces: 2 }]</code>. Con <code>prender</code> prende o apaga SONG.</td></tr>
           <tr><td><code>gp.sumarACancion(letra, veces)</code></td><td>Suma un bloque al final de la línea de tiempo.</td></tr>
           <tr><td><code>gp.guardarComo(nombre)</code></td><td>Le pone nombre al tema y lo guarda en Mis beats. Devuelve el nombre que quedó.</td></tr>
           <tr><td><code>gp.misGrabaciones()</code></td><td>Promesa con cuáles de las 5 grabaciones tienen sonido: <code>[true, false, ...]</code>.</td></tr>
@@ -537,7 +538,7 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.tocarGrabacion(numero, op)</code></td><td>Toca una grabación (de 1 a 5) una vez. op: <code>{ velocidad, salida, volumen }</code> (velocidad 2 suena una octava arriba). Devuelve algo con <code>parar()</code>, para cortarla al soltar un botón.</td></tr>
           <tr><td><code>gp.tocarNotas(pista, hz, op)</code></td><td>Toca bajo, guitarra, acordes o melodía en notas exactas (en Hz; una lista de 3 arma un acorde). op: <code>{ dur, volumen }</code>.</td></tr>
           <tr><td><code>gp.apagarBoton(id)</code></td><td>Apaga la luz de un botón <code>fijo</code> de tu plugin (por ejemplo, cuando una grabación terminó sola).</td></tr>
-          <tr><td><code>gp.usarGrabacion(numero, pista, donde)</code></td><td>Pone esa grabación como sonido de un instrumento en el track que se edita (queda en el tema y sale en Descargar). Con <code>donde</code> va en otro track (<code>'B'</code>), en varios (<code>['A', 'C']</code>) o en <code>'todos'</code>. Devuelve una promesa.</td></tr>
+          <tr><td><code>gp.usarGrabacion(numero, pista, donde)</code></td><td>Pone esa grabación como sonido de un instrumento en el track que se edita (queda en el tema y sale en Export). Con <code>donde</code> va en otro track (<code>'B'</code>), en varios (<code>['A', 'C']</code>) o en <code>'todos'</code>. Devuelve una promesa.</td></tr>
           <tr><td><code>gp.grabacionDe(pista, letra)</code></td><td>Qué grabación (1 a 5) suena en ese instrumento, en el track que se edita o en el de la letra. 0 si ninguna.</td></tr>
           <tr><td><code>gp.ondaGrabacion(numero, barras)</code></td><td>La forma de una grabación para dibujarla: una lista de barras de 0 a 1 (null si está vacía).</td></tr>
           <tr><td><code>gp.abrirGrabaciones(numero)</code></td><td>Abre el editor de grabaciones (trozos, efectos y tono) en esa grabación.</td></tr>
@@ -556,6 +557,7 @@ requestAnimationFrame(cuadro);</code></pre>
           <tr><td><code>gp.sonido(url)</code></td><td>Carga un archivo de audio. Se usa con <code>gp.tocarSonido</code>.</td></tr>
           <tr><td><code>gp.tocar(pista, nota)</code></td><td>Toca un instrumento de PAMPAD, con el estilo que tenga elegido.</td></tr>
           <tr><td><code>gp.aviso(texto)</code></td><td>Muestra un cartel corto abajo.</td></tr>
+          <tr><td><code>PAMPAD.etiqueta(nombre)</code></td><td>El rótulo en inglés de un estilo, ambiente o parte de PAMPAD (<code>'Pandereta'</code> da <code>'Tambourine'</code>). La interfaz usa íconos y palabras cortas en inglés; los avisos largos van en español.</td></tr>
           <tr><td><code>gp.estado()</code></td><td>Tempo, si está sonando, track y nombre del tema. Se usa después de <code>setup</code>, no adentro.</td></tr>
         </table></div>
       </div>
@@ -563,10 +565,10 @@ requestAnimationFrame(cuadro);</code></pre>
       <div>
         <h3>7. Probarlo</h3>
         <ul>
-          <li>Abrí PAMPAD, menú, <b>Plugins</b>, <b>Probar un plugin propio (.js)</b> y elegí tu archivo. La página se recarga con el plugin puesto.</li>
+          <li>Abrí PAMPAD, <b>Menu > Plugins > Test plugin (.js)</b> y elegí tu archivo. La página se recarga con el plugin puesto.</li>
           <li>Cada vez que cambies el archivo, cargalo de nuevo: reemplaza al anterior.</li>
           <li>Si algo falla, el menú muestra el error al lado del plugin. Si la página queda rota, abrila con <code>?sinplugins</code> al final de la dirección y quitalo.</li>
-          <li>Probá también Descargar (audio y video): tiene que sonar igual que en vivo.</li>
+          <li>Probá también Export (audio y video): tiene que sonar igual que en vivo.</li>
         </ul>
       </div>
 
@@ -584,7 +586,7 @@ requestAnimationFrame(cuadro);</code></pre>
 
     <div class="send">
       <div><h3>¿Lo terminaste?</h3><p>Mandalo con tu nombre (o el apodo con el que querés figurar) y una línea que cuente qué hace. Se revisa y se suma a esta página.</p></div>
-      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">Mandar mi plugin</a>
+      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Send plugin</a>
     </div>
   </section>
 </div>
@@ -605,21 +607,21 @@ requestAnimationFrame(cuadro);</code></pre>
    Esos no se instalan: se apagan desde el menú de PAMPAD, en Plugins.
    ========================================================================================== */
 const PLUGINS = [
-  { archivo: 'guitarra.js', incluido: true, tipo: 'sonido',  nombre: 'Guitarra',      autor: 'PAMPAD', version: '1.0', descripcion: 'Guitarras de verdad con pedales: crunch, metal, wah, chorus, trémolo, arpegio, 12 cuerdas, rasgueo eléctrico y solo con vibrato. Trae ejemplos que las combinan.' },
-  { archivo: 'tuchacha.js', incluido: true, tipo: 'sonido',  nombre: 'Tu Cha Cha',    autor: 'PAMPAD', version: '1.0', descripcion: 'Funk brasileño: tum, cha, atabaques, agogô, lata, grave distorsionado, golpe de orquesta y puntito. Con los ritmos tum cha cha ya armados en Ejemplos.' },
+  { archivo: 'guitarra.js', incluido: true, tipo: 'sonido',  nombre: 'Guitar',        autor: 'PAMPAD', version: '1.1', descripcion: 'Guitarras de verdad con pedales: crunch, metal, wah, chorus, trémolo, arpegio, 12 cuerdas, rasgueo eléctrico y solo con vibrato. Trae ejemplos que las combinan.' },
+  { archivo: 'tuchacha.js', incluido: true, tipo: 'sonido',  nombre: 'Tu Cha Cha',    autor: 'PAMPAD', version: '1.0', descripcion: 'Funk brasileño: tum, cha, atabaques, agogô, lata, grave distorsionado, golpe de orquesta y puntito. Con los ritmos tum cha cha ya armados en Demos.' },
   { archivo: 'boombap.js', incluido: true, tipo: 'sonido',  nombre: 'Boom Bap',      autor: 'PAMPAD', version: '1.0', descripcion: 'Hip hop de los 90: bombo y caja polvorientos, hi-hat crujiente, scratch, bajo redondo, piano eléctrico y el silbido agudo del G-funk.' },
   { archivo: 'trap.js', incluido: true, tipo: 'sonido',  nombre: 'Trap',          autor: 'PAMPAD', version: '1.0', descripcion: 'Bombo corto, clap, hi-hat que redobla solo, un 808 que resbala de nota en nota, cuerdas cortas y campana oscura.' },
   { archivo: 'arcade.js',    tipo: 'sonido',  nombre: 'Arcade',        autor: 'PAMPAD', version: '1.0', descripcion: 'Una consola de 8 bits completa: batería de ruido, bajo de triángulo, acordes en arpegio rápido y melodía de onda cuadrada con vibrato.' },
-  { archivo: 'envivo.js',    tipo: 'bandeja', nombre: 'En vivo',       autor: 'PAMPAD', version: '3.0', descripcion: 'Para tocar en vivo con las bandejas, con su botón EN VIVO en la bandeja: cortes a tiempo, freno, scratch, filtro, subida, eco que atrapa, nube, 8 bits, ola y hueco (mantenidos o prendidos con un toque), SOLTAR y las perillas rebote, bombeo, jet y radio.' },
-  { archivo: 'teclas.js',    tipo: 'bandeja', nombre: 'Teclas',        autor: 'PAMPAD', version: '2.1', descripcion: 'Modo teclado: mientras mantenés una tecla, lo que elegís (todo, la bandeja A, la B o un instrumento, batería y grabaciones incluidas) sube a esa nota y al soltar vuelve. Grilla de notas o piano trabado a la escala; también toca tus grabaciones. En la grilla, a pantalla completa desde Herramientas.' },
-  { archivo: 'cassette.js',  tipo: 'visual',  nombre: 'Cassette',      autor: 'PAMPAD', version: '1.0', descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.' },
-  { archivo: 'onda.js',      tipo: 'herramienta', nombre: 'Onda',     autor: 'PAMPAD', version: '1.0', descripcion: 'La onda de lo que suena, sobre la barra de la canción, mientras armás el tema. Corre al ritmo del tempo, con el color de cada track, y también muestra los golpes que vas probando en la grilla.' },
-  { archivo: 'shadow.js',    tipo: 'herramienta', nombre: 'Shadow',   autor: 'PAMPAD', version: '1.1', descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca en el centro qué botones tocar. Al tocarlos pone la nota exacta, con su altura, y avisa qué track sigue. El original queda guardado hasta que salgas.' },
-  { archivo: 'grabadora.js', tipo: 'herramienta', nombre: 'Grabadora', autor: 'PAMPAD', version: '1.1', descripcion: 'Las 5 grabaciones del micrófono siempre a mano abajo de la grilla: mantené un número para grabar, tocalo para escuchar, tocá un instrumento para usarla (en este track o en todos) y LOOP arma ritmos con ella según lo que dura, como el dado.' },
+  { archivo: 'envivo.js',    tipo: 'bandeja', nombre: 'Live',          autor: 'PAMPAD', version: '3.1', descripcion: 'Para tocar en vivo con DECKS, con su botón LIVE en la bandeja: CUT a tiempo, BRAKE, SCRATCH, MUFFLE, RISER, CATCH, CLOUD, 8 BITS, WAVE y GAP (hold o tap), RESET y las perillas BOUNCE, PUMP, JET y RADIO.' },
+  { archivo: 'teclas.js',    tipo: 'bandeja', nombre: 'Keys',          autor: 'PAMPAD', version: '2.2', descripcion: 'Modo teclado: mientras mantenés una tecla, lo que elegís (All, Deck A, Deck B, un instrumento o un sample) sube a esa nota y al soltar vuelve. Grilla de notas o piano trabado a la escala. En la grilla, a pantalla completa desde Menu > Tools.' },
+  { archivo: 'cassette.js',  tipo: 'visual',  nombre: 'Cassette',      autor: 'PAMPAD', version: '1.1', descripcion: 'Un cassette con el título escrito a mano, carretes que giran con el tempo, vúmetros de aguja y un fondo de puntos que sube con el sonido.' },
+  { archivo: 'onda.js',      tipo: 'herramienta', nombre: 'Wave',     autor: 'PAMPAD', version: '1.1', descripcion: 'La onda de lo que suena, sobre la barra de la canción, mientras armás el tema. Corre al ritmo del tempo, con el color de cada track, y también muestra los golpes que vas probando en la grilla.' },
+  { archivo: 'shadow.js',    tipo: 'herramienta', nombre: 'Shadow',   autor: 'PAMPAD', version: '1.2', descripcion: 'Te guía para volver a armar un tema ya hecho mientras lo filmás: esconde las notas y marca en el centro qué botones tocar. Al tocarlos pone la nota exacta, con su altura, y avisa qué track sigue. El original queda guardado hasta que salgas.' },
+  { archivo: 'grabadora.js', tipo: 'herramienta', nombre: 'Recorder', autor: 'PAMPAD', version: '1.2', descripcion: 'Los 5 samples del micrófono siempre a mano abajo de la grilla: hold un número para grabar, tap para escuchar, tocá un instrumento para usarlo (en este track o en todos) y LOOP arma ritmos con el sample, como el dado.' },
   { archivo: 'boombox.js',   tipo: 'visual',  nombre: 'Boombox',       autor: 'PAMPAD', version: '1.0', descripcion: 'Un radiograbador de los 80: parlantes que empujan con el bombo, cassette que gira, dial que avanza con el tema y luces que siguen al sonido.' },
-  { archivo: 'ruta.js',      tipo: 'visual',  nombre: 'Ruta de noche', autor: 'PAMPAD', version: '2.1', descripcion: 'Synthwave con shader: una ruta de neón sobre una grilla que corre al tempo, palmeras que pasan a los costados, un sol retro que late con el bombo, montañas que crecen con el sonido, nebulosa y estrellas que reaccionan y el título en letras cromadas.' },
+  { archivo: 'ruta.js',      tipo: 'visual',  nombre: 'Night Drive',   autor: 'PAMPAD', version: '2.2', descripcion: 'Synthwave con shader: una ruta de neón sobre una grilla que corre al tempo, palmeras que pasan a los costados, un sol retro que late con el bombo, montañas que crecen con el sonido, nebulosa y estrellas que reaccionan y el título en letras cromadas.' },
   { archivo: 'liquida.js',   tipo: 'visual',  nombre: 'Liquid A',      autor: 'PAMPAD', version: '4.0', descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.' },
-  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Mano',     autor: 'PAMPAD', version: '4.4', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un solo botón LOOP que graba mientras lo mantenés (y sigue en el track siguiente si dura más de un compás), los tracks con el nombre de su parte, BORRAR para corregir una parte sin ver la grilla, deshacer y rehacer, 3 sonidos propios con el micrófono (grabar va aparte, con ●; los sonidos suenan mientras los mantenés) y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
+  { archivo: 'mano.js',      tipo: 'herramienta', nombre: 'Hand',     autor: 'PAMPAD', version: '4.5', descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano (movelos y agrandalos a tu gusto), un solo botón LOOP que graba mientras lo mantenés (y sigue en el track siguiente si dura más de un compás), los tracks con el nombre de su parte, ERASE para corregir una parte sin ver la grilla, deshacer y rehacer, 3 sonidos propios con el micrófono (grabar va aparte, con ●; los sonidos suenan mientras los mantenés) y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.' },
 ];
 
 /* Adónde va el botón "Mandar mi plugin": el correo, el asunto y el texto con el que arranca el mail */
@@ -631,7 +633,7 @@ const TEXTO = 'Hola, te mando mi plugin para PAMPAD.\n\nNombre del plugin:\nQué
 (() => {
 'use strict';
 const LS_PLUG = 'greenpad.plugins.v1', LS_PREF = 'greenband.pref.v1', LS_OFF = 'greenpad.plugins.apagados.v1';
-const KIND = { sonido: 'Sonido', bandeja: 'Bandejas', visual: 'Visuales', herramienta: 'Herramientas' };
+const KIND = { sonido: 'Sound', bandeja: 'Decks', visual: 'Visuals', herramienta: 'Tools' };
 const $ = (s) => document.querySelector(s);
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -650,7 +652,7 @@ let toastT = 0;
 // copiar las instrucciones para la IA
 (() => {
   const box = document.querySelector('.prompt'), pre = document.getElementById('promptTxt'), more = document.getElementById('promptMore');
-  more.addEventListener('click', () => { const o = box.classList.toggle('open'); more.textContent = o ? 'Ver menos' : 'Ver todo'; });
+  more.addEventListener('click', () => { const o = box.classList.toggle('open'); more.textContent = o ? 'Show less' : 'Show all'; });
   document.getElementById('copyPrompt').addEventListener('click', async () => {
     const txt = pre.textContent;
     let ok = false;
@@ -659,12 +661,12 @@ let toastT = 0;
       const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
       document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove();
     }
-    toast(ok ? 'Copiado. Pegalo en la IA y abajo contá qué plugin querés.' : 'No se pudo copiar: seleccioná el texto y copialo a mano.');
+    toast(ok ? 'Copied. Pegalo en la IA y abajo contá qué plugin querés.' : 'No se pudo copiar: seleccioná el texto y copialo a mano.');
   });
 })();
 function toast(msg, link) {
   const t = $('#toast'); t.textContent = msg;
-  if (link) { const a = document.createElement('a'); a.href = 'index.html'; a.textContent = 'Abrir PAMPAD'; t.appendChild(a); }
+  if (link) { const a = document.createElement('a'); a.href = 'index.html'; a.textContent = '▶ PAMPAD'; t.appendChild(a); }
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), link ? 6000 : 3200);
 }
 
@@ -684,20 +686,20 @@ const keyOf = (p) => plugId(p.id || p.archivo.replace(/\.js$/i, '')); // mientra
 function find(p, list) { return list.find(x => x.file === p.archivo || plugId(x.id) === keyOf(p)); }
 
 async function install(p, btn) {
-  btn.disabled = true; btn.textContent = 'Instalando…';
+  btn.disabled = true; btn.textContent = 'Installing…';
   try {
     const { id, code, v } = await fetchPlugin(p);
     const list = installed().filter(x => plugId(x.id) !== id && x.file !== p.archivo), prev = find(p, installed());
     list.push({ id, n: txt(p.nombre, 40) || id, a: txt(p.autor, 40), v: v || txt(p.version, 12) || '1.0', k: p.tipo, src: 'repo', file: p.archivo, on: prev ? prev.on !== false : true, code, t: Date.now() });
     if (!store.set(LS_PLUG, list)) throw new Error('no hay espacio en este dispositivo');
-    toast(`${p.nombre} quedó instalado.`, true);
-  } catch (e) { toast(`No se pudo instalar ${p.nombre}: ${e && e.message ? e.message : e}`); }
+    toast(`${p.nombre} ✓ installed`, true);
+  } catch (e) { toast(`✕ ${p.nombre}: ${e && e.message ? e.message : e}`); }
   render();
 }
 function remove(p) {
   const cur = find(p, installed()); if (!cur) return;
   store.set(LS_PLUG, installed().filter(x => x !== cur && plugId(x.id) !== plugId(cur.id)));
-  toast(`${p.nombre} se quitó de este equipo.`); render();
+  toast(`${p.nombre} ✕ removed`); render();
 }
 
 let filter = 'todos';
@@ -707,29 +709,29 @@ function render() {
   const fw = $('#filt'); fw.innerHTML = '';
   for (const k of ['todos', 'sonido', 'bandeja', 'visual', 'herramienta']) {
     const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === filter);
-    b.className = k === filter ? 'on' : ''; b.textContent = k === 'todos' ? 'Todos' : KIND[k];
+    b.className = k === filter ? 'on' : ''; b.textContent = k === 'todos' ? 'All' : KIND[k];
     const i = document.createElement('i'); i.textContent = counts[k] || 0; b.appendChild(i);
     b.addEventListener('click', () => { filter = k; render(); }); fw.appendChild(b);
   }
   const grid = $('#grid'); grid.innerHTML = '';
   const show = PLUGINS.filter(p => filter === 'todos' || p.tipo === filter);
-  if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1/-1'; e.textContent = filter === 'todos' ? 'Todavía no hay plugins publicados.' : 'Todavía no hay plugins de este tipo. Puede ser el tuyo.'; grid.appendChild(e); return; }
+  if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1/-1'; e.textContent = filter === 'todos' ? '∅' : 'Todavía no hay plugins de este tipo. Puede ser el tuyo.'; grid.appendChild(e); return; }
   for (const p of show) {
     const inc = !!p.incluido, cur = inc ? null : find(p, list), kind = KIND[p.tipo] ? p.tipo : 'sonido';
     const off = inc && (store.get(LS_OFF) || []).includes(keyOf(p));
     const el = document.createElement('article'); el.className = `pl k-${kind}` + (cur || (inc && !off) ? ' inst' : '');
-    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><button class="btn"></button><a class="code" target="_blank" rel="noopener">Ver código</a></div>';
+    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><button class="btn"></button><a class="code" target="_blank" rel="noopener">Code</a></div>';
     el.querySelector('.tag').textContent = KIND[kind];
     el.querySelector('h3').textContent = p.nombre;
     el.querySelector('p').textContent = p.descripcion || '';
-    el.querySelector('.meta').textContent = [p.autor && 'de ' + p.autor, (cur && cur.v || p.version) && 'v' + (cur && cur.v || p.version), cur && (cur.on === false ? 'instalado, apagado' : 'instalado'), inc && (off ? 'apagado en este equipo' : 'prendido')].filter(Boolean).join(' · ');
+    el.querySelector('.meta').textContent = [p.autor && p.autor, (cur && cur.v || p.version) && 'v' + (cur && cur.v || p.version), cur && (cur.on === false ? 'installed · OFF' : 'installed'), inc && (off ? 'OFF' : 'ON')].filter(Boolean).join(' · ');
     el.querySelector('.code').href = 'plugins/' + p.archivo;
     const b = el.querySelector('.btn'), acts = el.querySelector('.acts');
-    if (inc) { b.textContent = 'Viene con PAMPAD'; b.disabled = true; b.title = off ? 'Se prende desde el menú de PAMPAD, en Plugins' : 'Ya está prendido. Se apaga desde el menú de PAMPAD, en Plugins'; }
-    else if (!cur) { b.classList.add('pri'); b.textContent = 'Instalar'; b.addEventListener('click', () => install(p, b)); }
+    if (inc) { b.textContent = 'Built-in'; b.disabled = true; b.title = 'PAMPAD · Menu > Plugins'; }
+    else if (!cur) { b.classList.add('pri'); b.textContent = 'Install'; b.addEventListener('click', () => install(p, b)); }
     else if (txt(p.version, 12) && cur.v !== txt(p.version, 12)) {
-      b.classList.add('pri'); b.textContent = 'Actualizar a v' + p.version; b.addEventListener('click', () => install(p, b));
-    } else { b.textContent = 'Quitar'; b.addEventListener('click', () => remove(p)); }
+      b.classList.add('pri'); b.textContent = 'Update v' + p.version; b.addEventListener('click', () => install(p, b));
+    } else { b.textContent = 'Remove'; b.addEventListener('click', () => remove(p)); }
     grid.appendChild(el);
   }
 }
@@ -748,7 +750,7 @@ render();
       if (store.set(LS_PLUG, list)) n++;
     } catch {}
   }
-  if (n) { toast(n === 1 ? 'Se actualizó 1 plugin a su versión nueva.' : `Se actualizaron ${n} plugins a su versión nueva.`); render(); }
+  if (n) { toast(`Plugins ✓ update (${n})`); render(); }
 })();
 addEventListener('storage', (e) => { if (e.key === LS_PLUG || e.key === LS_OFF) render(); });
 addEventListener('pageshow', render);

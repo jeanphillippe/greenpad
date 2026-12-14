@@ -10,9 +10,9 @@
 // Toma los dos colores del tema y los mezcla con el rosa y el violeta del synthwave.
 GREENPAD.plugin({
   id: 'ruta',
-  nombre: 'Ruta de noche',
+  nombre: 'Night Drive',
   autor: 'PAMPAD',
-  version: '2.1',
+  version: '2.2',
   tipo: 'visual',
   descripcion: 'Synthwave: una ruta de neón sobre una grilla, un sol retro que late con el bombo, montañas que crecen con el sonido, cielo con nebulosa y estrellas, palmeras y el título en letras cromadas.',
   setup(gp) {
@@ -222,7 +222,7 @@ void main(){
 
     gp.visual({
       id: 'ruta',
-      nombre: 'Ruta de noche',
+      nombre: 'Night Drive',
       detalle: 'Synthwave: una ruta de neón que corre sobre una grilla al tempo, un sol retro que late con el bombo, montañas que crecen con el sonido, cielo con nebulosa que se enciende con los medios, estrellas con el hi-hat, palmeras y el título en letras cromadas.',
       dibujar(g, v) {
         const m = v.memoria;

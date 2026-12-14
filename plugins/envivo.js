@@ -9,13 +9,13 @@
 // - Perillas: REBOTE, bombeo, jet y radio.
 GREENPAD.plugin({
   id: 'envivo',
-  nombre: 'En vivo',
+  nombre: 'Live',
   autor: 'PAMPAD',
-  version: '3.0',
+  version: '3.1',
   tipo: 'bandeja',
-  descripcion: 'Para tocar en vivo con las bandejas, desde su botón en la bandeja: cortes a tiempo, freno, scratch, filtro, subida, eco que atrapa, nube, 8 bits, ola y hueco (mantenidos o prendidos con un toque), SOLTAR y las perillas rebote, bombeo, jet y radio.',
+  descripcion: 'Para tocar en vivo con DECKS, desde su botón LIVE en la bandeja: cortes a tiempo, brake, scratch, muffle, riser, catch, cloud, 8 bits, wave y gap (hold o tap), RESET y las perillas bounce, pump, jet y radio.',
   setup(gp) {
-    if (typeof gp.panel === 'function') gp.panel({ nombre: 'En vivo' });   // se abre con un botón en la bandeja
+    if (typeof gp.panel === 'function') gp.panel({ nombre: 'Live' });   // se abre con un botón en la bandeja
     const GRIS = '#8fa69a', VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
     function filtro(ctx, tipo, f, q, gan) { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; if (gan) b.gain.value = gan; return b; }
     function cadena(...nodos) { for (let i = 0; i < nodos.length - 1; i++) nodos[i].connect(nodos[i + 1]); return nodos[0]; }
@@ -44,7 +44,7 @@ GREENPAD.plugin({
     // Un efecto "oculto" no tiene perilla: queda siempre enchufado y lo manejan los botones.
     // Con todo suelto no cambia nada: volumen 1, filtros abiertos, sin atraso.
     gp.efecto({
-      id: 'cadena', nombre: 'En vivo', oculto: true,
+      id: 'cadena', nombre: 'Live', oculto: true,
       crear(ctx) {
         const ent = ctx.createGain(), corte = ctx.createGain(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), cinta = ctx.createDelay(4), mudo = ctx.createGain(), sal = ctx.createGain();
         lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = .7; hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = .7; cinta.delayTime.value = 0;
@@ -86,7 +86,7 @@ GREENPAD.plugin({
     // ================= SOBRE TODA LA MEZCLA (mantener apretado) =================
     // ---------- CORTE: la música entra y sale a tiempo ----------
     function corte(id, nombre, porNegra) {
-      boton({ id, nombre, detalle: 'Mantené apretado: corta la música a tiempo', color: VERDE,
+      boton({ id, nombre, detalle: 'Hold: corta la música a tiempo', color: VERDE,
         tocar(ctx, salida, t, info) {
           const u = U; if (!u) return false;
           if (u.gate) try { u.gate.stop(); } catch (e) {}
@@ -95,12 +95,12 @@ GREENPAD.plugin({
         },
         soltar(ctx, t) { const u = U; if (u && u.gate) { try { u.gate.stop(t); } catch (e) {} u.gate = null; } } });
     }
-    corte('corte8', 'Corte 1/8', 2);
-    corte('corte16', 'Corte 1/16', 4);
+    corte('corte8', 'Cut 1/8', 2);
+    corte('corte16', 'Cut 1/16', 4);
 
     // ---------- FRENO: como apagar un tocadiscos. El sonido se atrasa cada vez más rápido, y eso lo hace bajar de tono ----------
     let scr = null;
-    boton({ id: 'freno', nombre: 'Freno', detalle: 'Mantené apretado: la música se frena como una cinta', color: NARANJA,
+    boton({ id: 'freno', nombre: 'Brake', detalle: 'Hold: la música se frena como una cinta', color: NARANJA,
       tocar(ctx, salida, t) {
         const u = U; if (!u) return false;
         scr = null; const D = .9;
@@ -125,7 +125,7 @@ GREENPAD.plugin({
       s.fin = fin;
       s.timer = setTimeout(() => { if (scr === s && U === u) tanda(u, s, s.fin); }, Math.max(50, (fin - u.ctx.currentTime - .6) * 1000));
     }
-    boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Mantené apretado (o tocá para dejarlo): lo que suena va y viene como un disco con la mano', color: NARANJA,
+    boton({ id: 'scratch', nombre: 'Scratch', detalle: 'Hold / tap: lo que suena va y viene como un disco', color: NARANJA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
         if (scr) clearTimeout(scr.timer);
@@ -140,7 +140,7 @@ GREENPAD.plugin({
       } });
 
     // ---------- CIERRA: se van los agudos de a poco (queda solo el grave) ----------
-    boton({ id: 'cierra', nombre: 'Cierra', detalle: 'Mantené apretado: se van los agudos', color: ROSA,
+    boton({ id: 'cierra', nombre: 'Muffle', detalle: 'Hold: se van los agudos', color: ROSA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
         u.lp.Q.setTargetAtTime(5, t, .02); u.lp.frequency.cancelScheduledValues(t); u.lp.frequency.setValueAtTime(16000, t); u.lp.frequency.exponentialRampToValueAtTime(220, t + 60 / info.bpm * 4);
@@ -149,7 +149,7 @@ GREENPAD.plugin({
 
     // ---------- SUBIDA: se van los graves de a poco y sube un soplido suave. Soltalo en el uno: vuelve todo el peso ----------
     let subida = null;
-    boton({ id: 'subida', nombre: 'Subida', detalle: 'Mantené apretado (o tocá para dejarla) y soltá en el uno: vuelve todo el peso', color: CELESTE,
+    boton({ id: 'subida', nombre: 'Riser', detalle: 'Hold / tap y soltá en el uno: vuelve todo el peso', color: CELESTE,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u || subida) return false;
         const largo = 60 / info.bpm * 8;                                                                               // llega arriba en dos compases
@@ -169,12 +169,12 @@ GREENPAD.plugin({
       } });
 
     // ---------- ATRAPA: lo que suena mientras está apretado queda rebotando ----------
-    boton({ id: 'eco', nombre: 'Atrapa', detalle: 'Mantené apretado: lo que suena queda rebotando', color: NARANJA,
+    boton({ id: 'eco', nombre: 'Catch', detalle: 'Hold: lo que suena queda rebotando', color: NARANJA,
       tocar(ctx, salida, t, info) { const u = U; if (!u) return false; u.eco.delayTime.setValueAtTime(Math.min(1.9, 60 / info.bpm * .75), t); u.manda.gain.setTargetAtTime(1, t, .01); },
       soltar(ctx, t) { const u = U; if (u) u.manda.gain.setTargetAtTime(0, t, .01); } });
 
     // ---------- NUBE: la mezcla se va lavando en una reverb enorme; al soltar queda la cola ----------
-    boton({ id: 'nube', nombre: 'Nube', detalle: 'La mezcla se lava en una reverb enorme; al soltar queda la cola', color: CELESTE,
+    boton({ id: 'nube', nombre: 'Cloud', detalle: 'Reverb enorme; al soltar queda la cola', color: CELESTE,
       tocar(ctx, salida, t) { const u = U; if (!u) return false; u.nManda.gain.cancelScheduledValues(t); u.nManda.gain.setTargetAtTime(.9, t, .25); },
       soltar(ctx, t) { const u = U; if (u) { u.nManda.gain.cancelScheduledValues(t); u.nManda.gain.setTargetAtTime(0, t, .05); } } });
 
@@ -184,7 +184,7 @@ GREENPAD.plugin({
       soltar(ctx, t) { const u = U; if (u) { u.bSeco.gain.setTargetAtTime(1, t, .01); u.bMoj.gain.setTargetAtTime(0, t, .01); } } });
 
     // ---------- OLA: un filtro que va y viene a tiempo (dos vueltas por tiempo) ----------
-    boton({ id: 'ola', nombre: 'Ola', detalle: 'Un filtro que va y viene a tiempo', color: ROSA,
+    boton({ id: 'ola', nombre: 'Wave', detalle: 'Un filtro que va y viene a tiempo', color: ROSA,
       tocar(ctx, salida, t, info) {
         const u = U; if (!u) return false;
         u.oLfo.frequency.setValueAtTime(info.bpm / 60 * 2, t); u.ola.frequency.setValueAtTime(900, t);
@@ -193,12 +193,12 @@ GREENPAD.plugin({
       soltar(ctx, t) { const u = U; if (u) { u.oSeco.gain.setTargetAtTime(1, t, .02); u.oMoj.gain.setTargetAtTime(0, t, .02); } } });
 
     // ---------- HUECO: silencio total mientras lo tenés; al soltar entra de golpe ----------
-    boton({ id: 'hueco', nombre: 'Hueco', detalle: 'Silencio total mientras lo tenés; al soltar entra de golpe (la cola de NUBE y ATRAPA sigue)', color: GRIS,
+    boton({ id: 'hueco', nombre: 'Gap', detalle: 'Silencio mientras lo tenés; al soltar entra de golpe', color: GRIS,
       tocar(ctx, salida, t) { const u = U; if (!u) return false; u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(0, t, .006); },
       soltar(ctx, t) { const u = U; if (u) { u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(1, t, .004); } } });
 
     // ---------- SOLTAR: apaga de una todo lo que quedó prendido con un toque (cortes, freno, scratch, filtros, eco) ----------
-    boton({ id: 'soltar', nombre: 'Soltar', detalle: 'Apaga todo lo de En vivo que quedó prendido', color: GRIS,
+    boton({ id: 'soltar', nombre: 'Reset', detalle: 'Apaga todo lo de Live que quedó prendido', color: GRIS,
       tocar(ctx) {
         const t = ctx.currentTime;
         for (const id of [...activos]) { activos.delete(id); if (typeof gp.apagarBoton === 'function') gp.apagarBoton(id); const f = SOLTAR[id]; if (f) try { f(ctx, t); } catch (e) {} }
@@ -206,19 +206,19 @@ GREENPAD.plugin({
 
     // ---------- perilla del plugin: REBOTE (cuánto dura el eco de ATRAPA) ----------
     if (typeof gp.perilla === 'function') {
-      gp.perilla({ id: 'rebote', nombre: 'Rebote', color: NARANJA, valor: .55, cambiar(v) { CFG.rebote = v; if (U) U.vuelve.gain.setTargetAtTime(rebote(), U.ctx.currentTime, .05); } });
+      gp.perilla({ id: 'rebote', nombre: 'Bounce', color: NARANJA, valor: .55, cambiar(v) { CFG.rebote = v; if (U) U.vuelve.gain.setTargetAtTime(rebote(), U.ctx.currentTime, .05); } });
     }
     if (typeof gp.ayuda === 'function') gp.ayuda([
-      'Todo es sobre la mezcla que suena. Si mantenés un botón apretado, suena hasta que lo soltás. Si lo tocás rápido, queda prendido (con un borde blanco) hasta que lo volvés a tocar. SOLTAR apaga de una todo lo que quedó prendido.',
-      'CORTE 1/8 y 1/16 cortan la música a tiempo. FRENO la frena como un tocadiscos. SCRATCH lleva y trae lo que suena, como un disco con la mano. CIERRA saca los agudos. SUBIDA saca los graves y sube un soplido: soltala en el uno y vuelve todo el peso. ATRAPA deja rebotando lo que suena.',
-      'NUBE lava la mezcla en una reverb enorme y al soltar queda la cola. 8 BITS la hace sonar como una consola vieja. OLA es un filtro que va y viene a tiempo. HUECO es silencio total mientras lo tenés: al soltar entra todo de golpe (la cola de NUBE y de ATRAPA sigue sonando).',
-      'Perillas: REBOTE es cuánto dura el eco de ATRAPA. BOMBEO, JET y RADIO son efectos sobre toda la mezcla.',
+      'Todo actúa sobre la mezcla que suena. Hold: suena hasta que soltás. Tap: queda prendido (borde blanco) hasta el próximo toque. RESET apaga todo.',
+      'CUT 1/8 y 1/16 cortan a tiempo. BRAKE frena como un tocadiscos. SCRATCH lleva y trae lo que suena. MUFFLE saca los agudos. RISER saca los graves y sube un soplido: soltalo en el uno. CATCH deja rebotando lo que suena.',
+      'CLOUD es una reverb enorme. 8 BITS suena como una consola vieja. WAVE es un filtro que va y viene a tiempo. GAP es silencio total: al soltar entra todo de golpe.',
+      'Perillas: BOUNCE es cuánto dura el eco de CATCH. PUMP, JET y RADIO son efectos sobre toda la mezcla.',
     ].join('\n'));
 
     // ================= PERILLAS =================
     // ---------- BOMBEO: toda la mezcla se agacha en cada pulso y vuelve, como en la radio ----------
     gp.efecto({
-      id: 'bombeo', nombre: 'Bombeo', color: LILA,
+      id: 'bombeo', nombre: 'Pump', color: LILA,
       crear(ctx) {
         const paso = ctx.createGain(), prof = ctx.createGain(); prof.gain.value = 0; prof.connect(paso.gain);
         const N = 4096, buf = ctx.createBuffer(1, N, ctx.sampleRate), d = buf.getChannelData(0);

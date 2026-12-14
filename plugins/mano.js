@@ -39,11 +39,11 @@
 //   sonido del último que tocaste, R (mantenida) es LOOP, [ y ] cambian de track, Z deshace, X (mantenida) es BORRAR y Esc cierra.
 GREENPAD.plugin({
   id: 'mano',
-  nombre: 'Mano',
+  nombre: 'Hand',
   autor: 'PAMPAD',
-  version: '4.4',
+  version: '4.5',
   tipo: 'herramienta',
-  descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano, un solo botón LOOP que graba mientras lo mantenés (y pasa al track siguiente si dura más de un compás), los tracks con el nombre de su parte, BORRAR para corregir una parte sin ver la grilla, deshacer, 3 sonidos propios con el micrófono (grabar va aparte, con ●; los sonidos suenan mientras los mantenés) y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.',
+  descripcion: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano, un solo botón LOOP que graba mientras lo mantenés (y pasa al track siguiente si dura más de un compás), los tracks con el nombre de su parte, ERASE para corregir una parte sin ver la grilla, deshacer, 3 sonidos propios con el micrófono (grabar va aparte, con ●; los sonidos suenan mientras los mantenés) y perillas de efectos. Todo queda en la grilla, respetando el tiempo de lo que tocás.',
   setup(gp) {
     const NECESITA = ['ultimaGrabacion', 'usarGrabacion', 'tocarGrabacion', 'misGrabaciones', 'efectos', 'enVivo', 'grabarEnVivo', 'siguiente', 'estilos', 'elegirEstilo', 'estiloDe', 'ponerCancion', 'guardarComo', 'modoCancion', 'parar', 'marcarDeshacer', 'deshacer', 'rehacer', 'alTiempo', 'partes', 'nombrarParte', 'cancelarSiguiente'];
     // la distribución, en proporción de la pantalla (mano derecha), tal como se dibujó:
@@ -68,7 +68,9 @@ GREENPAD.plugin({
       { k: 'mic3', t: 'p', x: 0.915, y: 0.953, r: 0.036 },
     ];
     const DEDOS = LUGARES.slice(0, 5);
-    const NOMBRE = { BD: 'BOMBO', SN: 'CAJA', HH: 'HI-HAT', PC: 'PERCU', BS: 'BAJO', GT: 'GUITARRA', CH: 'ACORDES', LD: 'MELODÍA' };
+    const NOMBRE = { BD: 'KICK', SN: 'SNARE', HH: 'HI-HAT', PC: 'PERC', BS: 'BASS', GT: 'GUITAR', CH: 'CHORDS', LD: 'MELODY' };
+    // rótulos en inglés de PAMPAD (estilos y partes); si la versión no los tiene, quedan como vienen
+    const ETQ = (s) => { const x = window.PAMPAD; return x && x.etiqueta ? x.etiqueta(s) : s; }, PARTE = (s) => { const x = window.PAMPAD; return x && x.etiquetaParte ? x.etiquetaParte(s) : s; };
     const COLOR = { BD: '#3ee08a', SN: '#2ee6d6', HH: '#c6f43a', PC: '#ffae5c', BS: '#9be7c4', GT: '#6fc3ff', CH: '#ff8fb1', LD: '#b49cff' };
     const ORDEN = ['BD', 'SN', 'HH', 'PC', 'BS', 'GT', 'CH', 'LD'];
     const MEL = { BS: 1, GT: 1, CH: 1, LD: 1 }, LETRAS = 'ABCDEFGH';
@@ -215,32 +217,32 @@ GREENPAD.plugin({
 
     // ---------- armar la pantalla ----------
     function armar() {
-      raiz = document.createElement('div'); raiz.className = 'mano'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Mano');
+      raiz = document.createElement('div'); raiz.className = 'mano'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Hand');
       raiz.innerHTML = `
-<div class="mano-perillas arriba"><button class="mano-tk" data-a="tracks" aria-label="Track y parte: deslizá para cambiar, tocá para ver todos"><b>A</b><small></small></button><button class="mano-gr" data-a="grilla" aria-label="Ver la grilla"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></button><button class="mano-x" data-a="cerrar" aria-label="Cerrar">×</button></div>
+<div class="mano-perillas arriba"><button class="mano-tk" data-a="tracks" aria-label="Track"><b>A</b><small></small></button><button class="mano-gr" data-a="grilla" aria-label="Grid"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></button><button class="mano-x" data-a="cerrar" aria-label="Close">×</button></div>
 <div class="mano-capa"></div>
-<div class="mano-edit arriba"><p>Arrastrá para mover. El punto amarillo (o pellizcar) cambia el tamaño.</p><div class="bs"><button data-a="original">Como al principio</button><button data-a="dedos">5 dedos</button><button class="pri" data-a="listo">Listo</button></div></div>
+<div class="mano-edit arriba"><p>Arrastrá para mover. El punto amarillo (o pellizcar) cambia el tamaño.</p><div class="bs"><button data-a="original">Reset</button><button data-a="dedos">5 fingers</button><button class="pri" data-a="listo">OK</button></div></div>
 <div class="mano-burb"><i>‹</i><span><small></small><b></b></span><i>›</i></div>
-<div class="mano-calib"><b>Apoyá la mano</b><p>Poné los 5 dedos sobre la pantalla, cómodos, como si fueras a tocar. Los dedos van a quedar justo ahí y el resto se acomoda alrededor. Después lo podés ajustar a mano.</p><button class="mano-op" data-a="calibCancelar">Cancelar</button></div>
+<div class="mano-calib"><b>✋</b><p>Apoyá los 5 dedos sobre la pantalla, cómodos, como para tocar. Los pads quedan justo ahí.</p><button class="mano-op" data-a="calibCancelar">Cancel</button></div>
 <div class="mano-hoja hoja-mas">
-  <b>Más</b>
-  <div class="mano-fila"><span>Corregir el loop</span><button class="mano-op" data-a="altiempo">Al tiempo</button><button class="mano-op" data-a="vaciar">Vaciar</button><button class="mano-op" data-a="rehacer">↷</button></div>
-  <div class="mano-fila"><span>Clic en cada tiempo al grabar</span><button class="mano-op" data-a="clic">Sí</button></div>
-  <div class="mano-fila"><span>Mano</span><button class="mano-op" data-a="der">Derecha</button><button class="mano-op" data-a="izq">Izquierda</button></div>
-  <div class="bs"><button data-a="original">Como al principio</button><button class="pri" data-a="acomodar">Acomodar</button></div>
+  <b>More</b>
+  <div class="mano-fila"><span>Loop</span><button class="mano-op" data-a="altiempo">Quantize</button><button class="mano-op" data-a="vaciar">Clear</button><button class="mano-op" data-a="rehacer">↷</button></div>
+  <div class="mano-fila"><span>Click (rec)</span><button class="mano-op" data-a="clic">ON</button></div>
+  <div class="mano-fila"><span>✋</span><button class="mano-op" data-a="der">Right</button><button class="mano-op" data-a="izq">Left</button></div>
+  <div class="bs"><button data-a="original">Reset</button><button class="pri" data-a="acomodar">Edit</button></div>
 </div>
 <div class="mano-hoja hoja-trk">
   <b>Tracks</b>
   <div class="mano-tgrid"></div>
-  <div class="mano-fila"><span class="mano-tsel">Parte del track A</span></div>
+  <div class="mano-fila"><span class="mano-tsel">Track A</span></div>
   <div class="mano-partes"></div>
-  <div class="bs"><button class="pri" data-a="trkListo">Listo</button></div>
+  <div class="bs"><button class="pri" data-a="trkListo">OK</button></div>
 </div>
 <div class="mano-hoja hoja-nombre">
-  <b>Ponele nombre</b>
-  <input type="text" maxlength="60" placeholder="Nombre del tema" aria-label="Nombre del tema">
-  <label><input type="checkbox" checked> <span class="mano-resumen">Armar la canción con lo grabado</span></label>
-  <div class="bs"><button data-a="seguir">Seguir tocando</button><button class="pri" data-a="guardar">Guardar</button></div>
+  <b>Name</b>
+  <input type="text" maxlength="60" placeholder="Name" aria-label="Name">
+  <label><input type="checkbox" checked> <span class="mano-resumen">SONG</span></label>
+  <div class="bs"><button data-a="seguir">Back</button><button class="pri" data-a="guardar">Save</button></div>
 </div>`;
       gp.zona('pantalla').appendChild(raiz);
       const q = (s) => raiz.querySelector(s);
@@ -317,10 +319,10 @@ GREENPAD.plugin({
         if (L.t === 'p' && L.k.startsWith('mic')) {
           const n = +L.k[3]; b.className = 'mano-pt mic' + (E.mics[n - 1] ? ' lleno' : '') + (E.sel === n ? ' sel' : ''); b.dataset.k = L.k;
           b.innerHTML = `<svg viewBox="0 0 16 16"><rect x="5.5" y="1.8" width="5" height="8" rx="2.5"/><path d="M3.2 7.6a4.8 4.8 0 009.6 0M8 12.4v2.2"/></svg><i>${n}</i>`;
-          b.setAttribute('aria-label', 'Sonido ' + n + ' del micrófono: suena mientras lo mantenés apretado');
+          b.setAttribute('aria-label', 'MIC ' + n);
         }
-        else if (L.k === 'grb') { b.className = 'mano-pt grb' + (E.rec ? ' grabando' : ''); b.innerHTML = `●<i>${E.sel}</i>`; b.setAttribute('aria-label', 'Grabar con el micrófono: un toque empieza y otro termina'); }
-        else if (L.t === 'p') { b.className = 'mano-pt'; b.dataset.k = L.k; b.textContent = { rec: 'LOOP', des: '↶', fin: '■', gom: 'BORRAR' }[L.k] || '⋯'; b.setAttribute('aria-label', { rec: 'LOOP: grabar lo que tocás', des: 'Deshacer (mantené para rehacer)', fin: 'Parar', gom: 'Borrar: mantenelo y tocá un instrumento' }[L.k] || 'Más'); }
+        else if (L.k === 'grb') { b.className = 'mano-pt grb' + (E.rec ? ' grabando' : ''); b.innerHTML = `●<i>${E.sel}</i>`; b.setAttribute('aria-label', 'Rec MIC'); }
+        else if (L.t === 'p') { b.className = 'mano-pt'; b.dataset.k = L.k; b.textContent = { rec: 'LOOP', des: '↶', fin: '■', gom: 'ERASE' }[L.k] || '⋯'; b.setAttribute('aria-label', { rec: 'LOOP (hold)', des: 'Undo (hold: redo)', fin: 'Stop', gom: 'Erase (hold + instrument)' }[L.k] || 'More'); }
         else {
           b.className = 'mano-pad' + (L.t === 'v' ? ' v' : ''); b.dataset.p = L.p; b.style.setProperty('--c', COLOR[L.p]);
           b.innerHTML = '<div class="al"></div><b></b><small></small>';
@@ -338,11 +340,11 @@ GREENPAD.plugin({
     // ---------- las perillas de efectos ----------
     // el filtro va de -1 a 1 y está apagado en el medio; VINILO se prende y se apaga
     const PERILLAS = [
-      { id: 'filtro', n: 'FILTRO', c: '#dcff00', min: -1 },
+      { id: 'filtro', n: 'FILTER', c: '#dcff00', min: -1 },
       { id: 'reverb', n: 'REVERB', c: '#6fc3ff', min: 0 },
-      { id: 'eco', n: 'ECO', c: '#b49cff', min: 0 },
+      { id: 'eco', n: 'ECHO', c: '#b49cff', min: 0 },
       { id: 'lofi', n: 'LO-FI', c: '#ffae5c', min: 0 },
-      { id: 'vinilo', n: 'VINILO', c: '#ff8fb1', min: 0, llave: true },
+      { id: 'vinilo', n: 'VINYL', c: '#ff8fb1', min: 0, llave: true },
     ];
     const ang = (v, min) => (min < 0 ? v * 135 : -135 + v * 270) * Math.PI / 180;   // 0 arriba, en el sentido del reloj
     const pto = (a, r) => [24 + Math.sin(a) * r, 24 - Math.cos(a) * r];
@@ -365,7 +367,7 @@ GREENPAD.plugin({
         const [x0, y0] = pto(a, 5), [x1, y1] = pto(a, 12), m = d.querySelector('.marca');
         m.setAttribute('x1', x0); m.setAttribute('y1', y0); m.setAttribute('x2', x1); m.setAttribute('y2', y1);
         d.classList.toggle('on', Math.abs(v) > 0.01);
-        d.querySelector('b').textContent = K.id === 'filtro' && v < -0.01 ? 'GRAVES' : K.id === 'filtro' && v > 0.01 ? 'AGUDOS' : K.n;
+        d.querySelector('b').textContent = K.id === 'filtro' && v < -0.01 ? 'LOW' : K.id === 'filtro' && v > 0.01 ? 'HIGH' : K.n;
         d.setAttribute('aria-valuenow', Math.round(v * 100));
       }
     }
@@ -437,7 +439,7 @@ GREENPAD.plugin({
       delete E.micDe[p]; gp.elegirEstilo(p, x.indice); gp.tocar(p); pintarPads(); return Promise.resolve();
     }
     function pintarPads() {
-      for (const p of ORDEN) { const b = E.pads && E.pads[p]; if (!b) continue; b.querySelector('b').textContent = NOMBRE[p]; b.querySelector('small').textContent = estiloDe(p).n; }
+      for (const p of ORDEN) { const b = E.pads && E.pads[p]; if (!b) continue; b.querySelector('b').textContent = NOMBRE[p]; b.querySelector('small').textContent = ETQ(estiloDe(p).n); }
     }
     // ---------- el track y su parte ----------
     const PARTES = ['Intro', 'Estrofa', 'Pre', 'Estribillo', 'Puente', 'Solo', 'Cierre'];
@@ -446,7 +448,7 @@ GREENPAD.plugin({
       if (!el.tk) return;
       const est = gp.estado() || {}, L = est.track || E.track, pn = est.pendiente, nm = partes()[LETRAS.indexOf(L)] || '';
       el.tk.querySelector('b').textContent = pn && pn !== L ? `${L}›${pn}` : L;
-      el.tk.querySelector('small').textContent = pn && pn !== L ? (partes()[LETRAS.indexOf(pn)] || 'entra ' + pn) : (nm || 'Track ' + L);
+      el.tk.querySelector('small').textContent = pn && pn !== L ? (PARTE(partes()[LETRAS.indexOf(pn)]) || '→ ' + pn) : (PARTE(nm) || 'Track ' + L);
       el.tk.classList.toggle('pend', !!pn && pn !== L);
       if (el.trk.classList.contains('on')) pintarTracks();
     }
@@ -476,9 +478,9 @@ GREENPAD.plugin({
         b.classList.toggle('cur', L === est.track); b.classList.toggle('pend', L === est.pendiente); b.classList.toggle('sel', L === E.selT);
         b.classList.toggle('has', !!(N[i] && N[i].some(r => r.some(Boolean))));
       });
-      el.trk.querySelector('.mano-tsel').textContent = `Parte del track ${E.selT}`;
+      el.trk.querySelector('.mano-tsel').textContent = `Track ${E.selT}`;
       const w = el.trk.querySelector('.mano-partes'), nm = pt[LETRAS.indexOf(E.selT)] || '';
-      if (!w.children.length) [...PARTES, 'Sin nombre'].forEach(n => { const b = document.createElement('button'); b.dataset.a = 'parte'; b.dataset.n = n === 'Sin nombre' ? '' : n; b.textContent = n; w.appendChild(b); });
+      if (!w.children.length) [...PARTES, ''].forEach(n => { const b = document.createElement('button'); b.dataset.a = 'parte'; b.dataset.n = n; b.textContent = n ? PARTE(n) : '∅'; w.appendChild(b); });
       [...w.children].forEach(b => b.classList.toggle('on', b.dataset.n === nm && !!nm));
     }
     function pintarPaso(p) {                                                  // grabando, el punto rojo late en cada tiempo
@@ -518,10 +520,10 @@ GREENPAD.plugin({
       E.goma = id; raiz.classList.add('goma'); E.toques.set(id, { gomaBtn: true });
       if (ahora - (b._ult || 0) < 330) {                                      // dos toques: todo el loop
         b._ult = 0; gp.marcarDeshacer(); E.hubo = true; ORDEN.forEach(vaciar); pintarLoops();
-        gp.aviso('Loop vacío. ↶ lo trae de vuelta.', 2200); return;
+        gp.aviso('Loop ✕ · ↶', 1800); return;
       }
       b._ult = ahora;
-      if (!G.vioGoma) { G.vioGoma = true; guardarPref(); gp.aviso('Con BORRAR apretado: tocá un instrumento para vaciarlo, o mantenelo mientras pasa la parte que querés borrar.', 4600); }
+      if (!G.vioGoma) { G.vioGoma = true; guardarPref(); gp.aviso('Con ERASE apretado: tocá un instrumento para vaciarlo, o mantenelo mientras pasa la parte a borrar.', 4200); }
     }
     function gomaArriba() { E.goma = null; raiz.classList.remove('goma'); for (const t of E.toques.values()) if (t.borra) t.pad.classList.remove('borra'); }
     function borraAbajo(pad, id) {
@@ -534,7 +536,7 @@ GREENPAD.plugin({
     function borraArriba(t) {
       t.pad.classList.remove('borra');
       const p = t.pad.dataset.p, corto = performance.now() - t.t0 < 260 || pasoAhora() < 0;
-      if (corto) { vaciar(p); gp.aviso(`${NOMBRE[p]}: vacío. ↶ lo trae de vuelta.`, 1600); }
+      if (corto) { vaciar(p); gp.aviso(`${NOMBRE[p]} ✕ · ↶`, 1400); }
       pintarLoops();
     }
     function anillo(paso) { const r = raiz && raiz.querySelector('.mano-pt[data-k=rec]'); if (r) r.style.setProperty('--pr', paso < 0 ? 0 : (paso + 1) / pasos()); }
@@ -545,7 +547,7 @@ GREENPAD.plugin({
     }
     function micAbajo(b, id) {
       const n = +b.dataset.k[3]; if (!E.rec) elegirMic(n);
-      if (!E.mics[n - 1]) { gp.aviso(`El ${n} está vacío: tocá ● para grabar un sonido ahí`, 2400); return; }
+      if (!E.mics[n - 1]) { gp.aviso(`MIC ${n}: vacío · ●`, 2000); return; }
       if (E.grab) { b.classList.add('suena'); setTimeout(() => b.classList.remove('suena'), 120); micAlLoop(n); return; }
       const t = { mic: n, b, son: gp.tocarGrabacion(n) };
       E.toques.set(id, t); b.classList.add('suena');
@@ -558,7 +560,7 @@ GREENPAD.plugin({
       if (!p) {
         const notas = notasDelTrack() || [];
         p = ['LD', 'CH', 'GT', 'PC', 'BS', 'HH', 'SN', 'BD'].find(q => !E.micDe[q] && !(notas[ORDEN.indexOf(q)] || []).some(Boolean));
-        if (!p) { gp.aviso(`No queda un instrumento libre en este track para el sonido ${n}`, 2200); return; }
+        if (!p) { gp.aviso(`No queda un instrumento libre para MIC ${n}`, 2000); return; }
         await gp.usarGrabacion(n, p); E.micDe[p] = n; pintarPads();
       }
       gp.enVivo(p); setTimeout(pintarLoops, 40);
@@ -580,17 +582,17 @@ GREENPAD.plugin({
         if (!ok) { E.rec = null; return; }
         b.classList.add('grabando');
         t.tope = setTimeout(() => { if (E.rec === t) { E.rec = null; grbFin(t, false); } }, 7900);   // justo antes de los 8 segundos
-      }, () => { if (E.rec === t) E.rec = null; gp.aviso('Para grabar hace falta permiso para usar el micrófono', 2600); });
+      }, () => { if (E.rec === t) E.rec = null; gp.aviso('🎤 Hace falta permiso para usar el micrófono', 2400); });
     }
     function grbFin(t, corto) {
       clearTimeout(t.tope); t.b.classList.remove('grabando');
       Promise.resolve(gp.pararGrabacion(corto, true)).then((k) => {
-        if (corto) { gp.aviso('Tocá ● una vez para empezar a grabar y otra vez para terminar', 2400); return; }
+        if (corto) { gp.aviso('● tap: empezar · ● tap: terminar', 2000); return; }
         if (!k) return;
         E.mics[t.n - 1] = true; const dot = raiz.querySelector(`.mano-pt[data-k=mic${t.n}]`); if (dot) dot.classList.add('lleno');
         for (const p of Object.keys(E.micDe)) if (E.micDe[p] === t.n) gp.usarGrabacion(t.n, p);   // si un instrumento ya lo usaba, se actualiza solo
         gp.tocarGrabacion(t.n);
-        gp.aviso(`Sonido ${t.n} listo: mantené apretado el ${t.n} para escucharlo, o un instrumento y elegí MIC ${t.n}`, 3200);
+        gp.aviso(`MIC ${t.n} ✓ · hold ${t.n} para escucharlo`, 2600);
       });
     }
     // voz en loop: graba mientras se mantiene (hasta un compás) y la deja como una nota en una fila, en el momento justo
@@ -604,7 +606,7 @@ GREENPAD.plugin({
         t.inicio = performance.now(); b.classList.add('grabando');
         const bpm = (gp.estado() || {}).bpm || 120, compas = Math.min(8000, 4 * 60000 / bpm);
         t.tope = setTimeout(() => { if (E.toques.get(id) === t) { E.toques.delete(id); vozArriba(t); } }, compas);   // un compás como mucho
-      }, () => gp.aviso('Para grabar hace falta permiso para usar el micrófono', 2600));
+      }, () => gp.aviso('🎤 Hace falta permiso para usar el micrófono', 2400));
     }
     function vozArriba(t) {
       clearTimeout(t.tope); t.b.classList.remove('grabando');
@@ -626,7 +628,7 @@ GREENPAD.plugin({
         gp.poner(p, s0, 1, corr);
         E.mics[t.voz - 1] = true; const dot = raiz.querySelector(`.mano-pt[data-k=mic${t.voz}]`); if (dot) dot.classList.add('lleno');
         pintarPads(); pintarLoops();
-        gp.aviso(`Voz en loop en ${NOMBRE[p]} (MIC ${t.voz})`, 2200);
+        gp.aviso(`MIC ${t.voz} → ${NOMBRE[p]}`, 1800);
       });
     }
     // mantener apretado: aparece el sonido arriba del dedo y deslizando a los costados se elige otro
@@ -640,7 +642,7 @@ GREENPAD.plugin({
       pintarBurbuja(t); el.burb.classList.add('on');
       if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
     }
-    function pintarBurbuja(t) { const p = t.pad.dataset.p; el.burb.querySelector('small').textContent = NOMBRE[p]; el.burb.querySelector('b').textContent = t.elige.l[t.elige.j].nombre; }
+    function pintarBurbuja(t) { const p = t.pad.dataset.p; el.burb.querySelector('small').textContent = NOMBRE[p]; el.burb.querySelector('b').textContent = ETQ(t.elige.l[t.elige.j].nombre); }
     function apoyar(e) {
       if (E.edita) { editaAbajo(e); return; }
       const pad = e.target.closest('.mano-pad'), pt = e.target.closest('.mano-pt');
@@ -686,7 +688,7 @@ GREENPAD.plugin({
     function cambiarEstilo(dir) {
       const p = E.ultima, e = estiloDe(p); if (!e.l.length) return;
       const n = e.l[(e.j + dir + e.l.length) % e.l.length];
-      ponerSonido(p, n); gp.aviso(`${NOMBRE[p]}: ${n.nombre}`, 900);
+      ponerSonido(p, n); gp.aviso(`${NOMBRE[p]}: ${ETQ(n.nombre)}`, 900);
     }
 
     // ---------- grabar: LOOP mientras se mantiene, pasando al track siguiente si dura más de un compás ----------
@@ -700,8 +702,8 @@ GREENPAD.plugin({
       E.prox = null;
       const c = E.cadena || [], ult = c[c.length - 1];
       if (c.length > 1 && vacio(ult)) { c.pop(); if (E.track === ult) gp.siguiente(c[0]); }   // se soltó apenas entró el nuevo
-      if (c.length > 1) gp.aviso(`El loop ocupa ${c.join(', ')}: suenan seguidos. ↶ deshace, ■ para y lo guarda.`, 2600);
-      else if ((G.vioSoltar || 0) < 2) { G.vioSoltar = (G.vioSoltar || 0) + 1; guardarPref(); gp.aviso('Loop listo. ↶ lo deshace, ■ para y lo guarda.', 2200); }
+      if (c.length > 1) gp.aviso(`Loop: ${c.join(' → ')} · ↶ undo · ■ save`, 2400);
+      else if ((G.vioSoltar || 0) < 2) { G.vioSoltar = (G.vioSoltar || 0) + 1; guardarPref(); gp.aviso('Loop ✓ · ↶ undo · ■ save', 2000); }
       pintarEst();
     }
     function empezar() {
@@ -712,7 +714,7 @@ GREENPAD.plugin({
       if (!E.cadena || !E.cadena.includes(E.track)) E.cadena = [E.track];  // grabar encima de una frase de varios tracks la sigue
       E.grab = true; raiz.classList.add('grab');
       gp.grabarEnVivo(true);                                                 // arranca la música si estaba quieta
-      if (!G.vioLoop) { G.vioLoop = true; guardarPref(); gp.aviso('Grabando mientras mantengas LOOP. Si pasa el compás, sigue en el track siguiente.', 4200); }
+      if (!G.vioLoop) { G.vioLoop = true; guardarPref(); gp.aviso('● Rec mientras mantengas LOOP. Si pasa el compás, sigue en el track siguiente.', 3800); }
       pintarEst();
     }
     // seguir: deja de grabar y la música sigue sonando. Sin seguir, para todo.
@@ -748,7 +750,7 @@ GREENPAD.plugin({
         if (E.grab && !E.prox && E.pasos >= (ev.pasos || 16) - 5) {                           // si recién empezó, sigue encima de este mismo track
           const L = i >= 0 && i < c.length - 1 ? c[i + 1] : proximo(ev.track);
           if (L) { E.prox = L; gp.siguiente(L, true); }
-          else { E.prox = 'quedar'; if (!E.avisoLleno) { E.avisoLleno = true; gp.aviso('No quedan tracks vacíos: sigue grabando sobre este', 2200); } }
+          else { E.prox = 'quedar'; if (!E.avisoLleno) { E.avisoLleno = true; gp.aviso('No quedan tracks vacíos: sigue sobre este', 2000); } }
           pintarEst();
         } else if (!E.grab && c && c.length > 1 && i >= 0) {
           const L = c[(i + 1) % c.length], est = gp.estado() || {};
@@ -774,15 +776,15 @@ GREENPAD.plugin({
     function pintarMas() {
       raiz.querySelectorAll('.hoja-mas [data-a]').forEach(b => {
         const a = b.dataset.a;
-        if (a === 'clic') { b.classList.toggle('on', !!G.clic); b.textContent = G.clic ? 'Sí' : 'No'; }
+        if (a === 'clic') { b.classList.toggle('on', !!G.clic); b.textContent = G.clic ? 'ON' : 'OFF'; }
         if (a === 'der' || a === 'izq') b.classList.toggle('on', G.mano === a);
       });
     }
     function hoja() {
       const est = gp.estado() || {}, b = bloques();
       const d = new Date(), fecha = `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      el.nombre.value = est.nombre && !/^mi (tema|beat)$/i.test(est.nombre) ? est.nombre : 'Sesión ' + fecha;
-      el.resumen.textContent = b.length > 1 ? `Armar la canción con lo grabado (${b.length} partes)` : 'Armar la canción con lo grabado';
+      el.nombre.value = est.nombre && !/^(mi (tema|beat)|my (song|beat))$/i.test(est.nombre) ? est.nombre : 'Session ' + fecha;
+      el.resumen.textContent = b.length > 1 ? `SONG (${b.length} parts)` : 'SONG';
       el.armarCancion.checked = b.length > 1; el.armarCancion.disabled = b.length < 2;
       el.armarCancion.closest('label').style.display = b.length > 1 ? '' : 'none';   // solo si el loop ocupa varios tracks
       el.mas.classList.remove('on'); el.trk.classList.remove('on'); el.hoja.classList.add('on');
@@ -794,7 +796,7 @@ GREENPAD.plugin({
       if (el.armarCancion.checked && b.length > 1) gp.ponerCancion(b, true);
       const n = gp.guardarComo(el.nombre.value.trim());
       el.hoja.classList.remove('on'); el.nombre.blur(); E.hubo = false;
-      gp.aviso(`"${n}" quedó guardado en Mis beats`, 2600);
+      gp.aviso(`"${n}" · My beats ✓`, 2200);
       pintarEst();
     }
 
@@ -817,14 +819,14 @@ GREENPAD.plugin({
       const cruz = (orden[0][0] - pul[0]) * (orden[3][1] - pul[1]) - (orden[0][1] - pul[1]) * (orden[3][0] - pul[0]);
       G.mano = cruz > 0 ? 'der' : 'izq';                                      // como en la foto: derecha
       G.pos = [pul, ...orden].map(([x, y]) => [x / innerWidth, y / innerHeight]); G.custom = null; guardarPref();
-      setTimeout(() => { el.calib.classList.remove('on'); [...el.calib.querySelectorAll('.dot')].forEach(x => x.remove()); armarPads(); gp.aviso(E.edita ? 'Listo: ahora podés ajustar cada uno a mano' : 'Listo: todo quedó acomodado a tu mano'); }, 350);
+      setTimeout(() => { el.calib.classList.remove('on'); [...el.calib.querySelectorAll('.dot')].forEach(x => x.remove()); armarPads(); gp.aviso(E.edita ? '✓ Ajustá cada uno a mano' : '✓'); }, 350);
     }
 
     // ---------- botones y teclas ----------
     function accion(k) {
       if (k === 'des') {
         gp.deshacer(); E.marcado = false; setTimeout(pintarLoops, 30);
-        if ((G.vioDes || 0) < 2) { G.vioDes = (G.vioDes || 0) + 1; guardarPref(); setTimeout(() => gp.aviso('Deshecho. Mantené ↶ para rehacer.', 1800), 700); }
+        if ((G.vioDes || 0) < 2) { G.vioDes = (G.vioDes || 0) + 1; guardarPref(); setTimeout(() => gp.aviso('↶ · hold: redo', 1600), 700); }
       }
       else if (k === 'fin') { if (E.grab) terminar(true); else { gp.parar(); anillo(-1); if (E.hubo) hoja(); } }
       else if (k === 'mas') { pintarMas(); el.hoja.classList.remove('on'); el.trk.classList.remove('on'); el.mas.classList.toggle('on'); }
@@ -834,8 +836,8 @@ GREENPAD.plugin({
       const a = b.dataset.a;
       if (a === 'cerrar') cerrar();
       else if (a === 'grilla') aGrilla();
-      else if (a === 'altiempo') { gp.alTiempo(); E.hubo = true; gp.aviso('Listo: lo grabado quedó justo en los pasos. ↶ lo vuelve a como lo tocaste.', 2600); }
-      else if (a === 'vaciar') { gp.marcarDeshacer(); E.hubo = true; ORDEN.forEach(vaciar); pintarLoops(); el.mas.classList.remove('on'); gp.aviso('Loop vacío. ↶ lo trae de vuelta.', 2200); }
+      else if (a === 'altiempo') { gp.alTiempo(); E.hubo = true; gp.aviso('Quantize ✓ · ↶', 1800); }
+      else if (a === 'vaciar') { gp.marcarDeshacer(); E.hubo = true; ORDEN.forEach(vaciar); pintarLoops(); el.mas.classList.remove('on'); gp.aviso('Loop ✕ · ↶', 1800); }
       else if (a === 'rehacer') { gp.rehacer(); setTimeout(pintarLoops, 30); }
       else if (a === 'tracks') { if (el.tk._des) el.tk._des = false; else if (el.trk.classList.contains('on')) el.trk.classList.remove('on'); else abrirTracks(); }
       else if (a === 'ir') { E.selT = b.dataset.l; irA(b.dataset.l); pintarTracks(); }
@@ -846,7 +848,7 @@ GREENPAD.plugin({
       else if (a === 'original') { G.pos = null; G.custom = null; guardarPref(); el.mas.classList.remove('on'); armarPads(); }
       else if (a === 'acomodar') editar(true);
       else if (a === 'listo') editar(false);
-      else if (a === 'dedos') { if (matchMedia('(pointer:coarse)').matches) el.calib.classList.add('on'); else gp.aviso('Para apoyar los 5 dedos hace falta una pantalla táctil; acá podés mover y agrandar con el mouse', 2800); }
+      else if (a === 'dedos') { if (matchMedia('(pointer:coarse)').matches) el.calib.classList.add('on'); else gp.aviso('5 fingers: hace falta pantalla táctil; acá mové y agrandá con el mouse', 2600); }
       else if (a === 'calibCancelar') el.calib.classList.remove('on');
       else if (a === 'guardar') guardar();
       else if (a === 'seguir') { el.hoja.classList.remove('on'); el.nombre.blur(); }
@@ -856,7 +858,7 @@ GREENPAD.plugin({
       const k = e.key.toLowerCase(), p = TECLA[k];
       if (p) {
         e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || !E.pads[p]) return;
-        if (E.goma != null) { gp.marcarDeshacer(); E.hubo = true; vaciar(p); pintarLoops(); gp.aviso(`${NOMBRE[p]}: vacío. ↶ lo trae de vuelta.`, 1600); return; }
+        if (E.goma != null) { gp.marcarDeshacer(); E.hubo = true; vaciar(p); pintarLoops(); gp.aviso(`${NOMBRE[p]} ✕ · ↶`, 1400); return; }
         const r = E.pads[p].getBoundingClientRect(); golpe(E.pads[p], r.top + r.height / 2); return;
       }
       if (k === 'arrowleft' || k === 'arrowright') { e.preventDefault(); e.stopImmediatePropagation(); cambiarEstilo(k === 'arrowleft' ? -1 : 1); return; }
@@ -872,13 +874,13 @@ GREENPAD.plugin({
 
     // ---------- abrir y cerrar ----------
     function abrir() {
-      if (falta().length) { gp.aviso('Mano necesita la versión nueva de PAMPAD (recargá la página)', 3200); return; }
+      if (falta().length) { gp.aviso('Hand necesita la versión nueva de PAMPAD (recargá la página)', 3200); return; }
       if (!raiz) armar();
       if (E.oculta) { volver(); return; }
       E.abierta = true; const est = gp.estado() || {}; E.track = est.track || 'A';
       raiz.style.display = ''; requestAnimationFrame(() => raiz.classList.add('on'));
       armarPads(); pintarEst(); pintarPerillas();
-      if (!G.vio2) { G.vio2 = true; guardarPref(); setTimeout(() => gp.aviso('Mantené LOOP y tocá las almohadillas: queda sonando. Arriba, el track: deslizalo para cambiar de parte.', 5200), 400); }
+      if (!G.vio2) { G.vio2 = true; guardarPref(); setTimeout(() => gp.aviso('Mantené LOOP y tocá los pads: queda sonando. Arriba, el track: deslizalo para cambiar de parte.', 4600), 400); }
       Promise.resolve(gp.misGrabaciones()).then((l) => { E.mics = [0, 1, 2].map(i => !!(l && l[i])); armarPads(); }).catch(() => {});
     }
     // a la grilla sin cortar nada (la grabación y los loops siguen); el botón MANO vuelve
@@ -903,8 +905,8 @@ GREENPAD.plugin({
 
     gp.herramienta({
       id: 'mano',
-      nombre: 'Mano',
-      detalle: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano, mantené apretado para cambiar el sonido. LOOP graba mientras lo mantenés y queda sonando; arriba cambiás de track y nombrás la parte; BORRAR corrige y ↶ deshace.',
+      nombre: 'Hand',
+      detalle: 'Tocá con la mano apoyada en la pantalla: los 8 instrumentos a mano, mantené apretado para cambiar el sonido. LOOP graba mientras lo mantenés y queda sonando; arriba cambiás de track y nombrás la parte; ERASE corrige y ↶ deshace.',
       abrir,
     });
   },
