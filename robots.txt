@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /Claude%20outputs/
+Disallow: /fuente/
+
+Sitemap: https://pampad.minigeo.org/sitemap.xml

@@ -520,3 +520,12 @@ No hace falta tocar `index.html` ni subir `VERSION` en `sw.js`. El botón "Manda
 - De paso se arregló que las capas del estilo 9 en adelante (Cencerro, Claves y Palmas en Percu, y Grabación como capa en caja, hi-hat, percu y melodía) quedaban tildadas pero no sonaban.
 - Las perillas y botones de plugins de bandejas van abajo de los dos canales (debajo de FRENO, REBOBINAR, FILTRO y los íconos de instrumentos), en un bloque PLUGINS a todo el ancho, una tarjeta por plugin. La consola del centro queda corta y la pantalla de bandejas se desliza para abajo para llegar a los plugins.
 - Se arregló que el botón de borrar (un beat en Mis beats, o un plugin en el menú) quedaba trabado en "¿Borrar?": usaba la clase `arm`, que es la del brazo del tocadiscos y no deja tocar.
+
+## Buscadores y redes (SEO)
+
+- Dominio principal: `https://pampad.minigeo.org/`. Está escrito en el `<link rel="canonical">`, en las etiquetas `og:` y en el bloque `application/ld+json` de `index.html` y `plugins.html`, y en `sitemap.xml` y `robots.txt`. Si algún día cambia el dominio, hay que cambiarlo en esos lugares.
+- `plugins.html` y `temas.html` se publican en Cloudflare Pages como `/plugins` y `/temas` (sin `.html`), por eso el canonical y el sitemap usan esas direcciones.
+- Título y lema: "PAMPAD · Free music in your browser", igual que en los videos. El pie de `index.html` y `plugins.html` muestra `pampad.minigeo.org · free music in your browser`.
+- `og-image.png` (1200 x 630) es la imagen que aparece al compartir el enlace en WhatsApp, redes, etc.
+- `index.html` tiene un `<noscript>` con la descripción de PAMPAD en español e inglés, para buscadores y asistentes de IA que no ejecutan JavaScript. Si cambia el texto de `acerca.txt`, conviene actualizarlo ahí también.
+- Al sumar una página nueva, agregarla a `sitemap.xml`.

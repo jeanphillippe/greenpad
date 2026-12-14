@@ -3,8 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<title>PAMPAD</title>
-<meta name="description" content="PAMPAD: armá canciones con batería, bajo, guitarras, piano y vientos grabados de verdad. Funciona offline y guarda tus temas en el dispositivo.">
+<title>PAMPAD · Free music in your browser | Hacé música gratis</title>
+<meta name="description" content="PAMPAD, free music in your browser: armá beats y canciones gratis con batería, bajo, guitarras y piano grabados de verdad. Sin instalar y también sin conexión.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://pampad.minigeo.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PAMPAD">
+<meta property="og:title" content="PAMPAD · Free music in your browser">
+<meta property="og:description" content="Armá beats y canciones gratis en el navegador, tocando cuadros en una grilla. Sin instalar nada y también sin conexión.">
+<meta property="og:url" content="https://pampad.minigeo.org/">
+<meta property="og:image" content="https://pampad.minigeo.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PAMPAD, free music in your browser">
+<meta property="og:locale" content="es_AR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PAMPAD · Free music in your browser">
+<meta name="twitter:description" content="Armá beats y canciones gratis en el navegador. Sin instalar nada y también sin conexión.">
+<meta name="twitter:image" content="https://pampad.minigeo.org/og-image.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://pampad.minigeo.org/#website",
+   "name": "PAMPAD",
+   "alternateName": [
+    "Pampad",
+    "PAMPAD, free music in your browser"
+   ],
+   "url": "https://pampad.minigeo.org/",
+   "inLanguage": "es",
+   "publisher": {
+    "@id": "https://jeanphillippe.com/#studio"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://pampad.minigeo.org/#app",
+   "name": "PAMPAD",
+   "url": "https://pampad.minigeo.org/",
+   "description": "Free music in your browser. Caja de ritmos y secuenciador gratis para armar canciones tocando cuadros en una grilla, sin saber de notas: batería, bajo, guitarras, piano, vientos y grabaciones propias. Funciona en el teléfono y en la compu, también sin conexión.",
+   "applicationCategory": "MultimediaApplication",
+   "applicationSubCategory": "Music maker",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "inLanguage": "es",
+   "image": "https://pampad.minigeo.org/og-image.png",
+   "featureList": [
+    "Caja de ritmos con grilla de 16 pasos",
+    "Instrumentos grabados de verdad",
+    "Bandejas para mezclar en vivo",
+    "Grabar sonidos con el micrófono",
+    "Música sobre un video",
+    "Descarga en MP3, WAV o video",
+    "Plugins de instrumentos, bandejas y visuales",
+    "Funciona sin conexión"
+   ],
+   "isPartOf": {
+    "@id": "https://pampad.minigeo.org/#website"
+   },
+   "author": {
+    "@id": "https://jeanphillippe.com/#studio"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://jeanphillippe.com/#studio",
+   "name": "Jean Phillippe Studio",
+   "url": "https://jeanphillippe.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Santa Rosa",
+    "addressRegion": "La Pampa",
+    "addressCountry": "AR"
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0f1612">
 <link rel="manifest" href="banda.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -129,7 +214,7 @@ svg{display:block}
 .pp .ip{transform:translateX(1px)}
 .pp .ia,.pp.on .ip{display:none}
 .pp.on .ia{display:block}
-.logo{font-weight:800;font-size:clamp(22px,2.2vw,32px);letter-spacing:-.03em;color:var(--cy);flex:none;line-height:1}
+.logo{margin:0;font-weight:800;font-size:clamp(22px,2.2vw,32px);letter-spacing:-.03em;color:var(--cy);flex:none;line-height:1}
 .logo span{color:var(--ink)}
 /* frase sobre el logo, inclinada y latiendo (como la de Minecraft). Las frases están en frases.txt */
 @font-face{font-family:"GPHand";src:url(caveat-bold.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -589,6 +674,7 @@ input.xf::-moz-range-thumb{width:30px;height:40px;border:0;border-radius:8px;bac
 a.about-l{text-decoration:none}
 .ftl{display:flex;justify-content:center;gap:2px}
 .ftl .about-l{margin:2px 0 0}
+.ftag{margin:2px 0 0;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);opacity:.65}
 /* plugins */
 a.btn{display:block;text-decoration:none}
 #plugs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -1084,7 +1170,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <div class="mp-sec mptools" id="mpTools"></div>
     </div>
     <div class="spacer"></div>
-    <div class="logo">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
+    <h1 class="logo">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></h1>
     <div class="grille gr" aria-hidden="true"></div>
     <div class="ambpop" id="ambPop" role="dialog" aria-label="Elegir ambiente" hidden></div>
   </header>
@@ -1107,10 +1193,19 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <div class="vd-sec"><p class="vd-info" id="vdCuts"></p><div class="vd-sug" id="vdSug" hidden></div></div>
       <div class="vd-sec vd-more"><button class="mbt" id="vdFit" title="Cambia el tempo para que la canción termine junto con el video">AJUSTAR TEMPO AL VIDEO</button><button class="mbt" id="vdNew">OTRO VIDEO</button><button class="mbt pri" id="vdDl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7"/><path d="M2.8 11.2v1.3a1.5 1.5 0 001.5 1.5h7.4a1.5 1.5 0 001.5-1.5v-1.3"/></svg>AUDIO PARA EL VIDEO</button></div>
     </div>
-  </section><footer class="madeby madeby-end"><span class="ftl"><button class="about-l" data-about>ACERCA DE</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">TEMAS</a></span><a href="https://jeanphillippe.com" target="_blank"><img src="https://jeanphillippe.com/madeby-light.png" style="opacity:.8;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer></main>
+  </section><footer class="madeby madeby-end"><span class="ftl"><button class="about-l" data-about>ACERCA DE</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">TEMAS</a></span><p class="ftag notranslate" translate="no">pampad.minigeo.org · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank"><img src="https://jeanphillippe.com/madeby-light.png" style="opacity:.8;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer></main>
 </div>
 
-<footer class="madeby madeby-page"><span class="ftl"><button class="about-l" data-about>ACERCA DE</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">TEMAS</a></span><a href="https://jeanphillippe.com" target="_blank"><img src="https://jeanphillippe.com/madeby-light.png" style="opacity:.8;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer>
+<footer class="madeby madeby-page"><span class="ftl"><button class="about-l" data-about>ACERCA DE</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">TEMAS</a></span><p class="ftag notranslate" translate="no">pampad.minigeo.org · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank"><img src="https://jeanphillippe.com/madeby-light.png" style="opacity:.8;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer>
+
+<noscript><section class="nojs" style="max-width:640px;margin:0 auto;padding:16px 20px;line-height:1.55">
+<h2>PAMPAD: free music in your browser</h2>
+<p>PAMPAD es una caja de ritmos gratis para armar canciones en el navegador con distintos instrumentos: batería, bajo, guitarras, piano, vientos y más. Se arma tocando cuadros en una grilla, sin necesidad de saber de escalas ni de notas.</p>
+<p>Los tracks se combinan en una canción, se mezclan en las bandejas y se pueden poner sobre un video. El tema se baja en MP3, WAV o video. Funciona en el teléfono y en la compu, también sin conexión, y todo queda guardado en el propio equipo.</p>
+<p lang="en">PAMPAD is a free beat maker and music sequencer that runs in your browser: tap the grid to build tracks with real recorded drums, bass, guitars and piano, mix them on two decks, record your own sounds and export MP3, WAV or video. No install, works offline.</p>
+<p><a href="plugins.html">Plugins de PAMPAD</a> · <a href="temas.html">Temas de la comunidad</a> · <a href="https://jeanphillippe.com">Jean Phillippe Studio</a></p>
+<p>Para usar PAMPAD hay que activar JavaScript.</p>
+</section></noscript>
 
 <div id="notes" role="dialog" aria-label="Elegir nota"></div>
 
