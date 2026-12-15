@@ -16,7 +16,7 @@ GREENPAD.plugin({
   id: 'liquida',
   nombre: 'Liquid A',
   autor: 'PAMPAD',
-  version: '4.0',
+  version: '4.1',
   tipo: 'visual',
   descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
   setup(gp) {
@@ -462,7 +462,7 @@ void main() {
       for (let i = 0; i < N; i++) {
         const r = Math.hypot(X[i], Z[i]);
         if (T[i] && r > 0.9) { m.t[i] += dt; if (m.t[i] > m.tv[i]) nueva(m, i, 1.6 + Math.random() * 2.4); }
-        if (r > 3.1 || Y[i] < -1 || Y[i] > 7) nueva(m, i, 1.6 + Math.random() * 2.4);
+        if (!(r <= 3.1 && Y[i] >= -1 && Y[i] <= 7)) nueva(m, i, 1.6 + Math.random() * 2.4);
         const x = X[i], z = Z[i], o = i * 5, rr = Math.hypot(x, z);
         out[o] = x; out[o + 1] = Y[i]; out[o + 2] = z; out[o + 3] = 0.024; out[o + 4] = Y[i] > 0.6 ? prof(rr) : suelo(x, z, rr, U);
       }
@@ -612,8 +612,11 @@ void main() {
         if (!MAL && !GL) { try { GL = armar(); } catch (e) { MAL = true; console.warn('Liquid A:', e); } }
         if (GL) {
           if (!m.x) iniciar(m);
-          const dt = m.tAnt == null ? 1 / 30 : Math.max(0, Math.min(0.05, v.ahora - m.tAnt)); m.tAnt = v.ahora;
-          mover(m, v, dt); camara(m, v, dt);
+          // el tiempo puede no avanzar entre dos cuadros (antes de que arranque la música se dibuja varias veces el segundo 0):
+          // ahí el líquido se queda quieto, porque la simulación divide por dt. Si el tema vuelve atrás, sigue con un paso normal.
+          let dt = m.tAnt == null || v.ahora < m.tAnt ? 1 / 30 : Math.min(0.05, v.ahora - m.tAnt);
+          if (dt >= 0.004) { m.tAnt = v.ahora; mover(m, v, dt); } else dt = 0;
+          camara(m, v, dt);
           dibujarGL(v, m);
           g.drawImage(GL.cv, 0, 0, W, H);
         } else dibujar2D(g, v);
