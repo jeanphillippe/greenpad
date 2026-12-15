@@ -5,6 +5,7 @@
 //   hi-hat según cómo suena cada golpe). Tocando un instrumento de la fila, lo que digas va ahí.
 // - Después de una toma, tocar otro instrumento vacío lo suma usando la misma toma: el bajo sigue los acordes, los
 //   acordes acompañan la melodía, la guitarra contesta en los huecos. BAND los suma todos de una vez.
+// - Volver a tocar un instrumento elegido saca lo que Whisper puso ahí (y otra vez lo devuelve). Lo que armaste a mano no lo toca.
 // - ‹ › cambia el sonido del último instrumento, incluidos los de los plugins. SPEED la toca al doble o a la mitad.
 // - Con el tema vacío, el tempo, el tono y el ambiente salen de lo que tarareaste. Si ya hay algo armado, la toma se
 //   acomoda a eso. Con la música sonando, cada golpe cae en el momento en que lo dijiste.
@@ -15,7 +16,7 @@
   id: 'whisper',
   nombre: 'Whisper',
   autor: 'PAMPAD',
-  version: '1.0',
+  version: '1.1',
   tipo: 'herramienta',
   descripcion: 'Te lo digo y lo toca: hold el botón grande, tarareá una melodía o hacé el ritmo con la boca, y queda escrito en la grilla con los instrumentos que elijas. BAND le suma bajo, acordes, guitarra y batería.',
 
@@ -23,7 +24,8 @@
     const KEY = 'pampad.whisper.v1', LETS = 'ABCDEFGH', PIS = gp.pistas, MAX = 10;
     const NOMBRES = ['KICK', 'SNARE', 'HI-HAT', 'PERC', 'BASS', 'GUITAR', 'CHORDS', 'MELODY'], BS = 4, GT = 5, CH = 6, LD = 7;
     const NECESITA = ['tempo', 'compases', 'ambiente', 'encadenar', 'microfono', 'notas', 'ponerNotas', 'estilos', 'elegirEstilo', 'marcarDeshacer'];
-    const MIC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5.5" y="1.8" width="5" height="8" rx="2.5"/><path d="M3.2 7.6a4.8 4.8 0 009.6 0M8 12.4v2.2"/></svg>';
+    // una boca abierta con dos ondas de sonido
+    const BOCA = '<svg viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 11.2C4 7.6 6.3 5 8.2 5c1.1 0 1.7.9 2.8.9S12.700 5 13.800 5c1.900 0 4.200 2.600 6.600 6.200-2.400 4.200-5.500 6.600-9.400 6.600S4 15.400 1.600 11.200z"/><path d="M5.200 11c3.600-1.500 8-1.500 11.600 0-1.600 2.500-3.500 3.600-5.800 3.600S6.800 13.500 5.200 11z" fill="currentColor" stroke="none"/><path d="M22.800 7.800c1.200 2 1.200 4.800 0 6.800M26 5.200c2.200 3.600 2.200 8.400 0 12"/></svg>';
     // juegos de batería: los de PAMPAD y los de los plugins que vienen prendidos (bombo, caja, hi-hat)
     const KITS = [['Band', 'Banda', 'Banda', 'Banda'], ['Acoustic', 'Acústico', 'Acústico', 'Acústico'], ['90s', 'Noventa', 'Noventa', 'Noventa'], ['808', '808', 'Caja 808', 'Hat 808'],
       ['Boom Bap', 'Boom Bap', 'Boom Bap', 'Boom Bap'], ['Trap', 'Trap', 'Clap trap', 'Trap'], ['Tu Cha Cha', 'Tum', 'Cha', 'Chocalho']];
@@ -281,21 +283,21 @@
 .whs .whs-pad{position:relative;width:100%;height:clamp(96px,19vh,150px);padding:0;border-radius:16px;overflow:hidden;background:var(--chip);color:var(--ink2);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--red) 60%,transparent);touch-action:none;cursor:pointer}
 .whs-pad canvas{position:absolute;inset:0;width:100%;height:100%}
 .whs-pad .whs-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}
-.whs-pad .whs-c svg{width:30px;height:30px;color:var(--red)}
+.whs-pad .whs-c svg{width:74px;height:54px;color:var(--red)}
+.whs-pad.pide .whs-c svg{opacity:.45}
 .whs-pad .whs-c b{font-size:17px;font-weight:800;letter-spacing:.08em}
-.whs-pad .whs-c span{font-size:12px;font-weight:600;color:var(--ink)}
 .whs-pad.lista .whs-c{justify-content:flex-end;padding-bottom:7px}
-.whs-pad.lista .whs-c svg,.whs-pad.lista .whs-c span{display:none}
+.whs-pad.lista .whs-c svg,.whs-pad .whs-c b:empty{display:none}
 .whs-pad.lista .whs-c b{font-size:11px;color:var(--ink)}
 .whs .whs-pad.pide{box-shadow:inset 0 0 0 2px var(--red);transform:scale(.985)}
 .whs .whs-pad.rec{background:var(--red);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 28%,transparent);transform:scale(.985)}
 .whs-pad.rec .whs-c{justify-content:flex-start;align-items:flex-end;padding:8px 12px}
-.whs-pad.rec .whs-c svg,.whs-pad.rec .whs-c span{display:none}
+.whs-pad.rec .whs-c svg{display:none}
 .whs-pad.rec .whs-c b{font-size:14px;font-variant-numeric:tabular-nums;color:#fff}
 .whs-msg{margin:0;min-height:17px;font-size:12px;line-height:17px;font-weight:600;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .whs-msg b{color:var(--ink2)}
 .whs-dot{position:fixed;z-index:6;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:50px;height:50px;border:0;border-radius:50%;background:var(--drawer);color:var(--red);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
-.whs-dot svg{width:24px;height:24px}
+.whs-dot svg{width:32px;height:24px}
 html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
 @media (max-height:520px){
 .whs{max-width:none;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 10px}
@@ -313,13 +315,13 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
       <button class="whs-auto" title="Melodía o ritmo, decide solo">AUTO</button><button class="whs-kit" title="Todo a la batería">DRUMS</button>
       <button class="whs-ic whs-min" aria-label="Minimize">–</button><button class="whs-ic whs-x" aria-label="Close">×</button></div>
       <div class="whs-i"></div>
-      <button class="whs-pad" aria-label="Hold ●"><canvas></canvas><span class="whs-c">${MIC}<b></b><span></span></span></button>
+      <button class="whs-pad" aria-label="Hold ●"><canvas></canvas><span class="whs-c">${BOCA}<b></b></span></button>
       <div class="whs-s"><button class="whs-ic whs-a" aria-label="Previous sound">‹</button><span class="whs-son"></span><button class="whs-ic whs-d" aria-label="Next sound">›</button>
       <button class="whs-band" title="Suma bajo, acordes, guitarra y batería a tu toma">BAND</button><button class="whs-vel" title="La misma toma, al doble o a la mitad">×1</button><button class="whs-ic whs-un" aria-label="Undo">↶</button></div>
       <p class="whs-msg" aria-live="polite"></p>`;
-    const dot = document.createElement('button'); dot.className = 'whs-dot'; dot.hidden = true; dot.setAttribute('aria-label', 'Whisper'); dot.innerHTML = MIC;
+    const dot = document.createElement('button'); dot.className = 'whs-dot'; dot.hidden = true; dot.setAttribute('aria-label', 'Whisper'); dot.innerHTML = BOCA;
     ui.appendChild(dock); ui.appendChild(dot);
-    const $ = (s) => dock.querySelector(s), pad = $('.whs-pad'), cv = $('canvas'), elB = $('.whs-c b'), elS = $('.whs-c span'), elMsg = $('.whs-msg'), insts = [];
+    const $ = (s) => dock.querySelector(s), pad = $('.whs-pad'), cv = $('canvas'), elB = $('.whs-c b'), elMsg = $('.whs-msg'), insts = [];
     for (let p = 0; p < 8; p++) { const b = document.createElement('button'); b.className = 'whs-p'; b.addEventListener('click', () => tocarInst(p)); $('.whs-i').appendChild(b); insts.push(b); }
     dock.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -337,6 +339,19 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
     function lugar(k, mios) { const n = gp.notas(), o = []; for (let i = k + 1; i < 8 && o.length < 2; i++) { if (n[i].some(tiene) && !(mios && mios.includes(i))) break; o.push(i); } return o; }
     // ¿queda algo en el tema si se sacan estas filas del track? (soloMel: mirando solo lo melódico)
     function queda(filas, soloMel) { const n = gp.notas(), k = base(), ks = toma && toma.tracks && toma.tracks[0] === k ? toma.tracks : [k]; return n.some((p, i) => p.some((f, t) => !(ks.includes(i) && filas.includes(t)) && !(soloMel && t < 4) && tiene(f))); }
+
+    // cada cambio guarda cómo estaba la toma junto con la grilla de ese momento: al deshacer (acá o con el botón de PAMPAD)
+    // se busca esa misma grilla y vuelve la toma que le corresponde
+    const hist = [], foto = () => JSON.stringify(gp.notas());
+    function marcar() {
+      hist.push({ g: foto(), toma, ult, p: toma && new Map(toma.puestos), s: toma && new Set(toma.sin), vel: toma && toma.vel, tr: toma && toma.tracks, ca: toma && toma.cadena });
+      if (hist.length > 30) hist.shift(); gp.marcarDeshacer();
+    }
+    function sincronizar() {
+      if (!hist.length) return; const g = foto(); let i = hist.length - 1; while (i >= 0 && hist[i].g !== g) i--; if (i < 0) return;
+      const h = hist[i], ca = !!(toma && toma.cadena); hist.length = i; toma = h.toma; ult = h.ult; if (toma) Object.assign(toma, { puestos: new Map(h.p), sin: new Set(h.s), vel: h.vel, tracks: h.tr, cadena: h.ca });
+      if (ca && !(toma && toma.cadena)) gp.encadenar(false);
+    }
 
     // ================= de la toma a la grilla =================
     const pasosDe = (T) => T.pasos.map(p => Math.round(p * T.vel));
@@ -358,7 +373,7 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
         if (!T.percu) { // de una melodía: bombo y caja marcan el compás, y el hi-hat rellena
           for (let b = 0; b < N; b += 16) { o[0][b] = 1; o[1][b + 4] = o[1][b + 12] = 1; o[0][b + 4] = o[0][b + 12] = 0; } for (let s = 0; s < N; s += 2) o[2][s] = 1;
         }
-        o.forEach((f, i) => r.set(i, f));                                                // DRUMS es la batería entera; para sumar solo un hi-hat, se toca HI-HAT
+        o.forEach((f, i) => { if (!T.sin.has(i)) r.set(i, f); });                                                // DRUMS es la batería entera; para sumar solo un hi-hat, se toca HI-HAT
       } else if (d < 4) r.set(d, fila(T, () => 1));
       else if (directo && d !== CH && T.alturas) r.set(d, fila(T, i => T.alturas[i]));
       else {
@@ -391,12 +406,21 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
       if (T.tracks.length > 1) { gp.encadenar(true); T.cadena = true; } else if (T.cadena && T.libre) { gp.encadenar(false); T.cadena = false; }
       if (sonaba && !est().tocando) gp.play();
     }
-    function poner(T, ds) { gp.marcarDeshacer(); ds.forEach(d => { if (!T.puestos.has(d)) T.puestos.set(d, false); }); ult = ds[ds.length - 1]; escribir(T); }
+    function poner(T, ds) { marcar(); ds.forEach(d => { if (d === 'kit') T.sin.clear(); if (!T.puestos.has(d)) T.puestos.set(d, d === T.directo); }); ult = ds[ds.length - 1]; escribir(T); }
 
+    // ¿lo que hay en este instrumento lo puso la toma?
+    const puso = (T, p) => !!T && (T.puestos.has(p) || (p < 3 && T.puestos.has('kit') && !T.sin.has(p)));
+    // saca de la grilla lo que puso la toma en un instrumento (o en toda la batería). Volver a tocarlo lo devuelve
+    function quitar(T, d) {
+      marcar(); const filas = filasDe(d).filter(t => puso(T, t)), n = gp.notas();
+      if (d !== 'kit' && !T.puestos.has(d)) { T.sin.add(d); if (T.sin.size === 3) T.puestos.delete('kit'); } else T.puestos.delete(d);
+      (T.tracks || [iT()]).forEach(k => filas.forEach(t => { n[k][t] = n[k][t].map(() => 0); })); gp.ponerNotas(n);
+      if (!T.puestos.size && T.cadena) { gp.encadenar(false); T.cadena = false; }
+    }
     // recién grabada: decide a dónde va, y si el tema está vacío le da su tempo, su tono y su ambiente
     function usar(T, dest, pisa) {
       const aKit = dest === 'kit' || (dest === 'auto' && T.percu), d = aKit ? 'kit' : dest === 'auto' ? LD : dest, F = filasDe(d);
-      if (!pisa) gp.marcarDeshacer();
+      if (!pisa) marcar();
       const mios = F.concat(pisa || []), k0 = base(), ant = toma && toma.tracks && toma.tracks[0] === k0 ? toma.tracks : [k0];
       if (!T.sonando) { // la toma anterior se va de todos los tracks que ocupaba
         callado(() => gp.irATrack(LETS[k0])); const n = gp.notas(); ant.forEach(k => F.forEach(t => { n[k][t] = n[k][t].map(() => 0); })); gp.ponerNotas(n);
@@ -427,7 +451,7 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
         T.alturas = r.vs;
       }
       if (d === GT && !T.alturas) T.escMel = false;
-      T.puestos = new Map([[d, true]]); ult = d; toma = T; escribir(T);
+      T.puestos = new Map([[d, true]]); T.directo = d; ult = d; toma = T; escribir(T);
       return d;
     }
 
@@ -440,7 +464,7 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
       const F = d === 'auto' ? (prop.length ? filasDe(prop[0]) : [LD]) : filasDe(d), n = gp.notas(), ks = toma && toma.tracks && toma.tracks.includes(iT()) ? toma.tracks : [iT()], habia = ks.some(k => F.some(t => tiene(n[k][t])));
       const r = rec = { on: false, chunks: [], n: 0, pisa: null, tr: [], t0: Infinity };
       if (st.tocando && !queda(F)) { gp.parar(); }
-      else if (st.tocando && habia && (d !== 'auto' || toma)) { gp.marcarDeshacer(); ks.forEach(k => F.forEach(t => { n[k][t] = n[k][t].map(() => 0); })); gp.ponerNotas(n); r.pisa = F; }
+      else if (st.tocando && habia && (d !== 'auto' || toma)) { marcar(); ks.forEach(k => F.forEach(t => { n[k][t] = n[k][t].map(() => 0); })); gp.ponerNotas(n); r.pisa = F; }
       aviso = ''; pintar();
       Promise.resolve().then(() => gp.microfono()).then((mic) => {
         if (rec !== r) { soltarMic(); return; }                                          // soltaron antes de que llegara el permiso
@@ -485,7 +509,7 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
       const canta = e.cantado > .56 && e.notas.length > 0 && (largas >= e.notas.length * .4 || e.cantado > .8);
       let percu = pref.dest === 'kit' ? e.golpes.length > 0 && !(e.cantado > .8 && largas > 2) : !canta;
       if (percu && !e.golpes.length) percu = false; if (!percu && !e.notas.length) { if (!e.golpes.length) return null; percu = true; }
-      const T = { notas: e.notas, golpes: e.golpes, percu, sonando: son, vel: 1, puestos: new Map() };
+      const T = { notas: e.notas, golpes: e.golpes, percu, sonando: son, vel: 1, puestos: new Map(), sin: new Set() };
       const d = usar(T, pref.dest, pisa), n = T.eventos.length, st = est();
       return `<b>${n}</b> ${T.percu ? (n === 1 ? 'hit' : 'hits') : (n === 1 ? 'note' : 'notes')} → <b>${nombre(d)}</b> · ${st.bpm} BPM${T.tracks.length > 1 ? ' · ' + T.tracks.map(k => LETS[k]).join('+') : ''}`;
     }
@@ -497,14 +521,26 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
 
     // ================= botones =================
     function elegir(d) { pref.dest = d; guardar(); aviso = ''; pintar(); }
+    // un toque lo elige (o, si está vacío, le pone la toma). Otro toque estando elegido saca lo que Whisper puso
     function tocarInst(p) {
-      if (rec || pensando) return; const n = gp.notas(), k = base();
+      if (rec || pensando) return; const n = gp.notas(), k = base(), elegido = ult === p && (pref.dest === p || pref.dest === 'auto');
       pref.dest = p; guardar(); ult = p;
-      if (toma && !toma.puestos.has(p) && !tiene(n[k][p])) { poner(toma, [p]); if (!est().tocando) gp.play(); decir(`Tu toma → <b>${NOMBRES[p]}</b>`, 2600); return; }
-      if (!est().tocando) gp.tocar(PIS[p]); aviso = ''; pintar();
+      if (puso(toma, p) && elegido) { quitar(toma, p); decir(`<b>${NOMBRES[p]}</b> ✕`, 1800); return; }
+      if (toma && !tiene(n[k][p])) {
+        if (p < 3 && toma.puestos.has('kit')) { marcar(); toma.sin.delete(p); escribir(toma); } else poner(toma, [p]);
+        if (!est().tocando) gp.play(); decir(`Tu toma → <b>${NOMBRES[p]}</b>`, 2600); return;
+      }
+      if (!est().tocando) gp.tocar(PIS[p]);
+      if (puso(toma, p)) decir('<b>‹ ›</b> sonido · otro toque lo saca', 2600); else { aviso = ''; pintar(); }
     }
     $('.whs-auto').addEventListener('click', () => elegir('auto'));
-    $('.whs-kit').addEventListener('click', () => { if (rec || pensando) return; const n = gp.notas()[base()]; elegir('kit'); if (toma && !toma.puestos.has('kit') && ![0, 1, 2].some(t => tiene(n[t]))) { poner(toma, ['kit']); if (!est().tocando) gp.play(); decir('Tu toma → <b>DRUMS</b>', 2600); } else { ult = 'kit'; pintar(); } });
+    $('.whs-kit').addEventListener('click', () => {
+      if (rec || pensando) return; const n = gp.notas()[base()], elegido = ult === 'kit', esta = !!toma && toma.puestos.has('kit');
+      elegir('kit'); ult = 'kit';
+      if (esta && elegido) { quitar(toma, 'kit'); decir('<b>DRUMS</b> ✕', 1800); return; }
+      if (toma && !esta && ![0, 1, 2].some(t => tiene(n[t]))) { poner(toma, ['kit']); if (!est().tocando) gp.play(); decir('Tu toma → <b>DRUMS</b>', 2600); return; }
+      if (esta) decir('<b>‹ ›</b> sonido · otro toque la saca', 2600); else pintar();
+    });
     $('.whs-band').addEventListener('click', () => {
       if (rec || pensando) return; if (!toma) { decir('Primero <b>hold</b> y tarareá algo', 2400); return; }
       const n = gp.notas()[base()], f = []; if (![0, 1, 2].some(t => tiene(n[t]))) f.push('kit');
@@ -516,9 +552,9 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
     $('.whs-vel').addEventListener('click', () => {
       if (!toma || rec) return; const V = [1, 2, .5]; let v = V[(V.indexOf(toma.vel) + 1) % 3];
       if (v === 2 && (toma.sonando || Math.max(...toma.pasos) * 2 > 31 + 32 * lugar((toma.tracks || [iT()])[0], toma.tracks).length)) v = .5;   // al doble de pasos no entra
-      toma.vel = v; gp.marcarDeshacer(); escribir(toma); decir(v === 1 ? 'Como la dijiste' : v === 2 ? 'A la mitad de velocidad' : 'Al doble de velocidad', 2200);
+      toma.vel = v; marcar(); escribir(toma); decir(v === 1 ? 'Como la dijiste' : v === 2 ? 'A la mitad de velocidad' : 'Al doble de velocidad', 2200);
     });
-    $('.whs-un').addEventListener('click', () => { if (rec) return; gp.deshacer(); toma = null; decir('↶', 900); });
+    $('.whs-un').addEventListener('click', () => { if (rec || pensando) return; gp.deshacer(); sincronizar(); decir('↶', 900); });
     const kitsHay = () => KITS.map(k => ({ n: k[0], i: [0, 1, 2].map(t => { const e = gp.estilos(PIS[t]).find(x => x.nombre === k[t + 1]); return e ? e.indice : -1; }) })).filter(k => k.i.every(i => i >= 0));
     const sonDe = () => ult === -1 ? (pref.dest === 'auto' ? LD : pref.dest) : ult;
     function cambiarSon(dir) {
@@ -566,13 +602,13 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
       });
       const R = !!(rec && rec.on), lista = !rec && !!toma && !pensando;
       pad.classList.toggle('rec', R); pad.classList.toggle('pide', !!rec && !R); pad.classList.toggle('lista', lista);
-      if (!R) { elB.textContent = pensando ? '…' : rec ? '…' : lista ? 'HOLD ●' : 'HOLD'; elS.textContent = pensando || rec ? '' : d === 'kit' || (typeof d === 'number' && d < 4) ? 'bum · tss · ka' : 'ta ta taaa ♪'; }
+      if (!R) { elB.textContent = pensando ? '…' : lista ? 'HOLD ●' : ''; }
       const s = sonDe(); let sn = '';
       if (s === 'kit') { const k = kitsHay().find(q => q.i.every((x, t) => gp.estiloDe(PIS[t]) === x)); sn = k ? k.n : 'Mixed'; } else { const x = gp.estilos(PIS[s]).find(q => q.indice === gp.estiloDe(PIS[s])); sn = x ? etiqueta(x.nombre) : ''; }
       $('.whs-son').innerHTML = `<small>${nombre(s)}</small>`; $('.whs-son').appendChild(document.createTextNode(sn));
       $('.whs-vel').textContent = toma ? (toma.vel === 2 ? '×½' : toma.vel === .5 ? '×2' : '×1') : '×1'; $('.whs-vel').disabled = !toma; $('.whs-vel').style.opacity = $('.whs-band').style.opacity = toma ? 1 : .45;
       dot.classList.toggle('rec', !!rec);
-      elMsg.innerHTML = aviso || (R ? 'Soltá para terminar' : rec ? '🎤 …' : toma ? 'Tocá <b>+</b> para sumar un instrumento, o <b>BAND</b>' : est().tocando ? 'Tarareá encima, mejor con auriculares' : 'Hold, tarareá o hacé el ritmo con la boca, y soltá');
+      elMsg.innerHTML = aviso || (R ? 'Soltá para terminar' : rec ? '🎤 …' : toma ? 'Tocá <b>+</b> para sumar un instrumento, o <b>BAND</b>' : '');
       dibujar();
     }
 
@@ -596,8 +632,8 @@ html.whs-pad-on #app #stage{padding-bottom:calc(var(--whs-h,290px) + 20px)}
     dot.addEventListener('click', () => { pref.min = false; guardar(); ver(); });
     gp.cuando('paso', (e) => { const d = 15 / (est().bpm || 100); reloj0 = { b0: e.t - e.paso * d }; });
     gp.cuando('stop', () => { reloj0 = null; });
-    gp.cuando('track', (e) => { track = e.track; if (ocupado) return; if (!rec && !pensando && toma && toma.tracks && !toma.tracks.includes(LETS.indexOf(track))) { toma.tracks = null; toma.puestos = new Map(); toma.sonando = null; toma.vuelta = 0; toma.cadena = false; } pintar(); });
-    gp.cuando('cambio', () => { if (!rec && !ocupado) pintar(); }); gp.cuando('toque', () => pintar());
+    gp.cuando('track', (e) => { track = e.track; if (ocupado) return; if (!rec && !pensando && toma && toma.tracks && !toma.tracks.includes(LETS.indexOf(track))) { toma.tracks = null; toma.puestos = new Map(); toma.sin = new Set(); toma.sonando = null; toma.vuelta = 0; toma.cadena = false; } pintar(); });
+    gp.cuando('cambio', () => { if (!rec && !pensando && !ocupado) { sincronizar(); pintar(); } }); gp.cuando('toque', () => pintar());
     addEventListener('resize', () => { if (!dock.hidden) requestAnimationFrame(() => { medir(); dibujar(); }); });
     setInterval(() => { if (pref.abierta) ver(); }, 400);
     gp.herramienta({ id: 'whisper', nombre: 'Whisper', detalle: 'Tarareá o hacé el ritmo con la boca y queda tocado por los instrumentos', abrir() { if (pref.abierta && !pref.min && !dock.hidden) cerrar(); else abrir(); } });
