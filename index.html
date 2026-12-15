@@ -809,6 +809,25 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:var(--pad);bor
 .inst-pasos svg{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px){.keys{grid-template-columns:1fr}}
 
+/* medallas */
+.meds{display:grid;gap:9px}
+.mrw{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mrw>span{width:74px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.med{font-style:normal;position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--chip);filter:grayscale(1);opacity:.38}
+.med.on{filter:none;opacity:1;box-shadow:inset 0 0 0 2px var(--cy)}
+.med small{position:absolute;right:-5px;bottom:-4px;min-width:15px;padding:0 3px;border-radius:6px;background:var(--drawer);font-size:9px;font-weight:800;line-height:13px;color:var(--ink2);text-align:center}
+#medal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s}
+#medal.on{opacity:1;pointer-events:auto}
+#medal .md-c{width:min(340px,100%);padding:26px 22px 20px;border-radius:22px;background:var(--drawer);box-shadow:var(--shadow);text-align:center;transform:scale(.85);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#medal.on .md-c{transform:none}
+#medal .md-e{font-size:64px;line-height:1.1;margin-bottom:6px}
+#medal.on .md-e{animation:mdPop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes mdPop{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+#medal .md-k{font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+#medal .md-t{display:block;margin:4px 0 8px;font-size:22px;color:var(--ink2)}
+#medal .md-p{margin:0 0 18px;font-size:14px;color:var(--ink);line-height:1.45}
+#medal .md-r{display:flex;gap:8px;justify-content:center}
+@media (prefers-reduced-motion:reduce){#medal.on .md-e{animation:none}}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);background:#2b2d31;color:#fff;font-size:13px;
   padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.25,1);z-index:40;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1246,6 +1265,11 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <p class="hint" id="syncHint"></p>
   </section>
   <section><h3>My beats</h3><ul id="lib"></ul></section>
+  <section id="medSec">
+    <h3>Badges</h3>
+    <div class="meds" id="meds"></div>
+    <p class="hint" id="medHint"></p>
+  </section>
   <section>
     <h3>Track</h3>
     <div class="grid2">
@@ -1300,7 +1324,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   </section>
   <section>
     <h3>Songs</h3>
-    <p class="hint" style="margin:0 0 10px">Temas hechos con PAMPAD. Se abren con un toque.</p>
+    <p class="hint" style="margin:0 0 10px">Escuchá lo que hacen otros, votá y mandá el tuyo.</p>
     <a class="btn pri" href="temas.html"><svg class="bi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V3.5l7-1.5v8.5"/><circle cx="4.3" cy="12" r="1.8"/><circle cx="11.3" cy="10.5" r="1.8"/></svg>Community songs</a>
   </section>
   <section>
@@ -1459,6 +1483,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   </div>
 </div>
 
+<div id="medal" role="dialog" aria-modal="true" aria-hidden="true"><div class="md-c"><div class="md-e notranslate" translate="no"></div><div class="md-k notranslate" translate="no">New badge</div><b class="md-t notranslate" translate="no"></b><p class="md-p"></p><div class="md-r"><button class="btn" id="mdVer">Badges</button><button class="btn pri" id="mdOk">OK</button></div></div></div>
 <div id="plugAsk" class="modal" aria-hidden="true">
   <div class="card">
     <h2>Plugin</h2>
@@ -1679,7 +1704,8 @@ function normalize(o) {
   const ov = o.vid || {}; // pantalla video: dónde empieza la música y las marcas
   d.vid = { f: typeof ov.f === 'string' ? ov.f.slice(0, 200) : '', off: clamp(+ov.off || 0, 0, 36000), m: (Array.isArray(ov.m) ? ov.m : []).map(Number).filter(x => isFinite(x) && x >= 0).slice(0, 60) };
   d.id = typeof o.id === 'string' ? o.id : null;
-  if (typeof o.bk === 'string' && /^[a-z0-9]{4,30}$/.test(o.bk)) d.bk = o.bk; // id del respaldo para el beat abierto sin guardar
+  if (typeof o.bk === 'string' && /^[a-z0-9]{4,30}$/.test(o.bk)) d.bk = o.bk; // id propio del tema (respaldo y medallas)
+  if (typeof o.src === 'string' && /^[a-z0-9]{1,13}$/.test(o.src)) d.src = o.src; // huella de las notas con las que llegó de afuera (enlace o archivo)
   d.dirty = !!o.dirty;
   for (let t = 0; t < NT; t++) {
     const ns = NS(t); // los propios, el lugar de "Grabación" y los de plugins
@@ -1725,6 +1751,8 @@ function normalize(o) {
 }
 const patHas = (pat) => pat.some(r => r.some(Boolean));
 const partName = (x) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16) : '');
+// huella corta de un texto (temas.html usa la misma para reconocer los temas propios)
+const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 // nombre del beat (enlaces, .txt, JSON): sin saltos de línea, caracteres de control ni marcas invisibles de dirección
 const cleanName = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
 const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -5906,11 +5934,11 @@ function showOut(blob, name, f, vv) {
   const url = XP.url = URL.createObjectURL(blob), out = xEl('xOut'), mb = (blob.size / 1048576).toFixed(1);
   out.innerHTML = (f === 'vid' ? `<video controls playsinline src="${url}"></video>` : `<audio controls src="${url}"></audio>`)
     + `<div class="row"><a class="btn pri" id="xDl" href="${url}">⤓ Download</a><button class="btn" id="xShare" hidden>Share</button></div><p class="hint" style="margin:0"></p>`;
-  const a = out.querySelector('#xDl'); a.download = name;
+  const a = out.querySelector('#xDl'); a.download = name; a.addEventListener('click', () => medalla('made'));
   out.querySelector('.hint').textContent = `${name} · ${mb} MB` + (f === 'vid' ? ' · iPhone: Share > Guardar video' : '') + (vv ? ` · ${fmtT(VD.dur)}, igual que el video: ponelo debajo, desde el principio` : '');
   const file = new File([blob], name, { type: blob.type });
   const sh = out.querySelector('#xShare');
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.hidden = false; sh.addEventListener('click', () => navigator.share({ files: [file], title: S.name }).catch(() => {})); }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.hidden = false; sh.addEventListener('click', () => navigator.share({ files: [file], title: S.name }).then(() => medalla('shared')).catch(() => {})); }
   out.hidden = false;
 }
 xEl('xWhat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled || XP.busy) return; XP.what = b.dataset.v; clearOut(); xRender(); });
@@ -6561,7 +6589,8 @@ function parseAny(txt) {
 }
 function openBeat(o, msg, keepId, auto) { // auto: lo que llega de afuera (enlace o archivo) instala solo los plugins que falten
   stash();
-  S = o; if (!keepId) { S.id = addToLib(o); }
+  S = o; if (auto) S.src = fnv(encodeData()); // llegó de afuera: cuenta como tuyo recién cuando le cambiás algo
+  if (!keepId) { S.id = addToLib(o); }
   S.dirty = false; H.u = []; H.r = [];
   applyAll(); saveNow(); if (PLG.miss.size) { if (auto) plugAuto(msg); else plugMissToast(); } else if (msg) toast(msg);
 }
@@ -6579,7 +6608,7 @@ function download(text, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 const fileName = () => `${slug(S.name)}.pampad.txt`;
-function exportTxt() { saveNow(); download(toText(), fileName()); toast(`Exported ${fileName()}`); }
+function exportTxt() { saveNow(); download(toText(), fileName()); toast(`Exported ${fileName()}`); medalla('made'); }
 async function copyText(text, msg, ms) {
   try { await navigator.clipboard.writeText(text); toast(msg, ms); }
   catch {
@@ -6591,8 +6620,8 @@ async function shareBeat() {
   const text = toText();
   try {
     const f = new File([text], fileName(), { type: 'text/plain' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: S.name }); return; }
-    if (navigator.share) { await navigator.share({ title: `PAMPAD: ${S.name}`, url: encodeLink() }); const w = linkAviso(); if (w) toast(w, 4200); return; }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: S.name }); medalla('shared'); return; }
+    if (navigator.share) { await navigator.share({ title: `PAMPAD: ${S.name}`, url: encodeLink() }); const w = linkAviso(); if (w) toast(w, 4200); medalla('shared'); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   copyLink();
 }
@@ -6610,7 +6639,7 @@ async function backupAll() {
   let cur = null;
   if (!S.id) { if (!S.bk) S.bk = uid(); cur = clone(S); cur.id = S.bk; } // el que está abierto sin guardar: con un id fijo, para no duplicarlo si se carga dos veces
   const d = new Date(), f = `pampad-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
-  download(JSON.stringify({ pampad: 'backup', v: 1, t: Date.now(), lib, cur, mis, recs }), f);
+  download(JSON.stringify({ pampad: 'backup', v: 1, t: Date.now(), lib, cur, mis, recs, med: medGet() }), f);
   const n = lib.length + (cur ? 1 : 0);
   toast(`💾 Backup: ${n} beat${n === 1 ? '' : 's'} · ${f}`, 3600);
   askPersist();
@@ -6643,6 +6672,7 @@ function restoreBackup(txt) {
     mh.add(x.id); ns++;
   }
   if (ns) misSet(ml);
+  if (j.med && typeof j.med === 'object') { const m = medGet(), o = medSan(j.med); for (const k of ['made', 'shared', 'fp', 'pub']) m[k] = [...new Set([...m[k], ...o[k]])]; m.got = Object.assign({}, o.got, m.got); medSet(m); }
   renderLib(); askPersist();
   toast(n || ns ? `💾 Backup ✓ ${n} beat${n === 1 ? '' : 's'}${ns ? ` · ${ns} sound${ns === 1 ? '' : 's'}` : ''} · My beats` : 'Backup: ya tenías todo eso en este equipo', 3600);
   return true;
@@ -6656,9 +6686,80 @@ function tipInstalar() {
   setTimeout(() => toast('💾 Para que tus beats no se borren, instalá PAMPAD: Menu > Install app', 5200), 2400);
 }
 
+/* ================= medallas =================
+   Temas hechos (se cuentan al exportarlos o compartirlos), temas compartidos y temas publicados en Songs.
+   Todo queda en este equipo (LS_MED) y viaja en Backup all. Un tema se reconoce por su id propio (S.bk); uno que llegó
+   de afuera (enlace o archivo) cuenta recién cuando se le cambia algo. "fp" guarda la huella de las notas de lo que se
+   exportó o compartió: temas.html la compara con la lista y marca "pub" cuando un tema tuyo quedó publicado. */
+const LS_MED = 'greenpad.medallas.v1';
+const MEDS = [
+  { k: 'made', lbl: 'Songs', n: [1, 5, 10, 20, 50, 100], e: ['🎵', '🥉', '🥈', '🥇', '🏆', '👑'], t: (n) => n === 1 ? 'First song' : `${n} songs`,
+    p: (n, nx) => n === 1 ? 'Terminaste tu primer tema. Compartilo y ganá otra medalla.' : `Ya hiciste ${n} temas.` + (nx ? ` Próxima medalla: ${nx}.` : ' Llegaste a la última.') },
+  { k: 'shared', lbl: 'Shared', n: [1, 5, 10, 20, 50, 100], e: ['📣', '🔊', '📡', '🌎', '🚀', '💫'], t: (n) => n === 1 ? 'First share' : `${n} shared`,
+    p: (n, nx) => n === 1 ? 'Compartiste tu primer tema. Mandalo a Songs y puede quedar publicado.' : `Compartiste ${n} temas.` + (nx ? ` Próxima medalla: ${nx}.` : ' Llegaste a la última.') },
+  { k: 'pub', lbl: 'Published', n: [1, 5, 10], e: ['⭐', '🌟', '💎'], t: (n) => n === 1 ? 'Published' : `${n} published`,
+    p: (n, nx) => n === 1 ? 'Tu tema está publicado en Songs. Cualquiera lo puede escuchar y votar.' : `Tenés ${n} temas publicados en Songs.` + (nx ? ` Próxima medalla: ${nx}.` : ' Llegaste a la última.') },
+];
+const ID_OK = (x) => typeof x === 'string' && x.length <= 40 && /^[a-z0-9-]+$/.test(x);
+function medSan(o) {
+  o = o && typeof o === 'object' ? o : {};
+  const arr = (a, max) => (Array.isArray(a) ? a.filter(ID_OK) : []).slice(-max);
+  const got = {}; if (o.got && typeof o.got === 'object') for (const k of Object.keys(o.got)) if (/^(made|shared|pub)\d{1,3}$/.test(k)) got[k] = +o.got[k] || 1;
+  return { made: arr(o.made, 2000), shared: arr(o.shared, 2000), fp: arr(o.fp, 2000), pub: arr(o.pub, 500), got };
+}
+const medGet = () => medSan(store.get(LS_MED));
+const medSet = (m) => store.set(LS_MED, m);
+function medalla(kind) {
+  if (!S.pats.some(patHas)) return; // un tema vacío no cuenta
+  const fp = fnv(encodeData()); if (S.src === fp) return; // llegó de afuera y no se le cambió nada
+  if (!S.bk) { S.bk = uid(); save(); }
+  const m = medGet(), add = (a, x) => { if (!a.includes(x)) a.push(x); };
+  add(m.fp, fp); add(m.made, S.bk); if (kind === 'shared') add(m.shared, S.bk);
+  medSet(m); medCheck();
+}
+const MDQ = [];
+function medCheck() {
+  const m = medGet(); let nuevo = false;
+  for (const L of MEDS) {
+    const c = m[L.k].length; let top = -1;
+    L.n.forEach((n, i) => { if (c >= n && !m.got[L.k + n]) { m.got[L.k + n] = Date.now(); top = i; nuevo = true; } });
+    if (top >= 0) MDQ.push({ L, i: top }); // si se ganaron varias juntas (un respaldo), se muestra la más alta
+  }
+  if (nuevo) { medSet(m); if (drawer.classList.contains('on')) renderMeds(); medShow(); }
+}
+function medShow() {
+  const el = $('#medal'); if (!MDQ.length || el.classList.contains('on')) return;
+  const { L, i } = MDQ.shift(), n = L.n[i];
+  el.querySelector('.md-e').textContent = L.e[i]; el.querySelector('.md-t').textContent = L.t(n);
+  el.querySelector('.md-p').textContent = L.p(n, L.n[i + 1]);
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#mdOk').focus(), 50);
+}
+function medClose() { const el = $('#medal'); el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); setTimeout(medShow, 350); }
+$('#mdOk').addEventListener('click', medClose);
+$('#mdVer').addEventListener('click', () => { medClose(); MDQ.length = 0; openDrawer(); setTimeout(() => $('#medSec').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); });
+$('#medal').addEventListener('click', (e) => { if (e.target.id === 'medal') medClose(); });
+function renderMeds() {
+  const m = medGet(), box = $('#meds'); box.innerHTML = '';
+  for (const L of MEDS) {
+    const row = document.createElement('div'); row.className = 'mrw';
+    const lb = document.createElement('span'); lb.textContent = L.lbl; row.appendChild(lb);
+    L.n.forEach((n, i) => {
+      const d = document.createElement('i'), on = !!m.got[L.k + n]; d.className = 'med' + (on ? ' on' : '');
+      d.textContent = L.e[i]; d.title = L.t(n) + (on ? ' ✓' : ` · ${Math.min(m[L.k].length, n)}/${n}`);
+      const sm = document.createElement('small'); sm.textContent = n; d.appendChild(sm); row.appendChild(d);
+    });
+    box.appendChild(row);
+  }
+  const nx = (L) => L.n.find(n => m[L.k].length < n);
+  const made = m.made.length, sh = m.shared.length;
+  $('#medHint').textContent = !made ? 'Exportá o compartí un tema terminado y ganá tu primera medalla.'
+    : !sh ? `Compartí un tema (Menu > File > Copy link o Share) para la medalla Shared.`
+    : [MEDS[0], MEDS[1]].map(L => nx(L) ? `${L.lbl}: ${m[L.k].length}/${nx(L)}` : `${L.lbl}: ${m[L.k].length} ✓`).join(' · ') + (m.pub.length ? '' : ' · Mandá uno a Songs para la medalla Published.');
+}
+
 /* ================= drawer & modals ================= */
 const drawer = $('#drawer'), scrim = $('#scrim');
-function openDrawer() { syncDrawer(); renderLib(); renderPlugs(); drawer.classList.add('on'); scrim.classList.add('on'); }
+function openDrawer() { syncDrawer(); renderLib(); renderMeds(); renderPlugs(); drawer.classList.add('on'); scrim.classList.add('on'); }
 function closeAll() { if (VE.rec) stopRec(); SH.open = false; closeNotes(); drawer.classList.remove('on'); scrim.classList.remove('on'); document.querySelectorAll('.modal.on').forEach(m => { m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }); }
 function openModal(id) { closeAll(); modalAt = Date.now(); const m = $(id); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); }
 const anyOpen = () => drawer.classList.contains('on') || !!document.querySelector('.modal.on');
@@ -6739,7 +6840,7 @@ $('#newBeat').addEventListener('click', () => {
 });
 $('#exp').addEventListener('click', exportTxt);
 $('#imp').addEventListener('click', () => $('#file').click());
-$('#copyTxt').addEventListener('click', () => copyText(toText(), 'Text copied'));
+$('#copyTxt').addEventListener('click', () => { copyText(toText(), 'Text copied'); medalla('made'); });
 $('#pasteTxt').addEventListener('click', async () => {
   openModal('#paste'); const ta = $('#pasteArea'); ta.value = '';
   try { const t = await navigator.clipboard.readText(); if (t && /PAMPAD|GREENPAD|DRUMPA|\[A\]|b=[1-7]\./i.test(t)) ta.value = t; } catch {}
@@ -6755,7 +6856,7 @@ function linkAviso() {
   if (propios.length) w.push(`${propios.join(', ')} es un plugin tuyo: quien abra el enlace no lo tiene`);
   return w.join('. ') + (w.length ? '.' : '');
 }
-function copyLink() { const w = linkAviso(); copyText(encodeLink(), w ? 'Link copied. ' + w : 'Link copied', w ? 4200 : undefined); }
+function copyLink() { const w = linkAviso(); copyText(encodeLink(), w ? 'Link copied. ' + w : 'Link copied', w ? 4200 : undefined); medalla('shared'); }
 $('#link').addEventListener('click', copyLink);
 $('#backup').addEventListener('click', () => { backupAll().catch(() => toast('No pude armar el respaldo')); });
 $('#share').addEventListener('click', shareBeat);
@@ -8698,7 +8799,7 @@ function setLang(code) {
 }
 // lo que no se traduce: el logo y la frase amarilla
 // lingua franca: los rótulos cortos en inglés, los nombres y las teclas no pasan por el traductor; los textos largos sí
-const NO_TR = '.logo, .in-logo, .dh b, .splash, .lbl, .tlab, .chain, .chip, .btn, .mbt, .sgt, .sgsw, .vchip, .vcut, .xfo b, .xfo small, .seg button, .dbtn, .porb, .kill, .about-l, .ftag, .keys div, kbd, #drawer h3, #drawer h4, .sl, .tg, .k, .ma b, .ms, .ne, .nh, .nd, .in-play, .in-guia, .in-lbl, .in-sty button, .gu-x, .gu-n, #guT, .gu-lbl, .gu-op button, .mp-x, .moods button, .later, .sb, .dn, .mxh, .rep, .gpad, .kl, .kv, .pt, .exg, .ex b, .sts b, #shNum, #shName, #mpTitle, .ppad, #drop, #plugs b, .card h2, #export h4, .ttip';
+const NO_TR = '.mrw, .med, .logo, .in-logo, .dh b, .splash, .lbl, .tlab, .chain, .chip, .btn, .mbt, .sgt, .sgsw, .vchip, .vcut, .xfo b, .xfo small, .seg button, .dbtn, .porb, .kill, .about-l, .ftag, .keys div, kbd, #drawer h3, #drawer h4, .sl, .tg, .k, .ma b, .ms, .ne, .nh, .nd, .in-play, .in-guia, .in-lbl, .in-sty button, .gu-x, .gu-n, #guT, .gu-lbl, .gu-op button, .mp-x, .moods button, .later, .sb, .dn, .mxh, .rep, .gpad, .kl, .kv, .pt, .exg, .ex b, .sts b, #shNum, #shName, #mpTitle, .ppad, #drop, #plugs b, .card h2, #export h4, .ttip';
 const noTr = (root) => { const m = (el) => { el.classList.add('notranslate'); el.setAttribute('translate', 'no'); }; if (root.matches && root.matches(NO_TR)) m(root); if (root.querySelectorAll) root.querySelectorAll(NO_TR).forEach(m); };
 let noTrObs = null;
 function noTrOn() { // al usar el traductor: marca lo que ya está y lo que se va creando (bandejas, menús, avisos)
@@ -8940,7 +9041,9 @@ try { // volvió de instalar los plugins que pedía un beat: sigue como si se hu
   const am = sessionStorage.getItem('gp.msg'); if (am) setTimeout(() => toast(am, 3600), 700);
   sessionStorage.removeItem('gp.link'); sessionStorage.removeItem('gp.msg');
 } catch {}
-if (getLib().length && !/Firefox\//.test(navigator.userAgent)) askPersist(); // Firefox pregunta: ahí se pide recién al guardar
+if (getLib().length && !/Firefox\//.test(navigator.userAgent)) askPersist();
+setTimeout(medCheck, 1800); // medallas pendientes (por ejemplo, un tema publicado que se vio en Songs)
+addEventListener('storage', (e) => { if (e.key === LS_MED) medCheck(); }); // Firefox pregunta: ahí se pide recién al guardar
 bankWarm(true);
 let introAgain = false; try { introAgain = sessionStorage.getItem('gp.intro') === '1'; sessionStorage.removeItem('gp.intro'); } catch {}
 if (/[?&]intro\b/.test(location.search) || introAgain || !store.get(LS_PREF + '.intro1')) showIntro();

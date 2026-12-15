@@ -187,6 +187,19 @@ details.ref .doc>div:first-child h3{margin-top:4px}
 .send h3{margin:0 0 4px;font-size:19px;color:var(--ink2)}
 .send p{margin:0;font-size:14.5px;color:var(--ink);max-width:560px}
 
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.sort{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--chip);margin:0 0 16px}
+.sort button{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.sort button.on{background:var(--ink2);color:var(--body)}
+.vote{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--chip);font-size:13px;font-weight:800;color:var(--ink2)}
+.vote i{font-style:normal;font-size:15px;line-height:1;color:var(--ink)}
+.vote.on{background:color-mix(in srgb,var(--cy) 18%,var(--chip));color:var(--cy)}
+.vote.on i{color:var(--cy)}
+.vote:disabled{cursor:default}
+#gtHost{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-xl07Ob-OEVmcd{display:none!important}
+body{top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
 .madeby{padding:44px 0 26px;text-align:center}
 .madeby img{display:inline-block;max-width:100%;height:auto;opacity:.5;max-height:60px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:var(--ink2);color:var(--body);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
@@ -247,7 +260,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   <section id="catalogo">
     <h2>Plugins</h2>
     <p class="sub">Instalá los que quieras. Se prenden, apagan o quitan en PAMPAD, Menu > Plugins.</p>
-    <div class="filt" id="filt" role="tablist" aria-label="Filter"></div>
+    <div class="tools"><div class="filt" id="filt" role="tablist" aria-label="Filter"></div><div class="sort notranslate" translate="no" id="sort" hidden><button data-s="new" class="on">New</button><button data-s="top">♥ Top</button></div></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -586,13 +599,14 @@ requestAnimationFrame(cuadro);</code></pre>
 
     <div class="send">
       <div><h3>¿Lo terminaste?</h3><p>Mandalo con tu nombre (o el apodo con el que querés figurar) y una línea que cuente qué hace. Se revisa y se suma a esta página.</p></div>
-      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Send plugin</a>
+      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Mandar mi plugin</a>
     </div>
   </section>
 </div>
 
 <footer class="madeby"><p class="ftag" translate="no"><a href="./">pampad.minigeo.org</a> · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank" rel="noopener"><img src="madeby-light.png" onerror="this.onerror=null;this.src='https://jeanphillippe.com/madeby-light.png'" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer>
 <div id="toast" role="status"></div>
+<div id="gtHost" aria-hidden="true"></div>
 
 <script>
 /* ==========================================================================================
@@ -703,6 +717,37 @@ function remove(p) {
   toast(`${p.nombre} ✕ removed`); render();
 }
 
+/* ---- votos con Vibrameter (sin cuentas): un ♥ por equipo y por plugin ---- */
+const VM = 'https://vibrameter.com/api/votes', VM_BASE = 'https://pampad.minigeo.org/plugins#', LS_VOTOS = 'pampad.votos.v1';
+const votos = new Map();
+let orden = 'new';
+const misVotos = () => { try { return JSON.parse(localStorage.getItem(LS_VOTOS)) || {}; } catch { return {}; } };
+const vkey = (p) => 'plugin-' + keyOf(p);
+const huella = () => { try { return btoa(`${navigator.userAgent}|${screen.width}x${screen.height}|${Intl.DateTimeFormat().resolvedOptions().timeZone}`); } catch { return 'x' + Math.random(); } };
+const primero = (r) => +String(r).replace(/[\[\]\s"]/g, '').split(',')[0] || 0;
+async function contar(p) { try { const r = await fetch(VM + '?url=' + encodeURIComponent(VM_BASE + keyOf(p))); if (r.ok) votos.set(keyOf(p), primero(await r.text())); } catch {} }
+function pintarVoto(b, p) {
+  const k = keyOf(p), yo = !!misVotos()[vkey(p)], n = votos.get(k);
+  b.classList.toggle('on', yo); b.disabled = yo; b.setAttribute('aria-pressed', yo);
+  b.querySelector('b').textContent = n == null ? '' : n; b.title = yo ? 'Ya lo votaste' : 'Votar';
+}
+async function votar(p, b) {
+  const k = keyOf(p), mv = misVotos(); if (mv[vkey(p)]) return;
+  mv[vkey(p)] = Date.now(); try { localStorage.setItem(LS_VOTOS, JSON.stringify(mv)); } catch {}
+  votos.set(k, (votos.get(k) || 0) + 1); pintarVoto(b, p);
+  try {
+    const r = await fetch(VM, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: VM_BASE + k, index: 0, fingerprint: huella() }) });
+    if (r.ok) votos.set(k, primero(await r.text()));
+    else if (r.status !== 403) throw 0; // 403: ya se había votado desde este equipo, queda marcado
+    toast('♥ Gracias por votar');
+  } catch {
+    const m2 = misVotos(); delete m2[vkey(p)]; try { localStorage.setItem(LS_VOTOS, JSON.stringify(m2)); } catch {}
+    votos.set(k, Math.max(0, (votos.get(k) || 1) - 1)); toast('No se pudo votar. Probá con conexión.');
+  }
+  pintarVoto(b, p);
+}
+$('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; orden = b.dataset.s; $('#sort').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
 let filter = 'todos';
 function render() {
   const list = installed(), counts = { todos: PLUGINS.length };
@@ -716,12 +761,15 @@ function render() {
   }
   const grid = $('#grid'); grid.innerHTML = '';
   const show = PLUGINS.filter(p => filter === 'todos' || p.tipo === filter);
+  if (orden === 'top') show.sort((a, b) => (votos.get(keyOf(b)) || 0) - (votos.get(keyOf(a)) || 0) || PLUGINS.indexOf(a) - PLUGINS.indexOf(b));
   if (!show.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1/-1'; e.textContent = filter === 'todos' ? '∅' : 'Todavía no hay plugins de este tipo. Puede ser el tuyo.'; grid.appendChild(e); return; }
   for (const p of show) {
     const inc = !!p.incluido, cur = inc ? null : find(p, list), kind = KIND[p.tipo] ? p.tipo : 'sonido';
     const off = inc && (store.get(LS_OFF) || []).includes(keyOf(p));
     const el = document.createElement('article'); el.className = `pl k-${kind}` + (cur || (inc && !off) ? ' inst' : '');
-    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><button class="btn"></button><a class="code" target="_blank" rel="noopener">Code</a></div>';
+    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><button class="btn"></button><button class="vote notranslate" translate="no" type="button" aria-label="Votar"><i>♥</i><b></b></button><a class="code" target="_blank" rel="noopener">Code</a></div>';
+    el.querySelector('h3').classList.add('notranslate'); el.querySelector('h3').setAttribute('translate', 'no');
+    { const vb = el.querySelector('.vote'); pintarVoto(vb, p); vb.addEventListener('click', () => votar(p, vb)); }
     el.querySelector('.tag').textContent = KIND[kind];
     el.querySelector('h3').textContent = p.nombre;
     el.querySelector('p').textContent = p.descripcion || '';
@@ -737,6 +785,18 @@ function render() {
   }
 }
 render();
+if (PLUGINS.length) Promise.all(PLUGINS.map(contar)).then(() => { if (votos.size) $('#sort').hidden = false; render(); });
+// el idioma elegido en PAMPAD también se usa acá (el traductor de Google se carga solo si no es español)
+(() => {
+  let L = null; try { L = JSON.parse(localStorage.getItem(LS_PREF + '.lang')); } catch {}
+  const m = /(?:^|;\s*)googtrans=\/[^/;]*\/([^;]+)/.exec(document.cookie);
+  L = typeof L === 'string' ? L : m ? decodeURIComponent(m[1]) : 'es';
+  if (!/^[a-zA-Z-]{2,6}$/.test(L) || L === 'es') return;
+  document.cookie = `googtrans=/es/${L}; path=/; max-age=31536000; SameSite=Lax`;
+  document.querySelectorAll('.logo, .lbl, .tag, .ftag, code, pre').forEach(x => { x.classList.add('notranslate'); x.setAttribute('translate', 'no'); });
+  window.gpTranslateInit = () => { try { new google.translate.TranslateElement({ pageLanguage: 'es', autoDisplay: false }, 'gtHost'); } catch {} };
+  const s = document.createElement('script'); s.async = true; s.src = 'https://translate.google.com/translate_a/element.js?cb=gpTranslateInit'; document.head.appendChild(s);
+})();
 // los instalados de la lista que tienen una versión nueva se actualizan solos (los de prueba, desde un archivo propio, no)
 (async () => {
   if (!navigator.onLine) return;

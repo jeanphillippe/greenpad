@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PAMPAD songs · Temas de la comunidad</title>
-<meta name="description" content="Temas hechos con PAMPAD por quienes lo usan. Se abren con un toque en la app y se pueden cambiar. También cómo sumar el tuyo.">
+<title>Songs · Temas hechos por la gente · PAMPAD</title>
+<meta name="description" content="Temas hechos por la gente. Escuchalos, votá los que te gusten y mandá el tuyo.">
 <meta name="theme-color" content="#0f1612">
 <link rel="canonical" href="https://pampad.minigeo.org/temas">
-<meta property="og:title" content="PAMPAD songs · Free music in your browser">
+<meta property="og:title" content="Songs · Temas hechos por la gente · PAMPAD">
 <meta property="og:image" content="https://pampad.minigeo.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -74,6 +74,22 @@ h2{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.02em;color:v
 .send h3{margin:0 0 4px;font-size:19px;color:var(--ink2)}
 .send p{margin:0;font-size:14.5px;color:var(--ink);max-width:560px}
 
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+.sort{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--chip);margin:0 0 16px}
+.sort button{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.sort button.on{background:var(--ink2);color:var(--body)}
+.vote{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--chip);font-size:13px;font-weight:800;color:var(--ink2)}
+.vote i{font-style:normal;font-size:15px;line-height:1;color:var(--ink)}
+.vote.on{background:color-mix(in srgb,var(--cy) 18%,var(--chip));color:var(--cy)}
+.vote.on i{color:var(--cy)}
+.vote:disabled{cursor:default}
+.tm.mine{box-shadow:inset 0 0 0 2px var(--or)}
+.tm .yours{align-self:flex-start;font-size:11px;font-weight:800;color:var(--or)}
+.pubnote{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--or) 14%,var(--head));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--or) 40%,transparent);font-size:14.5px;color:var(--ink2)}
+#gtHost{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-xl07Ob-OEVmcd{display:none!important}
+body{top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
 .madeby{padding:44px 0 26px;text-align:center}
 .madeby img{display:inline-block;max-width:100%;height:auto;opacity:.5;max-height:60px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:var(--ink2);color:var(--body);font-size:14px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
@@ -103,37 +119,39 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
   <div class="hero">
     <span class="lbl">Songs</span>
-    <h1><em>PAMPAD</em> songs</h1>
-    <p class="lead">Abrilos con un toque y cambialos como quieras: cada tema llega a PAMPAD con sus partes, sonidos y efectos, y queda guardado en My beats.</p>
+    <h1>Hacé tu tema. <em>Compartilo.</em></h1>
+    <p class="lead">Escuchá lo que hacen otros, votá los que te gusten y mandá el tuyo.</p>
     <div class="row">
-      <a class="btn pri" href="#lista">Browse</a>
-      <a class="btn" href="#sumar">Send yours</a>
+      <a class="btn pri" href="#lista">Escuchar</a>
+      <a class="btn" href="#sumar">Mandá el tuyo</a>
     </div>
   </div>
 
   <section id="lista">
     <h2>Songs</h2>
-    <p class="sub">Tocá <b>▶ Open</b> y después Play. Si tenías un tema sin guardar, queda en My beats.</p>
-    <div class="filt" id="filt" role="tablist" aria-label="Filter"></div>
+    <p class="sub">Tocá <b>▶</b> para abrirlo y cambiarlo a tu gusto. Si te gusta, votalo con <b>♥</b>.</p>
+    <p class="pubnote" id="pubNote" hidden></p>
+    <div class="tools"><div class="filt" id="filt" role="tablist" aria-label="Filter"></div><div class="sort notranslate" translate="no" id="sort" hidden><button data-s="new" class="on">New</button><button data-s="top">♥ Top</button></div></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <section id="sumar">
-    <h2>Send yours</h2>
+    <h2>Mandá el tuyo</h2>
     <ol class="steps">
-      <li><b>Armá tu tema</b> en PAMPAD. Con Menu > Templates es más fácil: las partes y el orden ya están.</li>
-      <li><b>Menu > File > Copy link</b>: el tema entero viaja adentro del enlace.</li>
-      <li><b>Mandalo</b> con tu nombre (o el apodo con el que querés figurar), el nombre del tema y el género. Se escucha y se suma a esta página.</li>
+      <li><b>Terminá tu tema.</b> Con Menu > Templates arrancás con las partes ya armadas.</li>
+      <li><b>Menu > File > Copy link.</b> El tema entero va adentro del enlace.</li>
+      <li><b>Mandalo</b> con tu nombre o apodo y el género. Lo escuchamos y lo sumamos acá.</li>
     </ol>
     <div class="send">
-      <div><h3>¿Lo terminaste?</h3><p>Si tu tema usa grabaciones o instrumentos de plugins, el enlace no los lleva: usá Menu > File > Export .txt y mandá el archivo.</p></div>
-      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Send song</a>
+      <div><h3>¿Listo?</h3><p>Cada tema publicado te da una medalla. Si usa grabaciones, mandá también el archivo de Menu > File > Export .txt.</p></div>
+      <a class="btn pri" id="sendBtn" href="#" target="_blank" rel="noopener">✉ Mandar mi tema</a>
     </div>
   </section>
 </div>
 
 <footer class="madeby"><a href="https://jeanphillippe.com" target="_blank" rel="noopener"><img src="madeby-light.png" onerror="this.onerror=null;this.src='https://jeanphillippe.com/madeby-light.png'" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer>
 <div id="toast" role="status"></div>
+<div id="gtHost" aria-hidden="true"></div>
 
 <script>
 /* ==========================================================================================
@@ -144,6 +162,8 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
    El enlace es el que se copia en PAMPAD (menú, Archivo de texto, Copiar enlace). Podés pegarlo
    entero, con https://...: se usa desde #b= en adelante. El nombre que figura acá es el que se ve
    en esta página; el tema se abre con el nombre que trae adentro.
+   Los votos (♥) se cuentan en Vibrameter por tema. Si querés cambiarle el enlace a un tema sin perder sus votos,
+   ponele un id fijo, por ejemplo  id: 'noche-808',  (sin id, se arma uno solo a partir del enlace).
    ========================================================================================== */
 const TEMAS = [
   // { nombre: '', autor: '', genero: '', descripcion: '', enlace: '#b=...' },
@@ -191,8 +211,56 @@ async function copy(text) {
   document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
 }
 
-const list = TEMAS.map(t => ({ ...t, h: hashOf(t.enlace), g: txt(t.genero, 30) || 'Other' })).filter(t => t.h);
-let filter = '';
+// huella corta de un texto (la misma que usa PAMPAD para reconocer tus temas)
+const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+const datos = (h) => { const p = h.slice(3).split('.'); return /^[6-9]$/.test(p[0]) ? p[12] || '' : ''; }; // las notas del tema, tal cual van en el enlace
+const list = TEMAS.map(t => { const h = hashOf(t.enlace); return { ...t, h, g: txt(t.genero, 30) || 'Other', vid: (typeof t.id === 'string' && /^[a-z0-9-]{1,40}$/.test(t.id)) ? t.id : 'tema-' + fnv(h) }; }).filter(t => t.h);
+list.forEach((t, i) => { t.i = i; });
+let filter = '', orden = 'new';
+
+/* ---- tus temas publicados: PAMPAD guarda la huella de lo que exportás o compartís; si un tema de la lista coincide, es tuyo ---- */
+const LS_MED = 'greenpad.medallas.v1';
+let med = null; try { med = JSON.parse(localStorage.getItem(LS_MED)); } catch {}
+const mias = new Set(med && Array.isArray(med.fp) ? med.fp : []);
+const mios = list.filter(t => { const d = datos(t.h); return d && mias.has(fnv(d)); });
+if (mios.length) {
+  const pub = new Set(med && Array.isArray(med.pub) ? med.pub : []), nuevos = mios.filter(t => !pub.has(t.vid));
+  mios.forEach(t => pub.add(t.vid));
+  if (nuevos.length) { med.pub = [...pub]; try { localStorage.setItem(LS_MED, JSON.stringify(med)); } catch {} }
+  const n = $('#pubNote'); n.hidden = false;
+  n.textContent = nuevos.length ? `⭐ ¡Publicado! ${nuevos.map(t => '«' + txt(t.nombre, 60) + '»').join(', ')} ya está en la lista. Abrí PAMPAD para ver tu medalla.`
+    : `⭐ ${mios.length === 1 ? 'Tu tema está' : `Tenés ${mios.length} temas`} en esta lista. Seguí creando.`;
+}
+
+/* ---- votos con Vibrameter (sin cuentas): un ♥ por equipo y por tema ---- */
+const VM = 'https://vibrameter.com/api/votes', VM_BASE = 'https://pampad.minigeo.org/temas#', LS_VOTOS = 'pampad.votos.v1';
+const votos = new Map();
+const misVotos = () => { try { return JSON.parse(localStorage.getItem(LS_VOTOS)) || {}; } catch { return {}; } };
+const huella = () => { try { return btoa(`${navigator.userAgent}|${screen.width}x${screen.height}|${Intl.DateTimeFormat().resolvedOptions().timeZone}`); } catch { return 'x' + Math.random(); } };
+const primero = (r) => +String(r).replace(/[\[\]\s"]/g, '').split(',')[0] || 0;
+async function contar(t) { try { const r = await fetch(VM + '?url=' + encodeURIComponent(VM_BASE + t.vid)); if (r.ok) votos.set(t.vid, primero(await r.text())); } catch {} }
+function pintarVoto(b, t) {
+  const yo = !!misVotos()[t.vid], n = votos.get(t.vid);
+  b.classList.toggle('on', yo); b.disabled = yo; b.setAttribute('aria-pressed', yo);
+  b.querySelector('b').textContent = n == null ? '' : n;
+  b.title = yo ? 'Ya lo votaste' : 'Votar';
+}
+async function votar(t, b) {
+  const mv = misVotos(); if (mv[t.vid]) return;
+  mv[t.vid] = Date.now(); try { localStorage.setItem(LS_VOTOS, JSON.stringify(mv)); } catch {}
+  votos.set(t.vid, (votos.get(t.vid) || 0) + 1); pintarVoto(b, t);
+  try {
+    const r = await fetch(VM, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: VM_BASE + t.vid, index: 0, fingerprint: huella() }) });
+    if (r.ok) votos.set(t.vid, primero(await r.text()));
+    else if (r.status !== 403) throw 0; // 403: ya se había votado desde este equipo, queda marcado
+    toast('♥ Gracias por votar');
+  } catch {
+    const m2 = misVotos(); delete m2[t.vid]; try { localStorage.setItem(LS_VOTOS, JSON.stringify(m2)); } catch {}
+    votos.set(t.vid, Math.max(0, (votos.get(t.vid) || 1) - 1)); toast('No se pudo votar. Probá con conexión.');
+  }
+  pintarVoto(b, t);
+}
+$('#sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; orden = b.dataset.s; $('#sort').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 function render() {
   const fw = $('#filt'); fw.innerHTML = '';
   const gens = [...new Map(list.map(t => [norm(t.g), t.g])).entries()];
@@ -204,16 +272,19 @@ function render() {
   }
   const grid = $('#grid'); grid.innerHTML = '';
   const show = list.filter(t => !filter || norm(t.g) === filter);
+  if (orden === 'top') show.sort((a, b) => (votos.get(b.vid) || 0) - (votos.get(a.vid) || 0) || a.i - b.i);
   if (!show.length) {
     const e = document.createElement('div'); e.className = 'empty';
     // todavía no hay temas: invita a mandar el primero
-    if (!list.length) e.innerHTML = '<b>Todavía no hay temas</b><span>Mandá el tuyo y queda primero en esta lista.</span><a class="btn pri" href="#sumar">✉ Send yours</a>';
+    if (!list.length) e.innerHTML = '<b>Todavía no hay temas</b><span>El primero que mande el suyo queda arriba de todo.</span><a class="btn pri" href="#sumar">✉ Mandá el tuyo</a>';
     else e.textContent = '∅';
     grid.appendChild(e); return;
   }
   for (const t of show) {
     const el = document.createElement('article'); el.className = 'tm'; el.style.setProperty('--k', colorOf(t.g));
-    el.innerHTML = '<span class="tag"></span><h3></h3><p></p><div class="meta"></div><div class="acts"><a class="btn pri">▶ Open</a><button class="cp" type="button">Copy link</button></div>';
+    el.innerHTML = '<span class="tag"></span><h3 class="notranslate" translate="no"></h3><p></p><div class="meta notranslate" translate="no"></div><div class="acts"><a class="btn pri">▶ Open</a><button class="vote notranslate" translate="no" type="button" aria-label="Votar"><i>♥</i><b></b></button><button class="cp" type="button">Copy link</button></div>';
+    if (mios.includes(t)) { el.classList.add('mine'); const y = document.createElement('span'); y.className = 'yours'; y.textContent = '⭐ Yours'; el.insertBefore(y, el.querySelector('h3')); }
+    const vb = el.querySelector('.vote'); pintarVoto(vb, t); vb.addEventListener('click', () => votar(t, vb));
     el.querySelector('.tag').textContent = t.g;
     el.querySelector('h3').textContent = txt(t.nombre, 60) || 'Untitled';
     el.querySelector('p').textContent = txt(t.descripcion, 240);
@@ -229,6 +300,20 @@ function render() {
 }
 if (!list.length) { const b = document.querySelector('.hero a[href="#lista"]'); if (b) b.style.display = 'none'; } // sin temas, "Browse" no lleva a nada
 render();
+// cuentas de votos: cuando llegan, se muestran y aparece el orden por votos
+if (list.length) Promise.all(list.map(contar)).then(() => { if (votos.size) $('#sort').hidden = false; render(); });
+
+// el idioma elegido en PAMPAD también se usa acá (el traductor de Google se carga solo si no es español)
+(() => {
+  let L = null; try { L = JSON.parse(localStorage.getItem(LS_PREF + '.lang')); } catch {}
+  const m = /(?:^|;\s*)googtrans=\/[^/;]*\/([^;]+)/.exec(document.cookie);
+  L = typeof L === 'string' ? L : m ? decodeURIComponent(m[1]) : 'es';
+  if (!/^[a-zA-Z-]{2,6}$/.test(L) || L === 'es') return;
+  document.cookie = `googtrans=/es/${L}; path=/; max-age=31536000; SameSite=Lax`;
+  document.querySelectorAll('.logo, .lbl, .tag, .ftag').forEach(x => { x.classList.add('notranslate'); x.setAttribute('translate', 'no'); });
+  window.gpTranslateInit = () => { try { new google.translate.TranslateElement({ pageLanguage: 'es', autoDisplay: false }, 'gtHost'); } catch {} };
+  const s = document.createElement('script'); s.async = true; s.src = 'https://translate.google.com/translate_a/element.js?cb=gpTranslateInit'; document.head.appendChild(s);
+})();
 })();
 </script>
 </body>
