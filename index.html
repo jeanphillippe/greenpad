@@ -9036,6 +9036,19 @@ if (/^#b=/.test(location.hash)) {
   history.replaceState(null, '', location.pathname + location.search);
   if (o) { openBeat(o, `🔗 ${o.name}`, false, true); IN.link = true; }
 }
+// un tema de la lista de Songs guardado como archivo (temas/<nombre>.pampad.txt): así viaja con sus grabaciones
+{
+  const qs = new URLSearchParams(location.search), tf = qs.get('tema');
+  if (tf != null) {
+    qs.delete('tema'); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : ''));
+    if (/^temas\/[\w.-]{1,80}\.pampad\.txt$/.test(tf)) {
+      IN.link = true;
+      fetch(tf, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.text(); })
+        .then(t => { const o = parseAny(t); if (!o) throw 0; openBeat(o, `🔗 ${o.name}`, false, true); })
+        .catch(() => toast('No pude abrir ese tema. Probá con conexión.', 3200));
+    }
+  }
+}
 try { // volvió de instalar los plugins que pedía un beat: sigue como si se hubiera abierto el enlace
   if (sessionStorage.getItem('gp.link') === '1') IN.link = true;
   const am = sessionStorage.getItem('gp.msg'); if (am) setTimeout(() => toast(am, 3600), 700);

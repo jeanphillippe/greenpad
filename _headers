@@ -19,6 +19,9 @@
 /plugins/*
   Cache-Control: no-cache
 
+/temas/*
+  Cache-Control: no-cache
+
 /frases.txt
   Cache-Control: no-cache
 

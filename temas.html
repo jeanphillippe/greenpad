@@ -162,11 +162,15 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
    El enlace es el que se copia en PAMPAD (menú, Archivo de texto, Copiar enlace). Podés pegarlo
    entero, con https://...: se usa desde #b= en adelante. El nombre que figura acá es el que se ve
    en esta página; el tema se abre con el nombre que trae adentro.
+   Si el tema usa grabaciones, el enlace no las lleva: guardá el .txt que te mandaron en la carpeta temas/ del repo
+   y sumá  archivo: 'temas/nombre.pampad.txt',  (dejá también el enlace: de ahí salen el tempo, la duración y la
+   medalla de publicado). Con archivo, ▶ Open abre el tema completo, con sus grabaciones.
    Los votos (♥) se cuentan en Vibrameter por tema. Si querés cambiarle el enlace a un tema sin perder sus votos,
    ponele un id fijo, por ejemplo  id: 'noche-808',  (sin id, se arma uno solo a partir del enlace).
    ========================================================================================== */
 const TEMAS = [
-  // { nombre: '', autor: '', genero: '', descripcion: '', enlace: '#b=...' },
+  // { nombre: '', autor: '', genero: '', descripcion: '', enlace: '#b=...', archivo: 'temas/....pampad.txt' },
+  { nombre: 'Brass Testo', autor: '', genero: 'Banda', descripcion: 'Bronces, ritmo de banda y una grabación propia en el puente.', archivo: 'temas/brasstesto.pampad.txt', enlace: '#b=9.104.30.9.0.14601022.000000000000000000000000.cccccccc.kkkkakkk.0.0000000000000000.6.1e1a1k1g1c1a1a1a1a1a1a1a1q1e1a6e6a1a1a1a1a6a6a6a6zg1a1c1a1a1c1e1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1c1c4c5c1g4c5c5a5a6a5a3c1c1g1k1g1c1c1a1a1c1a1q6g4w6g4g3a2a1c5g1g1k1g11a11c1a1a1c1s6g4w6g4g3a2a1c5g1a1c1a1a1c1e1g1c1a1a1a1a1a1a1a1a1o1a1a1a1a4a4a5a5a1c1c4c5c1g4c5c5a5a6a5a3c1c1a1c1a1a1a1a1e1k1a1a1c1g1o1a8a1a1a4a4e1c1c4g1g4zzzzzu1b1b1c1i1g1c1b1b1a1b1b1e1g1c1b1b1c7e1b1b1a7b7b7a1g7g352a2a31352a2a3.00000160000000000000000000005403060000000000000000014601022000000000000000001460102200000000000000000005403050000000000000000020640006000000000000000001460102200000000000000000146010220000000000000000.0b00.a2f2a2b2c2b2c2h2f2.3m.-.00.54:boombap/bajo:~55:guitarra/metal:.Brass%20Testo' },
 ];
 
 /* Adónde va el botón "Mandar mi tema": el correo, el asunto y el texto con el que arranca el mail */
@@ -214,7 +218,9 @@ async function copy(text) {
 // huella corta de un texto (la misma que usa PAMPAD para reconocer tus temas)
 const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 const datos = (h) => { const p = h.slice(3).split('.'); return /^[6-9]$/.test(p[0]) ? p[12] || '' : ''; }; // las notas del tema, tal cual van en el enlace
-const list = TEMAS.map(t => { const h = hashOf(t.enlace); return { ...t, h, g: txt(t.genero, 30) || 'Other', vid: (typeof t.id === 'string' && /^[a-z0-9-]{1,40}$/.test(t.id)) ? t.id : 'tema-' + fnv(h) }; }).filter(t => t.h);
+const archOk = (a) => typeof a === 'string' && /^temas\/[\w.-]{1,80}\.pampad\.txt$/.test(a) ? a : '';
+const list = TEMAS.map(t => { const h = hashOf(t.enlace), arch = archOk(t.archivo); return { ...t, h, arch, g: txt(t.genero, 30) || 'Other', vid: (typeof t.id === 'string' && /^[a-z0-9-]{1,40}$/.test(t.id)) ? t.id : 'tema-' + fnv(h || arch) }; }).filter(t => t.h || t.arch);
+const abrir = (t) => t.arch ? '?tema=' + encodeURIComponent(t.arch) : t.h; // con archivo: el tema completo, con sus grabaciones
 list.forEach((t, i) => { t.i = i; });
 let filter = '', orden = 'new';
 
@@ -288,11 +294,11 @@ function render() {
     el.querySelector('.tag').textContent = t.g;
     el.querySelector('h3').textContent = txt(t.nombre, 60) || 'Untitled';
     el.querySelector('p').textContent = txt(t.descripcion, 240);
-    const m = info(t.h);
-    el.querySelector('.meta').textContent = [t.autor && txt(t.autor, 40), m.bpm && m.bpm + ' BPM', m.dur].filter(Boolean).join(' · ');
-    el.querySelector('.btn').href = './' + t.h;
+    const m = t.h ? info(t.h) : {};
+    el.querySelector('.meta').textContent = [t.autor && txt(t.autor, 40), m.bpm && m.bpm + ' BPM', m.dur, t.arch && '🎤 samples'].filter(Boolean).join(' · ');
+    el.querySelector('.btn').href = './' + abrir(t);
     el.querySelector('.cp').addEventListener('click', async () => {
-      const ok = await copy(new URL('./', location.href).href + t.h);
+      const ok = await copy(new URL('./', location.href).href + abrir(t));
       toast(ok ? 'Link copied' : 'No se pudo copiar el enlace.');
     });
     grid.appendChild(el);
