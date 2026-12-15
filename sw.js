@@ -2,12 +2,12 @@
 // No hace falta tocar VERSION en cada cambio: las páginas van por red primero (cada visita con internet trae la
 // última) y la app abierta se fija sola si el index.html publicado cambió. VERSION es el nombre de la caché:
 // subilo solo cuando cambies este archivo, para que se renueve todo lo guardado.
-const VERSION = 'greenpad-v1.34.0';
+const VERSION = 'greenpad-v1.35.0';
 const CACHE = VERSION;
 const SOUNDS = 'greenpad-sonidos-v1'; // las grabaciones de Banda (no cambian entre versiones)
 // lo justo para abrir sin conexión. El resto (mini.html, plugins.html, el conversor a MP3) se guarda la primera vez que se usa.
 // Los plugins que vienen prendidos (los <script src="plugins/..."> de index.html) también, para que estén sin conexión.
-const SHELL = ['./', './banda.webmanifest', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './caveat-bold.woff2', './frases.txt', './acerca.txt',
+const SHELL = ['./', './banda.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './caveat-bold.woff2', './frases.txt', './acerca.txt',
   './plugins/guitarra.js', './plugins/tuchacha.js', './plugins/boombap.js', './plugins/trap.js'];
 const NET_WAIT = 4000; // páginas: si la red tarda más que esto, se abre la copia guardada y la nueva queda lista para la próxima
 

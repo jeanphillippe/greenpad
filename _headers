@@ -25,6 +25,11 @@
 /acerca.txt
   Cache-Control: no-cache
 
+# Seguridad para todo el sitio: frame-ancestors deja mostrar PAMPAD dentro de un marco solo en sus propios sitios
+# (si lo embebés en otro dominio, sumalo ahí); Permissions-Policy deja el micrófono solo a PAMPAD y apaga lo que no se usa.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self' https://minigeo.org https://*.minigeo.org https://jeanphillippe.com https://*.jeanphillippe.com
+  Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
