@@ -2847,6 +2847,24 @@ function plugApi(rec) {
     limpiarMarcas() { try { pads.flat().concat(pbs).forEach(el => { delete el.dataset.guia; }); } catch {} },
     irATrack(letra) { const i = LET.indexOf(String(letra).toUpperCase()); if (i >= 0) selectPattern(i); },
     cancion() { try { return S.song.map(b => ({ track: LET[b.p], veces: b.n })); } catch { return []; } },
+    // el tempo del tema. Sin dato devuelve los BPM; con un número los cambia (40 a 240). No guarda deshacer: llamá antes a marcarDeshacer
+    tempo(bpm) { if (+bpm > 0) setBpm(+bpm); return S.bpm; },
+    // cuántos compases dura el track que se edita: 1 (16 pasos) o 2 (32). Sin dato, devuelve cuántos son
+    compases(n) { if ((n === 1 || n === 2) && n !== kOf(S.cur)) setLen(n === 2, true); return kOf(S.cur); },
+    // CHAIN: los tracks con notas suenan uno detrás de otro. Sin dato, devuelve si está prendido
+    encadenar(on) { if (on != null && !!on !== !!S.chain) { setChain(!!on, true); renderPats(); } return !!S.chain; },
+    // la nota base del tema (0 = Do, 11 = Si) y el ambiente del track que se edita. Con datos los cambia: { nota, modo: 'Oscuro' }.
+    // Devuelve { nota, modo, melodia, acompana, modos }: melodia y acompana son las escalas en semitonos (la de MELODÍA y la del resto)
+    ambiente(o) {
+      const de = (m) => ({ nombre: m.n, melodia: SCALES[m.sc].s.slice(), acompana: (SCALES[m.sc].h || SCALES[m.sc].s).slice() });
+      if (o && typeof o === 'object') {
+        const m = MOODS.find(x => norm(x.n) === norm(o.modo)); if (m) { S.scale = m.sc; AMB.asked.add(S.cur); }
+        if (o.nota != null && isFinite(+o.nota)) S.key = ((Math.round(+o.nota) % 12) + 12) % 12;
+        renderPads(); renderTone(); markEdit();
+      }
+      const a = de(MOODS.find(x => x.sc === S.scale) || MOODS[0]);
+      return { nota: S.key, modo: a.nombre, melodia: a.melodia, acompana: a.acompana, modos: MOODS.map(de) };
+    },
     // al marcar un paso en la grilla: f(pista, paso, track) puede devolver la nota a poner (1 a 8), 0 para no dejar marcarlo, o nada para lo normal
     alTocar(f) { PLG.val = typeof f === 'function' ? { plug: rec, f } : null; },
     // ---- tocar y grabar en vivo, para herramientas que son instrumentos ----
@@ -2914,10 +2932,11 @@ function plugApi(rec) {
       return out;
     },
     estiloDe(pista) { return effSt(plugTrk(pista)); },
-    // elige el estilo de un instrumento en el track que se edita
-    elegirEstilo(pista, indice) {
+    // elige el estilo de un instrumento en el track que se edita (o en el de la letra)
+    elegirEstilo(pista, indice, letra) {
       const t = plugTrk(pista), i = clamp(indice | 0, 0, NS(t) - 1); if (i === VC(t) && !hasSmp(t)) return;
-      S.st[t] = i; S.lay[t] &= ~(1 << i); renderTracks(); if (SH.open && SH.t === t) renderStyles(); save();
+      const p = letra == null ? S.cur : LET.indexOf(String(letra).toUpperCase()), q = S.ps[p]; if (!q) return;
+      q.st[t] = i; q.lay[t] &= ~(1 << i); renderTracks(); if (SH.open && SH.t === t) renderStyles(); save();
     },
     // arma la línea de tiempo: [{ track: 'A', veces: 2 }, ...]. Con prender (true o false) prende o apaga CANCIÓN
     ponerCancion(lista, prender) {
@@ -3658,9 +3677,9 @@ function pageFollow(s) {
   if (pg !== (L.pg || 0) && Date.now() - (L.pgT || 0) > 4000 && !paint.on) setPage(pg, true);
   playPage();
 }
-function setLen(two) {
+function setLen(two, quiet) { // quiet: lo pide un plugin, sin deshacer propio ni cartel
   const p = S.cur; if (two === lenOf(p) > STEPS) return;
-  pushUndo();
+  if (!quiet) pushUndo();
   if (two) { // el segundo compás empieza igual al primero
     for (const r of S.pats[p]) for (let s = 0; s < STEPS; s++) r[s + STEPS] = r[s] || 0;
     if (S.mt) for (const k of Object.keys(S.mt)) { const [a, t, st] = k.split(',').map(Number); if (a === p && st < STEPS) S.mt[a + ',' + t + ',' + (st + STEPS)] = S.mt[k]; }
@@ -3671,7 +3690,7 @@ function setLen(two) {
     delete S.ps[p].c2;
   }
   L.pg = 0; renderAll(); markEdit();
-  toast(two ? `Track ${LET[p]}: 2 bars. Tocá 2, al lado de las letras, para editar el segundo.` : `Track ${LET[p]}: 1 bar. Undo trae el segundo.`, 3200);
+  if (!quiet) toast(two ? `Track ${LET[p]}: 2 bars. Tocá 2, al lado de las letras, para editar el segundo.` : `Track ${LET[p]}: 1 bar. Undo trae el segundo.`, 3200);
 }
 $('#pgSw').addEventListener('click', (e) => { const b = e.target.closest('[data-pg]'); if (b) setPage(+b.dataset.pg); });
 $('#lenBtn').addEventListener('click', () => setLen(lenOf(S.cur) <= STEPS));
