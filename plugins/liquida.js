@@ -18,7 +18,7 @@ GREENPAD.plugin({
   autor: 'PAMPAD',
   version: '4.1',
   tipo: 'visual',
-  descripcion: 'Un líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
+  descripcion: 'Líquido negro y espeso sobre un parlante, en 3D: resbala al centro del cono, el bombo lo lanza por el aire, la caja lo salpica y siempre cae más desde arriba. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
   setup(gp) {
     const TAU = Math.PI * 2, N = 1000, W = 720, H = 1280, FOV = 50 * Math.PI / 180, NB = 64;
     const LB = [-2.4, 0.6, 2.8], LR = [2.6, 0.7, -2.6];                    // luz azul (abajo a la izquierda) y roja (arriba a la derecha)
