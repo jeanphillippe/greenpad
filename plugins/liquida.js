@@ -3,8 +3,13 @@
 //   se frenan entre vecinas. Por la pendiente del cono vuelve sola al centro.
 // - Reacciona a los golpes del tema en el mismo cuadro en que suenan (v.niveles), no al volumen, que llega tarde. Cada
 //   instrumento hace lo suyo: BOMBO levanta una corona, CAJA revienta en un punto, HI-HAT suelta gotas, PERCU salpica
-//   en dos lados, BAJO sacude todo el charco y GUITARRA, ACORDES y MELODÍA levantan columnas en el ángulo del paso que
-//   suena. La altura del salto sale del tempo: lo que sube con un golpe ya cayó cuando llega el siguiente.
+//   en dos lados, BAJO manda una ola que se vuelca por un lado y GUITARRA, ACORDES y MELODÍA levantan columnas en el
+//   ángulo del paso que suena. La altura de la corona sale del tempo: lo que sube con un golpe ya cayó para el siguiente.
+// - Con cada bombo y cada bajo salen chorros que pasan el borde: caen en la caja, rebotan, resbalan, salen de cuadro o
+//   vienen hacia la cámara. Lo que queda afuera se achica y vuelve a caer desde arriba. Cuanta más tinta hay afuera,
+//   menos sale, así el parlante nunca se vacía.
+// - Los graves se miden en la onda del sonido (debajo de ~140 Hz), contra lo más fuerte del tema: mueven el cono, hacen
+//   hervir el charco y suben la luz azul. Un grave grabado con el micrófono también cuenta como nota de bajo.
 // - Para dibujarla, cada partícula escribe su profundidad en una imagen a media resolución (las de adelante pesan más),
 //   se suaviza, y de ahí sale la superficie en 3D, que refleja el cuarto: un panel azul, uno rojo y una tira blanca.
 //   Las gotas se estiran según su velocidad. Sobre el charco corren ondas finas que siguen graves, medios y agudos.
@@ -17,9 +22,9 @@ GREENPAD.plugin({
   id: 'liquida',
   nombre: 'Liquid A',
   autor: 'PAMPAD',
-  version: '5.0',
+  version: '5.1',
   tipo: 'visual',
-  descripcion: 'Tinta negra y brillante sobre un parlante, en 3D. Cada instrumento la mueve a su manera en el momento exacto en que suena: el bombo levanta una corona, la caja la revienta, la melodía levanta columnas. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
+  descripcion: 'Tinta negra y brillante sobre un parlante, en 3D. Cada instrumento la mueve a su manera en el momento exacto en que suena: los graves la hacen hervir y derramarse por el borde, la caja la revienta, la melodía levanta columnas. Luz azul y roja desde esquinas opuestas, el espectro alrededor y la cámara cambiando de plano.',
   setup(gp) {
     const TAU = Math.PI * 2, N = 1200, W = 720, H = 1280, FOV = 50 * Math.PI / 180, NB = 64;
     const LB = [-2.4, 0.6, 2.8], LR = [2.6, 0.7, -2.6];                    // luz azul (abajo a la izquierda) y roja (arriba a la derecha)
@@ -27,7 +32,7 @@ GREENPAD.plugin({
     const TB = [0.92, 0.5, 0.22], TR = [0.22, 0.55, 0.95];                  // lo que deja pasar la sombra de cada luz
     const SUIZA = '"Helvetica Neue",Helvetica,Arial,sans-serif', MONO = 'ui-monospace,Menlo,Consolas,monospace';
     // el líquido: radio de vecindad, cuánto quiere estar de junto, presión, presión de cerca, espesor, gravedad, distancia al piso
-    const KH = 0.075, KH2 = KH * KH, RHO0 = 2.6, KP = 14, KN = 34, VISC = 0.5, GR = 17, RP = 0.03, FL = 8;
+    const KH = 0.075, KH2 = KH * KH, RHO0 = 2.6, KP = 14, KN = 34, VISC = 0.5, GR = 17, RP = 0.03, FL = 8, VEC = 160;
     const GOFF = 3.3, GN = Math.ceil(GOFF * 2 / KH);                        // la grilla para encontrar vecinas
 
     // ---------- shaders ----------
@@ -131,55 +136,82 @@ void main() {
     // cada partícula escribe su profundidad (media resolución, en media precisión). Pesa más lo que está adelante.
     const VS_MANCHA = `
 precision highp float;
-attribute vec4 aP; attribute vec3 aV; uniform mat4 uVP; uniform vec3 uCam; uniform float uPS, uMax, uFoco, uT, uAsp;
-varying vec2 vDir; varying float vEst, vZ, vR, vCerca;
+attribute vec4 aP; attribute vec3 aV; uniform mat4 uVP; uniform vec3 uCam; uniform float uPS, uMax, uT, uAsp, uFoco;
+varying vec2 vDir; varying float vEst, vZ, vR;
 void main() {
   vec4 c = uVP * vec4(aP.xyz, 1.0), c2 = uVP * vec4(aP.xyz + aV * 0.022, 1.0);
   vec2 d = c2.xy / c2.w - c.xy / c.w; d.x *= uAsp; float l = length(d);
   vDir = l > 1e-5 ? d / l : vec2(1.0, 0.0);
-  vEst = 1.0 + min(l * c.w / (aP.w * uT) * 0.6, 1.5);                        // se estira según la velocidad en pantalla
+  vEst = 1.0 + min(l * c.w / (aP.w * uT) * 0.5, 0.9) * mix(1.0, 0.3, smoothstep(0.05, 0.085, aP.w));                        // se estira según la velocidad en pantalla
   vec4 cz = uVP * vec4(aP.xyz + normalize(uCam - aP.xyz) * 0.17, 1.0);        // la tapa solo lo que está claramente adelante (el borde), nunca el cono donde se apoya
   gl_Position = vec4(c.xy, cz.z / cz.w * c.w, c.w);
-  gl_PointSize = min(2.0 * aP.w * vEst * uPS / c.w, uMax);
-  vZ = c.w; vR = aP.w; vCerca = clamp((uFoco * 0.6 - c.w) / (uFoco * 0.35), 0.0, 1.0);
+  gl_PointSize = min(2.0 * aP.w * vEst * uPS / c.w * smoothstep(0.2, 0.5, c.w / uFoco), uMax);   // pegada a la cámara se achica: si no, desde arriba la lluvia tapa todo
+  vZ = c.w; vR = aP.w;
 }
 `;
     const FS_MANCHA = `
 precision highp float;
-varying vec2 vDir; varying float vEst, vZ, vR, vCerca; uniform float uFoco;
+varying vec2 vDir; varying float vEst, vZ, vR; uniform float uFoco;
 void main() {
   vec2 q = (gl_PointCoord * 2.0 - 1.0) * vEst; q.y = -q.y;
   vec2 e = vec2(dot(q, vDir) / vEst, dot(q, vec2(-vDir.y, vDir.x)) * sqrt(vEst));
   float d = dot(e, e); if (d > 1.0) discard;
-  float k = (1.0 - d) * (1.0 - d), z = vZ - vR * 0.8 * (1.0 - d) - uFoco, w = (1.0 - d) * exp(clamp(-z * 15.0, -7.0, 7.0));
-  gl_FragColor = vec4(w, w * z, k, k * vCerca);
+  float k = (1.0 - d) * (1.0 - d), z = vZ - vR * 0.8 * (1.0 - d) - uFoco, w = (1.0 - d) * exp(clamp(-z * 15.0, -6.5, 7.0)) * 0.05;   // 0.05: la suma de cientos de partículas tiene que entrar en 16 bits (tope 65504); si se pasa, la tinta desaparece
+  gl_FragColor = vec4(w, w * z, k, 1.0);
 }
 `;
     const VS_PANT = `attribute vec2 aQ; varying vec2 vU; void main() { vU = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }`;
     // suavizar: una pasada de costado y otra de arriba abajo. Así la superficie queda lisa, sin los bultos de cada partícula.
     // Solo mezcla lo que está a una profundidad parecida: una gota delante del charco conserva su borde.
+    // La profundidad sale partida en dos (gruesa + lo que sobra): en 16 bits sola no alcanza y los brillos salen granulados.
     const FS_SUAVE = `
 precision highp float;
-uniform sampler2D uF; uniform vec2 uTx; varying vec2 vU;
-vec4 c; float z0, hay;
-void toma(vec2 d, float p) {
-  vec4 t = texture2D(uF, vU + d); float k = 1.0;
-  if (hay > 0.5 && t.r > 1e-5) { float dz = (t.g / t.r - z0) * 14.0; k = exp(-dz * dz); }
-  c += vec4(t.rg * k, t.ba) * p;
+uniform sampler2D uF; uniform vec2 uTx, uDir; uniform float uPaso, uIni; varying vec2 vU;
+float sz, sw, sk, z0, hay;
+vec2 lee(vec4 t) { return uIni > 0.5 ? vec2(t.r > 1e-6 ? t.g / t.r : 0.0, t.r > 1e-6 ? t.b : 0.0) : vec2(t.r + t.g, t.b); }
+void toma(float d, float p) {
+  vec2 t = lee(texture2D(uF, vU + uDir * uTx * floor(d * uPaso + 0.5))); sk += t.y * p;
+  if (t.y <= 0.0) return;
+  float k = 1.0; if (hay > 0.5) { float dz = (t.x - z0) * 14.0; k = exp(-dz * dz); }
+  k *= p * min(t.y, 1.0); sz += t.x * k; sw += k;
 }
 void main() {
-  vec4 t = texture2D(uF, vU); hay = t.r > 1e-5 ? 1.0 : 0.0; z0 = hay > 0.5 ? t.g / t.r : 0.0; c = t * 0.2;
-  toma(uTx * 1.4, 0.2); toma(-uTx * 1.4, 0.2); toma(uTx * 3.3, 0.135); toma(-uTx * 3.3, 0.135); toma(uTx * 5.2, 0.065); toma(-uTx * 5.2, 0.065);
-  gl_FragColor = c;
+  vec2 t = lee(texture2D(uF, vU)); hay = t.y > 0.0 ? 1.0 : 0.0; z0 = t.x;
+  float k0 = 0.2 * min(t.y, 1.0); sz = t.x * k0; sw = k0; sk = t.y * 0.2;
+  toma(1.0, 0.13); toma(-1.0, 0.13); toma(2.0, 0.11); toma(-2.0, 0.11); toma(3.0, 0.08); toma(-3.0, 0.08); toma(4.2, 0.05); toma(-4.2, 0.05); toma(5.4, 0.03); toma(-5.4, 0.03);
+  if (sw <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  float z = sz / sw, g = floor(z * 32.0 + 0.5) / 32.0;
+  gl_FragColor = vec4(g, z - g, sk, 1.0);
 }
 `;
-    // la tinta: de la profundidad sale el punto en 3D, de ahí la normal, y con ella lo que refleja
+    // de la profundidad sale hacia dónde mira la superficie (en el espacio de la cámara). Va aparte, a media resolución, y
+    // después se agranda suave: así los bordes entre una gota y otra no salen escalonados.
+    const FS_NORMAL = `
+precision highp float;
+uniform sampler2D uF; uniform vec2 uTx, uS; uniform float uFoco; varying vec2 vU;
+vec4 m; float z;
+float prof(vec2 u) { vec4 t = texture2D(uF, u); return t.b > 0.0 ? t.r + t.g : z; }
+vec3 punto(vec2 u, float q) { return vec3((u * 2.0 - 1.0) * uS, -1.0) * (q + uFoco); }
+void main() {
+  m = texture2D(uF, vU); if (m.b <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  z = m.r + m.g; vec3 P = punto(vU, z); vec2 ex = vec2(uTx.x * 2.0, 0.0), ey = vec2(0.0, uTx.y * 2.0);
+  float xa = prof(vU + ex), xb = prof(vU - ex), ya = prof(vU + ey), yb = prof(vU - ey);
+  // de cada lado, pesa más el que cambia menos: así no se ensucia donde una gota pasa por delante del charco
+  float wa = 1.0 / (abs(xa - z) + 0.004), wb = 1.0 / (abs(xb - z) + 0.004), ha = 1.0 / (abs(ya - z) + 0.004), hb = 1.0 / (abs(yb - z) + 0.004);
+  vec3 dx = ((punto(vU + ex, xa) - P) * wa + (P - punto(vU - ex, xb)) * wb) / (wa + wb);
+  vec3 dy = ((punto(vU + ey, ya) - P) * ha + (P - punto(vU - ey, yb)) * hb) / (ha + hb);
+  vec3 Nn = normalize(cross(dx, dy));
+  // el borde se redondea hacia afuera, como una gota apoyada
+  vec2 g = vec2(texture2D(uF, vU + ex).b - texture2D(uF, vU - ex).b, texture2D(uF, vU + ey).b - texture2D(uF, vU - ey).b);
+  float gl = length(g); if (gl > 1e-4) Nn = normalize(Nn - vec3(g / gl, 0.0) * (1.0 - smoothstep(0.3, 1.2, m.b)) * 0.8);
+  gl_FragColor = vec4(Nn.xy, z, min(m.b, 4.0));
+}
+`;
+    // la tinta: con el punto en 3D y hacia dónde mira, lo que refleja
     const FS_LIQ = `
 precision highp float;
 uniform sampler2D uF; uniform vec2 uTx; uniform vec3 uCam, uSx, uUy, uAd, uDB, uDR, uCB, uCR; uniform float uFoco, uFase, uPuntas; uniform vec3 uOnda;
 varying vec2 vU;
-vec3 punto(vec2 u, float z) { vec2 n = u * 2.0 - 1.0; return uCam + (uSx * n.x + uUy * n.y + uAd) * z; }
-float prof(vec2 u, float z0) { vec4 t = texture2D(uF, u); return t.r > 1e-4 ? t.g / t.r + uFoco : z0; }
 // ondas finas sobre el charco: anillos con los graves, puntas con los medios y un temblor fino con los agudos
 float ondas(vec2 p) {
   float r = length(p), a = atan(p.y, p.x);
@@ -205,21 +237,12 @@ vec3 cuarto(vec3 R) {
   return c * smoothstep(-0.5, 0.1, R.y) + (uCB * pow(max(dot(R, vec3(-0.80, -0.20, 0.56)), 0.0), 3.0) + uCR * pow(max(dot(R, vec3(0.70, -0.20, -0.68)), 0.0), 3.0)) * 0.022;                                     // hacia abajo refleja el parlante, que es oscuro
 }
 void main() {
-  vec4 f = texture2D(uF, vU); float cerca = f.b > 0.0 ? clamp(f.a / f.b, 0.0, 1.0) : 0.0;
-  float al = mix(smoothstep(0.30, 0.38, f.b), smoothstep(0.05, 0.6, f.b) * 0.85, cerca);
-  if (al < 0.004 || f.r < 2e-5) discard;
-  float z = f.g / f.r + uFoco; vec3 P = punto(vU, z);
-  vec2 ex = vec2(uTx.x * 2.6, 0.0), ey = vec2(0.0, uTx.y * 2.6);
-  float xa = prof(vU + ex, z), xb = prof(vU - ex, z), ya = prof(vU + ey, z), yb = prof(vU - ey, z);
-  // de cada lado, pesa más el que cambia menos: así no se ensucia donde una gota pasa por delante del charco
-  float wa = 1.0 / (abs(xa - z) + 0.004), wb = 1.0 / (abs(xb - z) + 0.004), ha = 1.0 / (abs(ya - z) + 0.004), hb = 1.0 / (abs(yb - z) + 0.004);
-  vec3 dx = ((punto(vU + ex, xa) - P) * wa + (P - punto(vU - ex, xb)) * wb) / (wa + wb);
-  vec3 dy = ((punto(vU + ey, ya) - P) * ha + (P - punto(vU - ey, yb)) * hb) / (ha + hb);
-  vec3 Nn = normalize(cross(dx, dy)), V = normalize(uCam - P);
-  // el borde se redondea hacia afuera, como una gota apoyada
-  vec2 g = vec2(texture2D(uF, vU + ex).b - texture2D(uF, vU - ex).b, texture2D(uF, vU + ey).b - texture2D(uF, vU - ey).b);
-  float gl = length(g); vec3 fuera = gl > 1e-4 ? -(normalize(uSx) * g.x + normalize(uUy) * g.y) / gl : vec3(0.0);
-  Nn = normalize(Nn + fuera * (1.0 - smoothstep(0.3, 1.2, f.b)) * 0.8);
+  vec4 f = texture2D(uF, vU); float z = f.z + uFoco, cerca = clamp((uFoco * 0.6 - z) / (uFoco * 0.35), 0.0, 1.0);
+  float al = mix(smoothstep(0.30, 0.38, f.w), smoothstep(0.05, 0.6, f.w) * 0.85, cerca);
+  if (al < 0.004) discard;
+  vec2 n = vU * 2.0 - 1.0; vec3 P = uCam + (uSx * n.x + uUy * n.y + uAd) * z, V = normalize(uCam - P);
+  vec2 nn = f.xy * 0.36 + 0.16 * (texture2D(uF, vU + vec2(uTx.x, 0.0)).xy + texture2D(uF, vU - vec2(uTx.x, 0.0)).xy + texture2D(uF, vU + vec2(0.0, uTx.y)).xy + texture2D(uF, vU - vec2(0.0, uTx.y)).xy);   // con las de al lado: sin puntitos donde una gota pasa por delante de otra
+  vec3 Nn = normalize(normalize(uSx) * nn.x + normalize(uUy) * nn.y - uAd * sqrt(max(0.0, 1.0 - dot(nn, nn))));
   // ondas, solo donde la tinta está apoyada en el cono
   float r = length(P.xz), apoyo = (1.0 - smoothstep(0.02, 0.16, P.y)) * (1.0 - smoothstep(0.66, 0.84, r)); const float E = 0.004;
   if (apoyo > 0.01) {
@@ -251,7 +274,7 @@ void main() {
   float sz = min(length(sb - sa) + 2.0 * rpx + 4.0, uMax);
   gl_Position = vec4(m / (0.5 * uRes), 0.0, 1.0);
   gl_PointSize = sz;
-  vA = sa - m; vB = sb - m; vRad = rpx; vSz = sz; vI = 0.55 / (1.0 + h * 14.0);
+  vA = sa - m; vB = sb - m; vRad = rpx; vSz = sz; vI = 0.55 / (1.0 + h * 14.0) * mix(1.0, 0.3, smoothstep(0.055, 0.09, aP.w));   // en el charco se suman muchas: cada una pesa menos
 }
 `;
     const FS_SOMBRA = `
@@ -332,7 +355,7 @@ void main() {
         for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[nm] = gl.getUniformLocation(p, nm); }
         return { p, u, a: (nm) => gl.getAttribLocation(p, nm) };
       }
-      const sup = prog(VS_SUP, FS_SUP), hondo = prog(VS_SUP, FS_NADA), mancha = prog(VS_MANCHA, FS_MANCHA), suave = prog(VS_PANT, FS_SUAVE), liq = prog(VS_PANT, FS_LIQ), som = prog(VS_SOMBRA, FS_SOMBRA), pant = prog(VS_PANT, FS_PANT);
+      const sup = prog(VS_SUP, FS_SUP), hondo = prog(VS_SUP, FS_NADA), mancha = prog(VS_MANCHA, FS_MANCHA), suave = prog(VS_PANT, FS_SUAVE), normal = prog(VS_PANT, FS_NORMAL), liq = prog(VS_PANT, FS_LIQ), som = prog(VS_SOMBRA, FS_SOMBRA), pant = prog(VS_PANT, FS_PANT);
       // la superficie: una malla en anillos, apretada en el parlante y suelta en la caja
       const NR = 150, NA = 192, xz = new Float32Array((NR + 1) * (NA + 1) * 2), idx = new Uint16Array(NR * NA * 6);
       let k = 0;
@@ -353,7 +376,7 @@ void main() {
         return t;
       };
       const tx = tex(NB, 1, gl.LUMINANCE, gl.LINEAR);                       // el espectro, en una fila
-      const txF = tex(W / 2, H / 2, gl.RGBA, gl.LINEAR, true), txS = tex(W / 2, H / 2, gl.RGBA, gl.LINEAR, true);   // la profundidad de la tinta, a media resolución, y una copia para suavizar
+      const txF = tex(W / 2, H / 2, gl.RGBA, gl.LINEAR, true), txS = tex(W / 2, H / 2, gl.RGBA, gl.LINEAR, true), txN = tex(W / 2, H / 2, gl.RGBA, gl.LINEAR, true);   // la profundidad de la tinta, a media resolución, una copia para suavizar y hacia dónde mira
       const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W / 2, H / 2);
       const marco = (t, hondura) => {
         const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -362,10 +385,10 @@ void main() {
         if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer');
         return fb;
       };
-      const fb = marco(txF, true), fbS = marco(txS, false);
+      const fb = marco(txF, true), fbS = marco(txS, false), fbN = marco(txN, false);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const maxPS = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
-      return { cv, gl, sup, hondo, mancha, suave, liq, som, pant, bSup, bIdx, bGota, bPant, nIdx: idx.length, tx, txF, txS, fb, fbS, maxPS, datos: new Float32Array(N * FL), espectro: new Uint8Array(NB) };
+      return { cv, gl, sup, hondo, mancha, suave, normal, liq, som, pant, bSup, bIdx, bGota, bPant, nIdx: idx.length, tx, txF, txS, txN, fb, fbS, fbN, maxPS, datos: new Float32Array(N * FL), espectro: new Uint8Array(NB) };
     }
 
     // ---------- el piso debajo de cada partícula (lo mismo que el shader) ----------
@@ -391,14 +414,14 @@ void main() {
       const r = Math.sqrt(Math.random()) * 0.42, a = Math.random() * TAU;
       m.x[i] = Math.cos(a) * r; m.z[i] = Math.sin(a) * r; m.y[i] = alto;
       m.vx[i] = (Math.random() - 0.5) * 0.15; m.vz[i] = (Math.random() - 0.5) * 0.15; m.vy[i] = -1.5 - Math.random() * 1.5;
-      m.t[i] = 0; m.tv[i] = 0.2 + Math.random() * 0.7; m.toca[i] = 0; m.rho[i] = 0; m.rad[i] = 0.05;
+      m.t[i] = 0; m.tv[i] = 0.45 + Math.random() * 1.15; m.toca[i] = 0; m.rho[i] = 0; m.rad[i] = 0.05;
     }
     function iniciar(m) {
       for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'px', 'py', 'pz', 't', 'tv', 'rho', 'rad', 'tam']) m[k] = new Float32Array(N);
       m.toca = new Uint8Array(N); m.cel = new Int32Array(N); m.sig = new Int32Array(N); m.cab = new Int32Array(GN * GN);
-      m.nb = new Int32Array(96); m.na = new Float32Array(96); m.ux = new Float32Array(96); m.uy = new Float32Array(96); m.uz = new Float32Array(96);
+      m.nb = new Int32Array(VEC); for (const k of ['na', 'ux', 'uy', 'uz']) m[k] = new Float32Array(VEC);
       m.tAnt = null; m.lvA = new Float32Array(8); m.E = 0; m.en = 0; m.flB = 0; m.flR = 0; m.flA = 0; m.flM = 0; m.gx = 0; m.gz = 0; m.lluvia = 0; m.giro = 1; m.fx = 0; m.fz = 1;
-      m.fase = 0; m.puntas = 5; m.vol = 0; m.volL = 0; m.sinGolpe = 9;
+      m.fase = 0; m.puntas = 5; m.vol = 0; m.volL = 0; m.sub = 0; m.subL = 0; m.subM = 0.12; m.sinGrave = 9; m.flG = 0; m.adentro = 1; m.sinGolpe = 9;
       m.RR = [9, 9, 9, 9]; m.RA = [0, 0, 0, 0]; m.RX = [0, 0, 0, 0]; m.RZ = [0, 0, 0, 0];
       m.U = { E: 0, RR: m.RR, RA: m.RA, RX: m.RX, RZ: m.RZ };
       m.esp = new Float32Array(NB); m.prom = new Float32Array(NB).fill(0.3); m.pico = new Float32Array(NB).fill(0.5);
@@ -438,7 +461,7 @@ void main() {
               const d = Math.sqrt(d2), a = 1 - d / KH;
               rho += a * a; rhoN += a * a * a;
               vxs += (VX[j] - VX[i]) * a; vys += (VY[j] - VY[i]) * a; vzs += (VZ[j] - VZ[i]) * a; ws += a;
-              if (k < 96) { nb[k] = j; na[k] = a; ux[k] = ex / d; uy[k] = ey / d; uz[k] = ez / d; k++; }
+              if (k < VEC) { nb[k] = j; na[k] = a; ux[k] = ex / d; uy[k] = ey / d; uz[k] = ez / d; k++; }
             }
           }
         }
@@ -480,7 +503,10 @@ void main() {
         }
         for (let i = 0; i < N; i++) {
           let vx = (X[i] - PX[i]) / ds, vy = (Y[i] - PY[i]) / ds, vz = (Z[i] - PZ[i]) / ds;
-          if (T[i]) { vx *= 0.985; vz *= 0.985; if (vy < 0) vy = 0; }
+          if (T[i]) {
+            vx *= 0.985; vz *= 0.985; if (vy < 0) vy = 0;
+            if (VY[i] < -2 && X[i] * X[i] + Z[i] * Z[i] > 0.72) { vy = -VY[i] * (0.18 + Math.random() * 0.24); vx *= 0.8; vz *= 0.8; }   // afuera del cono cae sobre algo duro: rebota
+          }
           const s = Math.hypot(vx, vy, vz); if (s > 9) { vx *= 9 / s; vy *= 9 / s; vz *= 9 / s; }
           VX[i] = vx; VY[i] = vy; VZ[i] = vz;
         }
@@ -498,17 +524,27 @@ void main() {
       m.sinGolpe = alguno ? 0 : m.sinGolpe + dt;
       if (m.sinGolpe > 0.2 && pk > 0.2 && pk > m.volL * 1.7) { da[pk > 0.5 ? 0 : 5] = 0.75; m.sinGolpe = 0; }
       m.vol = Math.max(pk, m.vol * Math.exp(-dt * 12)); m.volL += (pk - m.volL) * Math.min(1, dt * 6);
-      const bombo = da[0], caja = da[1], b8 = v.bandas(8);
+      // los graves de este instante: la onda pasada por un filtro que deja solo lo de abajo de ~140 Hz, medida contra lo más fuerte del tema
+      let sub = 0;
+      if (v.onda && v.onda.length) {
+        const o = v.onda, L = o.length, q = 0.02; let a = 0; for (let i = 0; i < L; i++) a += o[i]; a = (a / L - 128) / 128; let b = a;
+        for (let i = 0; i < L; i++) { a += ((o[i] - 128) / 128 - a) * q; b += (a - b) * q; const x = Math.abs(b); if (x > sub) sub = x; }
+      }
+      m.subM = Math.max(sub, m.subM * Math.exp(-dt * 0.12), 0.06); sub /= m.subM;
+      const salto = sub - m.sub; m.sub = Math.max(sub, m.sub * Math.exp(-dt * 9)); m.subL += (sub - m.subL) * Math.min(1, dt * 5); m.sinGrave += dt;
+      // un grave que entra de golpe sin nada en la grilla (una grabación, un bajo largo) cuenta como nota de bajo
+      if (da[0] || da[4]) m.sinGrave = 0; else if (m.sinGrave > 0.16 && sub > 0.5 && salto > 0.2 && sub > m.subL * 1.5) { da[4] = 0.8; m.sinGrave = 0; }
+      const bombo = da[0], caja = da[1], bajo = da[4], b8 = v.bandas(8);
       let suma = 0; for (let k = 0; k < 8; k++) suma += b8[k]; m.en += (Math.min(1, suma / 8 * 1.4) - m.en) * Math.min(1, dt * 8);
-      m.flB = Math.max(bombo, m.flB * Math.exp(-dt * 8)); m.flR = Math.max(caja, m.flR * Math.exp(-dt * 8));
+      m.flB = Math.max(bombo, m.flB * Math.exp(-dt * 8)); m.flG = Math.max(bajo, m.flG * Math.exp(-dt * 4)); m.flR = Math.max(caja, m.flR * Math.exp(-dt * 8));
       m.flA = Math.max(da[2], da[3], m.flA * Math.exp(-dt * 10)); m.flM = Math.max(da[5], da[6], da[7], m.flM * Math.exp(-dt * 5));
       m.fase += dt * (9 + 10 * m.vol); if (bombo) m.fase += 1.2;
       // ondas del cono: el bombo desde el centro, la caja desde un punto al azar
       const onda = (x, z, r0, a) => { const i = m.RA.indexOf(Math.min(...m.RA)); m.RX[i] = x; m.RZ[i] = z; m.RR[i] = r0; m.RA[i] = a; };
       for (let i = 0; i < 4; i++) { m.RR[i] += dt * 1.6; m.RA[i] *= Math.exp(-dt * 3.4); if (m.RR[i] > 1.3) m.RA[i] = 0; }
-      if (bombo) onda(0, 0, 0.2, 0.015 * bombo);
+      if (bombo) onda(0, 0, 0.2, 0.02 * bombo); else if (bajo) onda(0, 0, 0.2, 0.016 * bajo);
       // el cono acompaña sin retraso: sube en el mismo cuadro del golpe y baja rápido
-      m.E = 0.045 * m.flB + 0.018 * m.vol + 0.012 * Math.max(0, m.lvA[4] - 0.2);
+      m.E = 0.05 * m.flB + 0.06 * m.sub + 0.025 * m.flG;
       const U = m.U; U.E = m.E;
       for (let i = 0; i < N; i++) { if (Y[i] > 0.2) continue; const x = X[i], z = Z[i], p = suelo(x, z, Math.hypot(x, z), U) + RP; if (Y[i] < p) Y[i] = p; }   // el cono sube: la tinta va encima, nunca adentro
 
@@ -527,23 +563,54 @@ void main() {
       };
       const charco = () => { for (let k = 0; k < 14; k++) { const i = Math.random() * N | 0; if (Y[i] < 0.1 && Math.hypot(X[i], Z[i]) < 0.75) return i; } return 0; };
       const paso = (v.paso || 0) / 16 * TAU - Math.PI / 2;                     // el ángulo del paso que suena (el mismo de las rayitas de la caja)
-      if (bombo) {                                                             // BOMBO: una corona con puntas, y algunos chorros lejos o hacia la cámara
-        m.puntas = 4 + (Math.random() * 4 | 0); const fi = Math.random() * TAU, fz = bombo * (0.85 + 0.35 * v.graves);
+      // un chorro: un pedazo del charco sale entero para un lado, pasa por arriba del borde y cae afuera. El medio va más
+      // rápido que los costados, así se estira en el aire y se corta en gotas.
+      const chorro = (a, vr, vy) => {
+        const r0 = 0.2 + Math.random() * 0.3, w = 0.085 + Math.random() * 0.06, ca = Math.cos(a), sa = Math.sin(a), cx = ca * r0, cz = sa * r0;
+        for (let i = 0; i < N; i++) {
+          const dx = X[i] - cx, dz = Z[i] - cz, d2 = (dx * dx + dz * dz) / (w * w); if (d2 > 1.7 || cuanto(i) < 0.4) continue;
+          const f = Math.exp(-d2 * 0.9), q = f * (0.82 + Math.random() * 0.3);
+          VY[i] = vy * (0.45 + 0.55 * q); VX[i] = ca * vr * q + dx * 1.5; VZ[i] = sa * vr * q + dz * 1.5;
+        }
+      };
+      const derrame = (n, fz) => {
+        n = Math.min(n, Math.round((m.adentro - 0.42) * 14)); if (n < 1) return;   // si ya hay mucha tinta afuera, sale menos: el parlante nunca se vacía                                             // varios chorros repartidos; uno de cada tres, hacia la cámara
+        const a0 = Math.random() * TAU, ac = Math.atan2(m.fz, m.fx);
+        for (let k = 0; k < n; k++) {
+          const cam = Math.random() < 0.3, a = cam ? ac + (Math.random() - 0.5) * 1.1 : a0 + (k + Math.random() * 0.7) * TAU / n;
+          chorro(a, (cam ? 2.0 + Math.random() * 1.2 : 1.5 + Math.random() * 1.5) * fz, (cam ? 3.9 + Math.random() * 1.5 : 3.1 + Math.random() * 1.7) * fz);
+        }
+      };
+      if (bombo) {                                                             // BOMBO: una corona despareja, y chorros que saltan el borde
+        m.puntas = 5 + (Math.random() * 4 | 0); const fi = Math.random() * TAU, f2 = Math.random() * TAU, fz = bombo * (0.95 + 0.4 * m.sub);
         for (let i = 0; i < N; i++) {
           const x = X[i], z = Z[i], r = Math.hypot(x, z), c = cuanto(i); if (!c || r > 0.95) continue;
-          const a = Math.atan2(z, x), pun = 0.5 + 0.5 * Math.cos(m.puntas * (a - fi)), an = Math.exp(-Math.pow((r - 0.32) / 0.3, 2));
-          sube(i, V0 * fz * c * an * (0.3 + 1.35 * pun * pun) * (0.94 + Math.random() * 0.12));
-          const o = 0.4 * fz * c * an * (0.4 + pun) / (r || 1); VX[i] += x * o; VZ[i] += z * o;
-          if (Math.random() < 0.014 * fz) {
-            if (Math.random() < 0.4) { const q = 0.7 + Math.random() * 1.1; VY[i] = V0 * (1.25 + Math.random() * 0.5); VX[i] = m.fx * q; VZ[i] = m.fz * q; }
-            else { VY[i] = V0 * (1.1 + Math.random() * 0.6); VX[i] *= 2.2; VZ[i] *= 2.2; }
-          }
+          const a = Math.atan2(z, x), pun = (0.5 + 0.5 * Math.cos(m.puntas * (a - fi))) * (0.65 + 0.35 * Math.cos(2 * a - f2)), an = Math.exp(-Math.pow((r - 0.32) / 0.3, 2));
+          sube(i, V0 * fz * c * an * (0.3 + 1.5 * pun * pun) * (0.94 + Math.random() * 0.12));
+          const o = 0.55 * fz * c * an * (0.4 + pun) / (r || 1); VX[i] += x * o; VZ[i] += z * o;
+        }
+        derrame(3 + Math.round(3 * m.sub * Math.random()), 0.85 + 0.2 * m.sub);
+      }
+      if (bajo) {                                                              // BAJO: una ola que sube por el cono hacia un lado y se vuelca por el borde
+        const a0 = Math.random() * TAU, fz = bajo * (0.8 + 0.4 * m.sub), va = Math.min(1, m.adentro / 0.65);
+        for (let i = 0; i < N; i++) {
+          const x = X[i], z = Z[i], r = Math.hypot(x, z), c = cuanto(i); if (!c || r > 0.95) continue;
+          const lado = 0.5 + 0.5 * Math.cos(Math.atan2(z, x) - a0), o = fz * c * va * (0.3 + 1.1 * lado * lado);
+          sube(i, V0 * 0.75 * fz * c * (0.35 + 0.65 * lado) * (0.75 + 0.25 * Math.cos(r * 14))); VX[i] += Math.cos(a0) * o; VZ[i] += Math.sin(a0) * o;
+        }
+        if (!bombo) derrame(2, 0.85 * fz);
+      }
+      // mientras dura un grave, el charco hierve: picos parados que suben y bajan con su fuerza
+      if (m.sub > 0.25) {
+        const q = (m.sub - 0.25) * 52 * dt;
+        for (let i = 0; i < N; i++) {
+          if (!m.toca[i] && Y[i] > 0.12) continue; const x = X[i], z = Z[i]; if (x * x + z * z > 0.6) continue;
+          const p = Math.sin(x * 14 + m.fase * 0.7) * Math.sin(z * 14 - m.fase * 0.5); if (p > 0) VY[i] += q * p;
         }
       }
       if (caja) { const j = charco(); onda(X[j], Z[j], 0, 0.011); columna(X[j], Z[j], 0.15, V0 * 1.3, -4); m.giro = -m.giro; }   // CAJA: revienta en un punto
       if (da[2]) for (let k = 0; k < 2; k++) { const j = charco(); columna(X[j], Z[j], 0.035, V0 * (0.5 + Math.random() * 0.5), 2); }   // HI-HAT: gotas sueltas
       if (da[3]) for (let k = 0; k < 2; k++) { const j = charco(); columna(X[j], Z[j], 0.06, V0 * 0.8, 1); }                            // PERCU: dos salpicaduras
-      if (da[4]) for (let i = 0; i < N; i++) { const c = cuanto(i), r = Math.hypot(X[i], Z[i]); if (c && r < 0.8) { sube(i, V0 * 0.2 * c * (0.6 + 0.4 * Math.cos(r * 14))); } }   // BAJO: todo el charco se sacude
       if (da[5]) columna(Math.cos(paso) * 0.34, Math.sin(paso) * 0.34, 0.09, V0 * 0.8 * da[5], 4);                                       // GUITARRA: una columna
       if (da[6]) for (let k = 0; k < 3; k++) columna(Math.cos(paso + k * TAU / 3) * 0.3, Math.sin(paso + k * TAU / 3) * 0.3, 0.08, V0 * 0.6, 3);   // ACORDES: tres
       if (da[7]) columna(Math.cos(paso) * 0.26, Math.sin(paso) * 0.26, 0.065, V0 * 1.0, 6);                                               // MELODÍA: una fina y alta
@@ -552,12 +619,12 @@ void main() {
       for (let k = 0; k < NB; k++) {
         const x = bs[k]; m.prom[k] += (x - m.prom[k]) * kp; m.pico[k] = Math.max(x, m.pico[k] * kc, m.prom[k] + 0.06);
         let y = Math.max(0, (x - m.prom[k] * 0.8) / (m.pico[k] - m.prom[k] * 0.8)); y = Math.min(1, y * 0.85 + x * 0.25);
-        if (k < 10) y = Math.min(1, y + m.flB * 0.45 * (1 - k / 10)); else if (k > 44) y = Math.min(1, y + m.flR * 0.3);
+        if (k < 14) y = Math.min(1, y + Math.max(m.flB * 0.45, m.sub * 0.6) * (1 - k / 14)); else if (k > 44) y = Math.min(1, y + m.flR * 0.3);
         m.esp[k] = y > m.esp[k] ? y : m.esp[k] * Math.exp(-dt * 6);
         GL.espectro[k] = Math.min(255, m.esp[k] * 255) | 0;
       }
       // el charco gira con los medios (la caja lo da vuelta) y cada bombo lo empuja para un lado al azar
-      if (v.track !== m.trk) { if (m.trk !== undefined) m.lluvia += N * 0.15; m.trk = v.track; }
+      if (v.track !== m.trk) { if (m.trk !== undefined) m.lluvia += N * 0.07; m.trk = v.track; }
       if (bombo) { const a = Math.random() * TAU; m.gx += Math.cos(a) * 0.3; m.gz += Math.sin(a) * 0.3; }
       m.gx *= Math.exp(-dt * 4); m.gz *= Math.exp(-dt * 4);
       // siempre cae un poco de tinta nueva desde arriba, más cuando suena más
@@ -566,17 +633,19 @@ void main() {
       // si el equipo viene lento, más pasos por cuadro: la tinta no se atrasa con respecto a la música
       simular(m, dt, Math.max(2, Math.min(4, Math.ceil(dt / 0.018))), m.giro * (0.2 + 1.1 * v.medios + 1.4 * m.flR));
       // lo que quedó afuera vuelve a caer desde arriba; armar los datos para dibujar
-      const out = GL.datos, T = m.toca;
+      const out = GL.datos, T = m.toca; let adentro = 0;
       for (let i = 0; i < N; i++) {
         const r = Math.hypot(X[i], Z[i]);
-        if (T[i] && r > 0.9) { m.t[i] += dt; if (m.t[i] > m.tv[i]) nueva(m, i, 1.2 + Math.random() * 1.2); }
+        if (r < 0.9 && Y[i] < 0.6) adentro++;
+        if (T[i] && r > 0.9) { m.t[i] += m.adentro < 0.5 ? dt * 1.8 : dt; if (m.t[i] > m.tv[i]) nueva(m, i, 1.2 + Math.random() * 2); }
         if (!(r <= 3.1 && Y[i] >= -1 && Y[i] <= 7)) nueva(m, i, 1.2 + Math.random() * 1.2);
         // sola, la gota es chica y cada una de su tamaño; en el charco crece, y así la superficie queda lisa
-        const junta = Math.min(1, m.rho[i] / 2.2), rq = 0.05 * m.tam[i] * (1 - junta) + 0.092 * junta; m.rad[i] += (rq - m.rad[i]) * Math.min(1, dt * 14);
+        const junta = Math.min(1, m.rho[i] / 2.2), fin = r > 0.9 ? Math.min(1, Math.max(0, (m.tv[i] - m.t[i]) / 0.3)) : 1, rq = (0.05 * m.tam[i] * (1 - junta) + 0.092 * junta) * fin;   // la que está por irse se achica m.rad[i] += (rq - m.rad[i]) * Math.min(1, dt * 14);
         const x = X[i], z = Z[i], o = i * FL, rr = Math.hypot(x, z);
         out[o] = x; out[o + 1] = Y[i]; out[o + 2] = z; out[o + 3] = m.rad[i]; out[o + 4] = Y[i] > 0.6 ? prof(rr) : suelo(x, z, rr, U);
         out[o + 5] = VX[i]; out[o + 6] = VY[i]; out[o + 7] = VZ[i];
       }
+      m.adentro = adentro / N;
     }
 
     // la cámara: se calcula en cada cuadro
@@ -599,9 +668,9 @@ void main() {
     }
 
     function dibujarGL(v, m) {
-      const { gl, sup, hondo, mancha, suave, liq, som, pant } = GL, U = m.U;
+      const { gl, sup, hondo, mancha, suave, normal, liq, som, pant } = GL, U = m.U;
       const { ojo, cam, VP, PS, prog, foco } = m.vista;
-      const iB = 16 * (0.55 + 0.25 * v.graves + 0.9 * m.flB), iR = 16 * (0.55 + 0.25 * v.medios + 0.8 * m.flR);
+      const iB = 16 * (0.5 + 0.55 * m.sub + 0.7 * m.flB), iR = 16 * (0.55 + 0.25 * v.medios + 0.8 * m.flR);
       const cB = CB.map(c => c * iB), cR = CR.map(c => c * iR);
       gl.bindBuffer(gl.ARRAY_BUFFER, GL.bGota); gl.bufferSubData(gl.ARRAY_BUFFER, 0, GL.datos);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GL.tx);
@@ -645,6 +714,7 @@ void main() {
       suelta();
       // 3. las manchas del líquido, a media resolución, detrás del borde del parlante cuando corresponde
       gl.bindFramebuffer(gl.FRAMEBUFFER, GL.fb); gl.viewport(0, 0, W / 2, H / 2);
+      gl.depthMask(true);                                                      // antes de borrar: con la escritura apagada la profundidad no se borra, queda la del plano anterior y tapa la tinta
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(false, false, false, false);
       gl.useProgram(hondo.p); pon(hondo); malla(hondo);
@@ -654,17 +724,22 @@ void main() {
       // 4. suavizar: de costado y de arriba abajo
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE1); gl.useProgram(suave.p); gl.uniform1i(suave.u.uF, 1);
       const cp = Math.max(1, 2.9 / foco);                                      // en los primeros planos, más ancho
-      for (const [de, a, x, y] of [[GL.txF, GL.fbS, 2 / W, 0], [GL.txS, GL.fb, 0, 2 / H], [GL.txF, GL.fbS, 3.4 * cp / W, 0], [GL.txS, GL.fb, 0, 3.4 * cp / H]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.bindTexture(gl.TEXTURE_2D, de); gl.uniform2f(suave.u.uTx, x, y); pantalla(suave); }
+      gl.uniform2f(suave.u.uTx, 2 / W, 2 / H);
+      [[GL.txF, GL.fbS, 1, 0, 1], [GL.txS, GL.fb, 0, 1, 1], [GL.txF, GL.fbS, 1, 0, 1.6 * cp], [GL.txS, GL.fb, 0, 1, 1.6 * cp]].forEach(([de, a, x, y, p], k) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.bindTexture(gl.TEXTURE_2D, de); gl.uniform2f(suave.u.uDir, x, y); gl.uniform1f(suave.u.uPaso, p); gl.uniform1f(suave.u.uIni, k ? 0 : 1); pantalla(suave);
+      });
+      const tg = Math.tan(FOV / 2);
+      gl.useProgram(normal.p); gl.bindFramebuffer(gl.FRAMEBUFFER, GL.fbN); gl.bindTexture(gl.TEXTURE_2D, GL.txF); gl.uniform1i(normal.u.uF, 1);
+      gl.uniform2f(normal.u.uTx, 2 / W, 2 / H); gl.uniform2f(normal.u.uS, tg * W / H, tg); gl.uniform1f(normal.u.uFoco, foco); pantalla(normal);
       // la tinta sobre la imagen
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(liq.p); gl.bindTexture(gl.TEXTURE_2D, GL.txF); gl.uniform1i(liq.u.uF, 1); gl.activeTexture(gl.TEXTURE0);
-      const tg = Math.tan(FOV / 2);
-      gl.uniform3fv(liq.u.uCam, ojo); gl.uniform3fv(liq.u.uSx, cam.s.map(x => x * tg * W / H)); gl.uniform3fv(liq.u.uUy, cam.u.map(x => x * tg)); gl.uniform3fv(liq.u.uAd, cam.b.map(x => -x));
+      gl.useProgram(liq.p); gl.bindTexture(gl.TEXTURE_2D, GL.txN); gl.uniform1i(liq.u.uF, 1); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform2f(liq.u.uTx, 2 / W, 2 / H); gl.uniform3fv(liq.u.uCam, ojo); gl.uniform3fv(liq.u.uSx, cam.s.map(x => x * tg * W / H)); gl.uniform3fv(liq.u.uUy, cam.u.map(x => x * tg)); gl.uniform3fv(liq.u.uAd, cam.b.map(x => -x));
       gl.uniform3fv(liq.u.uDB, nrm([-2.4, 1.5, 1.9])); gl.uniform3fv(liq.u.uDR, nrm([2.2, 1.7, -2.6]));
       gl.uniform3fv(liq.u.uCB, cB.map((c, k) => c * [0.16, 0.28, 0.42][k])); gl.uniform3fv(liq.u.uCR, cR.map((c, k) => c * [0.36, 0.2, 0.14][k]));
-      gl.uniform2f(liq.u.uTx, 2 / W, 2 / H); gl.uniform1f(liq.u.uFoco, foco); gl.uniform1f(liq.u.uFase, m.fase % (TAU * 2)); gl.uniform1f(liq.u.uPuntas, m.puntas);
-      gl.uniform3f(liq.u.uOnda, Math.min(1.3, m.flB + 0.6 * m.vol), Math.min(1.2, m.flM + 0.5 * v.medios), Math.min(1.2, m.flA + 0.3 * m.flR));
+      gl.uniform1f(liq.u.uFoco, foco); gl.uniform1f(liq.u.uFase, m.fase % (TAU * 2)); gl.uniform1f(liq.u.uPuntas, m.puntas);
+      gl.uniform3f(liq.u.uOnda, Math.min(1.5, 0.7 * m.flB + 1.1 * m.sub), Math.min(1.2, m.flM + 0.5 * v.medios), Math.min(1.2, m.flA + 0.3 * m.flR));
       pantalla(liq);
       // 5. la luz en el aire y la viñeta
       gl.blendFunc(gl.ONE, gl.SRC_ALPHA);
@@ -721,7 +796,7 @@ void main() {
     gp.visual({
       id: 'liquida',
       nombre: 'Liquid A',
-      detalle: 'Tinta negra y brillante sobre un parlante, en 3D. Cada instrumento la mueve a su manera, justo cuando suena: corona con el bombo, estallido con la caja, columnas con la melodía. El plano cambia cada 2 compases.',
+      detalle: 'Tinta negra y brillante sobre un parlante, en 3D. Cada instrumento la mueve a su manera, justo cuando suena: corona y derrame con los graves, estallido con la caja, columnas con la melodía. El plano cambia cada 2 compases.',
       dibujar(g, v) {
         const m = v.memoria;
         if (!MAL && !GL) { try { GL = armar(); } catch (e) { MAL = true; console.warn('Liquid A:', e); } }
