@@ -342,12 +342,26 @@ svg{display:block}
 .v .sel{min-width:0;padding:0 6px}
 .v #matrix{display:none}
 .v #bpm{font-size:40px}
-.v #stage{align-items:flex-start;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 14px}
+.v #stage{align-items:flex-start;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 8px 14px}
 .v .trk{position:sticky;top:0;z-index:4}
 .v .trk::before{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;top:-10px;bottom:calc(var(--cell)*-.09);background:var(--body)}
 .v .trk.mute{opacity:1}
 .v .trk.mute>svg,.v .trk.mute>.tn{opacity:.35}
 .scrolly #board{touch-action:pan-y}
+/* teléfono parado con la grilla más alta que la pantalla: una barra en el medio (entre batería y melódicos) para desplazar
+   con el dedo sin tocar cuadros. Se mueve con la grilla; las flechas quedan siempre a la vista y llevan de a 4 pasos. */
+#scrub{display:none}
+.v.scrolly #scrub{display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2;margin:0 1px;border-radius:999px;touch-action:pan-y;
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--cell)*.5 - 2px),color-mix(in srgb,var(--ink2) 45%,transparent) 0 calc(var(--cell)*.5)) center / 44% 100% no-repeat,
+    color-mix(in srgb,color-mix(in srgb,var(--ink) 70%,var(--cy)) 22%,var(--body));
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,color-mix(in srgb,var(--ink) 70%,var(--cy)) 42%,transparent),0 0 0 1px color-mix(in srgb,var(--body) 70%,transparent)}
+.v .trk[data-t="3"]::before{right:calc(var(--mid,12px)*-1 - var(--g,4px)*2)}
+#scrub .sa{position:sticky;display:grid;place-items:center;width:100%;height:34px;border-radius:999px;color:color-mix(in srgb,var(--ink2) 70%,var(--cy));background:color-mix(in srgb,color-mix(in srgb,var(--ink) 70%,var(--cy)) 30%,var(--body));opacity:.95;transition:opacity .2s}
+#scrub .sa.up{top:calc(var(--hw,40px) + var(--g,4px) + 4px)}
+#scrub .sa.dn{bottom:8px}
+#scrub .sa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#scrub .sa:active{opacity:1;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#scrub.at0 .sa.up,#scrub.at1 .sa.dn{opacity:.3}
 .scrolly .pad{touch-action:none}
 .v #tap{display:none}
 .v .trk .tn{font-size:7.5px;letter-spacing:-.03em}
@@ -395,7 +409,7 @@ svg{display:block}
 .djv #song{display:none}
 
 /* ---------- bandejas ---------- */
-#dj{position:relative;z-index:0;display:grid;grid-template-columns:1fr minmax(230px,270px) 1fr;grid-template-areas:"a m b";gap:20px;width:100%;max-width:1360px;align-items:center;--pl:300px}
+#dj{position:relative;z-index:1;display:grid;grid-template-columns:1fr minmax(230px,270px) 1fr;grid-template-areas:"a m b";gap:20px;width:100%;max-width:1360px;align-items:center;--pl:300px}
 #dj[hidden]{display:none}
 #dj.dv{grid-template-columns:1fr 1fr;grid-template-areas:"ha hb" "pa pb" "m m" "ca cb" "ka kb";gap:10px;align-items:start;padding-bottom:10px}
 .dv .dk{display:contents}
@@ -1218,7 +1232,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <div class="logo logo-s">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="sgpop" id="songPop" hidden></div>
   </nav>
-  <main id="stage"><div id="board" role="grid" aria-label="Step sequencer"><div id="fx"></div></div><section id="dj" hidden aria-label="Decks"></section><section id="vid" hidden aria-label="Video">
+  <main id="stage"><div id="board" role="grid" aria-label="Step sequencer"><div id="fx"></div><div id="scrub"><button class="sa up" aria-label="Scroll up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button><button class="sa dn" aria-label="Scroll down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5"/></svg></button></div></div><section id="dj" hidden aria-label="Decks"></section><section id="vid" hidden aria-label="Video">
     <button class="vd-pick" id="vdPick"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="19" height="18" rx="3.5"/><path d="M22 13.5l7-4v13l-7-4"/><path d="M12.5 12v8M8.5 16h8"/></svg><b>Video</b><small>Queda en este equipo, no se sube a ningún lado.</small></button>
     <div class="vd-scr"><video id="vdV" playsinline webkit-playsinline preload="auto"></video><button class="vd-big" id="vdBig" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11.6-7.4c.6-.4.6-1.3 0-1.7L8.6 3.8C7.9 3.3 7 3.8 7 4.6z"/></svg></button></div>
     <div class="vd-strip" id="vdStrip" aria-label="Video and music waves"><canvas id="vdC"></canvas></div>
@@ -1545,6 +1559,8 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <script src="plugins/tuchacha.js"></script>
 <script src="plugins/boombap.js"></script>
 <script src="plugins/trap.js"></script>
+<script src="plugins/grabadora.js"></script>
+<script src="plugins/mano.js"></script>
 <script>
 (() => {
 'use strict';
@@ -3100,7 +3116,7 @@ function plugNorm(d) {
 }
 // los que vienen prendidos (se cargan con <script src="plugins/..."> antes de este código). Se pueden apagar desde el
 // menú, pero no quitar. LS_PLUG_OFF guarda los que se apagaron en este equipo.
-const PLUG_BASE = ['guitarra', 'tuchacha', 'boombap', 'trap'], LS_PLUG_OFF = 'greenpad.plugins.apagados.v1';
+const PLUG_BASE = ['guitarra', 'tuchacha', 'boombap', 'trap', 'grabadora', 'mano'], LS_PLUG_OFF = 'greenpad.plugins.apagados.v1';
 const plugOff = () => { const l = store.get(LS_PLUG_OFF); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; };
 window.PAMPAD = window.GREENPAD = Object.freeze({ version: 1, plugin(def) { PLG.def = def; }, etiqueta: enLab, etiquetaParte: enPart }); // etiqueta: el rótulo en inglés de un estilo, ambiente o parte ('Pandereta' da 'Tambourine') // GREENPAD: nombre anterior, sigue andando para los plugins ya hechos
 function plugStored() { const l = store.get(LS_PLUG); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && typeof x.code === 'string') : []; }
@@ -3588,10 +3604,10 @@ function layout() {
   if (VD.on) { layoutVid(aw, ah); sizeMatrix(); return; }
   // eje largo: cabecera(1.35) + 16 pasos + 3 separadores(.18) + 19 espacios(.09) + separación bateria/melódicos = 19.6
   // teléfono vertical: la grilla ocupa todo el ancho (con un margen chico a los costados y una franja en el medio
-  // para desplazar con el dedo); si no entra de alto se desplaza
+  // para desplazar con el dedo, la barra #scrub); si no entra de alto se desplaza
   let cell = vert ? Math.min(aw / 8.9, 56) : Math.min(aw / 19.6, ah / 8.9);
   cell = Math.floor(Math.max(cell, vert ? 20 : 22));
-  const gOf = (c) => Math.max(2, Math.round(c * .09)), midOf = (c) => (vert ? Math.max(12, Math.round(c * .3)) : Math.round(c * .12));
+  const gOf = (c) => Math.max(2, Math.round(c * .09)), midOf = (c) => (vert ? Math.min(34, Math.max(22, Math.round(c * .66))) : Math.round(c * .12));
   if (vert) while (cell > 20 && 8 * cell + midOf(cell) + 8 * gOf(cell) > aw) cell--;
   const g = gOf(cell), sp = Math.round(cell * .18), hw = Math.round(cell * (vert ? 1.05 : 1.35));
   const parts = [hw + 'px'];
@@ -3600,15 +3616,17 @@ function layout() {
   board.style.gridTemplateColumns = vert ? short : long;
   board.style.gridTemplateRows = vert ? long : short;
   board.style.gap = g + 'px';
-  board.style.setProperty('--cell', cell + 'px');
+  board.style.setProperty('--cell', cell + 'px'); board.style.setProperty('--mid', midOf(cell) + 'px'); board.style.setProperty('--g', g + 'px'); board.style.setProperty('--hw', hw + 'px');
   // separación entre batería y melódicos
   for (let t = 0; t < NT; t++) {
     const tr = t < 4 ? t + 1 : t + 2;
     trks[t].style.gridArea = L.vert ? `1 / ${tr}` : `${tr} / 1`;
     for (let s = 0; s < STEPS; s++) { const c = 2 + s + (s >> 2); pads[t][s].style.gridArea = L.vert ? `${c} / ${tr}` : `${tr} / ${c}`; }
   }
-  L.cell = cell; L.g = g; L.hw = hw;
+  L.cell = cell; L.g = g; L.hw = hw; L.sp = sp;
+  scrub.style.gridArea = vert ? '2 / 5 / -1 / 6' : '';
   app.classList.toggle('scrolly', vert && board.offsetHeight > ah + 2);
+  scrubEnds();
   L.pos = pads.map(row => row.map(p => [p.offsetLeft, p.offsetTop]));
   sizeMatrix();
 }
@@ -3617,6 +3635,15 @@ function relayout() { cancelAnimationFrame(layT); layT = requestAnimationFrame(l
 addEventListener('resize', relayout);
 addEventListener('resize', () => { if (DJ.on) renderMoreSum(); }); // bandejas: al girar el teléfono cambia lo que muestra la barra de arriba
 if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
+// la barra del medio: arrastrarla desplaza la grilla (es lo nativo del navegador); las flechas mueven de a 4 pasos
+const scrub = $('#scrub');
+function scrubEnds() { const top = stage.scrollTop; scrub.classList.toggle('at0', top < 2); scrub.classList.toggle('at1', top + stage.clientHeight > stage.scrollHeight - 2); }
+let scrubT = 0;
+stage.addEventListener('scroll', () => { if (!scrubT) scrubT = requestAnimationFrame(() => { scrubT = 0; scrubEnds(); }); }, { passive: true });
+scrub.querySelectorAll('.sa').forEach((b, k) => b.addEventListener('click', () => {
+  L.touchT = Date.now();
+  stage.scrollBy({ top: (k ? 1 : -1) * (4 * (L.cell + L.g) + L.sp + L.g), behavior: RM ? 'auto' : 'smooth' });
+}));
 // con la grilla desplazable, sigue a la reproducción salvo que el usuario la esté moviendo
 stage.addEventListener('touchstart', () => { L.touchT = Date.now(); }, { passive: true });
 stage.addEventListener('wheel', () => { L.touchT = Date.now(); }, { passive: true });

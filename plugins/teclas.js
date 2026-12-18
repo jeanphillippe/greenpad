@@ -10,13 +10,15 @@
 // - PIANO: trabado a la escala (las teclas que no combinan se ven apagadas y no suenan); los números son los de la
 //   grilla de PAMPAD (el 1 es la nota base). ‹ › cambia de octava.
 // ESCALA: la del tema (siempre combina), pentatónica, pentatónica mayor, mayor, menor, blues o árabe.
+// CANDADO: trabado, lo que suena se queda en la última nota tocada aunque sueltes la tecla (otra tecla lo cambia, el 1
+// lo vuelve a la nota base). Si lo trabás con una tecla apretada, queda en esa. Destrabado, todo vuelve a la normal.
 (window.PAMPAD || window.GREENPAD).plugin({
   id: 'teclas',
   nombre: 'Keys',
   autor: 'PAMPAD',
-  version: '2.2',
+  version: '2.3',
   tipo: 'bandeja',
-  descripcion: 'Modo teclado: mientras mantenés una tecla, lo que elegís (All, Deck A, Deck B, un instrumento o un sample) sube a esa nota. Grilla de notas o piano trabado a la escala.',
+  descripcion: 'Modo teclado: mientras mantenés una tecla, lo que elegís (All, Deck A, Deck B, un instrumento o un sample) sube a esa nota. Grilla de notas o piano trabado a la escala. El candado deja lo que suena en la última nota tocada.',
 
   setup(gp) {
     const KEY = 'pampad.teclas.v2';
@@ -49,6 +51,9 @@
 .tk-modo button.on{background:var(--cy);color:var(--acc-ink)}
 .tk-oct{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--ink)}
 .tk-oct button,.tk-rb{width:32px;height:32px;border:0;border-radius:50%;background:var(--chip);color:var(--ink2);font:800 16px/32px var(--font);padding:0;display:inline-flex;align-items:center;justify-content:center}
+.tk-lock.on{background:var(--cy);color:var(--acc-ink)}
+.tk-lock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk-c.fija,.tk-w.fija,.tk-b.fija{box-shadow:inset 0 0 0 3px var(--cy)}
 .tk-est{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-est b{color:var(--cy)} .tk-est i{font-style:normal;color:#ff5d5d}
 .tk-body{display:flex;flex-direction:column;gap:6px}
@@ -123,17 +128,27 @@
     }
 
     // transposición mantenida: con varios dedos manda el último; al soltar todos, vuelve a la normal
+    // con el candado puesto, al soltar no vuelve a la normal sino a la última nota tocada (fijo)
+    const FIJA = { on: false, m: null }, TECS = new Set();
     function transpositor(donde) {
-      const pila = [];
-      const aplicar = () => { const v = pila.length ? pila[pila.length - 1].s : 0; gp.transponerSemitonos(v, donde === 'todo' ? undefined : donde); return v; };
+      const pila = []; let fijo = 0;
+      const aplicar = () => { const v = pila.length ? pila[pila.length - 1].s : fijo; gp.transponerSemitonos(v, donde === 'todo' ? undefined : donde); return v; };
       return {
-        mantener(semis) { const x = { s: semis }; pila.push(x); aplicar(); if (!(gp.estado() || {}).tocando) gp.play(); return { parar() { const i = pila.indexOf(x); if (i >= 0) pila.splice(i, 1); aplicar(); } }; },
+        mantener(semis) { const x = { s: semis }; pila.push(x); if (FIJA.on) fijo = semis; aplicar(); if (!(gp.estado() || {}).tocando) gp.play(); return { parar() { const i = pila.indexOf(x); if (i >= 0) pila.splice(i, 1); aplicar(); } }; },
         soltarTodo() { pila.length = 0; aplicar(); },
+        trabar() { if (pila.length) fijo = pila[pila.length - 1].s; },    // trabado con una tecla apretada: queda en esa
+        destrabar() { fijo = 0; aplicar(); },
       };
     }
     const TR = { A: transpositor('A'), B: transpositor('B'), todo: transpositor('todo') };
     PISTAS.forEach(p => { TR[p[0]] = transpositor(p[0]); });
     const soltarTodo = () => Object.values(TR).forEach(t => t.soltarTodo());
+    function candado(on) {
+      FIJA.on = on;
+      if (on) Object.values(TR).forEach(t => t.trabar());
+      else { FIJA.m = null; Object.values(TR).forEach(t => t.destrabar()); }
+      TECS.forEach(f => f());
+    }
     gp.cuando('stop', soltarTodo);
 
     // ---------- arma un teclado (en la hoja de las bandejas o a pantalla completa) ----------
@@ -143,7 +158,17 @@
       el.innerHTML = `<div class="tk-top">${extra || ''}<span class="tk-modo"><button data-m="grilla">GRID</button><button data-m="piano">PIANO</button></span>
         <select class="tk-esc" aria-label="Scale">${ESCALAS.map(e => `<option value="${e[0]}">${e[1]}</option>`).join('')}</select>
         <select class="tk-fu" aria-label="Source">${fuentes.map(e => `<option value="${e[0]}">${e[1]}</option>`).join('')}</select>
-        <span class="tk-oct"><button data-d="-1" aria-label="Octave −">‹</button>OCT<button data-d="1" aria-label="Octave +">›</button></span><span class="tk-est"></span></div><div class="tk-body"></div>`;
+        <span class="tk-oct"><button data-d="-1" aria-label="Octave −">‹</button>OCT<button data-d="1" aria-label="Octave +">›</button></span><button class="tk-rb tk-lock" aria-label="Lock" aria-pressed="false" title="Lock: lo que suena se queda en la última nota"></button><span class="tk-est"></span></div><div class="tk-body"></div>`;
+      const lock = el.querySelector('.tk-lock'),
+        LK = (c) => `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.5" width="10" height="6.5" rx="1.5"/><path d="${c ? 'M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3' : 'M5.5 7.5V5.2a2.5 2.5 0 0 1 5-.4'}"/></svg>`;
+      // la tecla trabada queda marcada, en los dos teclados (bandejas y pantalla completa)
+      const marcar = () => {
+        lock.classList.toggle('on', FIJA.on); lock.setAttribute('aria-pressed', FIJA.on); lock.innerHTML = LK(FIJA.on);
+        el.querySelectorAll('.fija').forEach(d => d.classList.remove('fija'));
+        if (FIJA.on && FIJA.m != null && TR[P.fu]) el.querySelectorAll(`[data-m="${FIJA.m}"]`).forEach(d => { if (!d.classList.contains('off')) d.classList.add('fija'); });
+      };
+      TECS.add(marcar);
+      lock.addEventListener('click', () => { candado(!FIJA.on); mostrar(FIJA.on ? (FIJA.m != null ? 'locked' : 'locked · tocá una tecla') : 'unlocked'); });
       const body = el.querySelector('.tk-body'), selE = el.querySelector('.tk-esc'), selF = el.querySelector('.tk-fu'), modo = el.querySelector('.tk-modo'), est = el.querySelector('.tk-est');
       if (!fuentes.some(f => f[0] === P.fu)) P.fu = fuentes[0][0];
       selE.value = P.esc; selF.value = P.fu;
@@ -161,6 +186,7 @@
           return h || null;
         }
         if ((f === 'A' || f === 'B') && !(gp.estado() || {}).bandejas && !avisoB) { avisoB = true; gp.aviso(`Deck ${f} suena en DECKS (B). En la grilla usá All o un instrumento.`, 3200); }
+        if (TR[f] && FIJA.on) { FIJA.m = m; TECS.forEach(x => x()); }
         return TR[f] ? TR[f].mantener(m - (60 + clave())) : null;   // lo que suena (todo, una bandeja o un instrumento) sube a esa nota, desde la base del tema
       }
       function dibujar() {
@@ -171,7 +197,7 @@
         if (P.modo === 'piano') {
           if (full && !acostado) { const a = piano(body, Object.assign({}, cfg, { inicio: () => raiz + 12 }), 1); const b = piano(body, cfg, 1); tocable(a, tocar); tocable(b, tocar); }   // parado: dos octavas, una arriba de la otra
           else tocable(piano(body, cfg, full ? 2 : 1), tocar);
-          return;
+          marcar(); return;
         }
         const g = document.createElement('div'); g.className = 'tk-g'; body.appendChild(g);
         const nc = full && acostado ? 12 : 8, nr = full ? Math.max(4, Math.min(9, Math.floor(H / 62))) : (innerHeight < 500 ? 4 : 5);
@@ -181,11 +207,11 @@
           const i = i0 + c + f * 3, d = document.createElement('div'), r = ((i % notas.length) + notas.length) % notas.length === 0;
           d.className = 'tk-c' + (r ? (Math.abs(Math.floor(i / notas.length)) % 2 ? ' oct' : ' raiz') : ''); d.dataset.m = midiDe(i); if (full && i >= 0) d.textContent = i + 1; g.appendChild(d);
         }
-        tocable(g, tocar);
+        tocable(g, tocar); marcar();
       }
       modo.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; P.modo = b.dataset.m; guardar(); dibujar(); });
       selE.addEventListener('change', () => { P.esc = selE.value; guardar(); dibujar(); });
-      selF.addEventListener('change', () => { soltarTodo(); P.fu = selF.value; guardar(); dibujar(); });
+      selF.addEventListener('change', () => { soltarTodo(); if (FIJA.on) { candado(false); candado(true); } P.fu = selF.value; guardar(); dibujar(); });   // otra fuente: lo trabado de antes vuelve a la normal
       el.querySelector('.tk-oct').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; P.oct = Math.max(-2, Math.min(2, P.oct + +b.dataset.d)); guardar(); dibujar(); mostrar(P.oct ? `octava ${P.oct > 0 ? '+' : ''}${P.oct}` : 'octava normal'); });
       let tam = innerWidth + 'x' + innerHeight;
       addEventListener('resize', () => { const t = innerWidth + 'x' + innerHeight; if (t !== tam) { tam = t; if (el.isConnected && el.offsetParent !== null) dibujar(); } });
@@ -219,6 +245,7 @@
       'Un teclado para tocar lo que ya suena: mientras mantenés una tecla, lo elegido sube a esa nota y al soltar vuelve. Elegí All, Deck A, Deck B, un instrumento o un sample.',
       'GRID: cada casilla es una nota. Hacia la derecha sube la escala y cada fila empieza tres notas más arriba. La roja del medio es la nota base del tema; las otras rojas y bordó son la misma más arriba o más abajo.',
       'PIANO: trabado a la escala, las teclas apagadas no suenan. Los números son los de la grilla de PAMPAD: el 1 es la nota base. ‹ › cambia de octava.',
+      'Candado: trabado, lo que suena se queda en la última nota que tocaste aunque sueltes (otra tecla lo cambia, el 1 lo vuelve a la nota base). Si lo trabás con una tecla apretada, queda en esa. Destrabalo y vuelve a la normal.',
       'Escala: "Mood" usa las notas del MOOD del track, así siempre combina. En la grilla, Keys está en Menu > Tools.',
     ].join('\n'));
   },

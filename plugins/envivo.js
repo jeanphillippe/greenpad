@@ -1,9 +1,9 @@
 // EN VIVO: todo lo de las bandejas para tocar en vivo, en un solo plugin (antes estaba repartido con DJ Kit).
 // Se abre con su botón en la bandeja izquierda (EN VIVO). Todo es sobre la mezcla, sin micrófono:
-// - Corte en 1/8 y 1/16, freno de cinta, scratch de lo que está sonando, filtro que cierra, subida (se van los graves y
+// - Corte en 1/4, 1/8 y 1/16, freno de cinta, scratch de lo que está sonando, filtro que cierra, subida (se van los graves y
 //   sube un soplido; al soltar vuelve todo el peso) y un eco que atrapa lo que suena.
 // - NUBE (la mezcla se lava en una reverb enorme), 8 BITS (suena como una consola vieja), OLA (un filtro que va y viene
-//   a tiempo) y HUECO (silencio total mientras lo tenés; al soltar entra de golpe, la cola de NUBE y ATRAPA sigue).
+//   a tiempo).
 // - Como GRABACIONES: mantenido suena hasta que lo soltás; un toque corto lo deja prendido y otro toque lo apaga.
 //   SOLTAR apaga todo lo que quedó prendido.
 // - Perillas: REBOTE, bombeo, jet y radio.
@@ -11,9 +11,9 @@ GREENPAD.plugin({
   id: 'envivo',
   nombre: 'Live',
   autor: 'PAMPAD',
-  version: '3.1',
+  version: '3.2',
   tipo: 'bandeja',
-  descripcion: 'Para tocar en vivo con DECKS, desde su botón LIVE en la bandeja: cortes a tiempo, brake, scratch, muffle, riser, catch, cloud, 8 bits, wave y gap (hold o tap), RESET y las perillas bounce, pump, jet y radio.',
+  descripcion: 'Para tocar en vivo con DECKS, desde su botón LIVE en la bandeja: cortes a tiempo (1/4, 1/8 y 1/16), brake, scratch, muffle, riser, catch, cloud, 8 bits y wave (hold o tap), RESET y las perillas bounce, pump, jet y radio.',
   setup(gp) {
     if (typeof gp.panel === 'function') gp.panel({ nombre: 'Live' });   // se abre con un botón en la bandeja
     const GRIS = '#8fa69a', VERDE = '#3ee08a', NARANJA = '#ffae5c', ROSA = '#ff8fb1', CELESTE = '#6fc3ff', ROJO = '#ff5d5d', LILA = '#b49cff';
@@ -48,16 +48,16 @@ GREENPAD.plugin({
       crear(ctx) {
         const ent = ctx.createGain(), corte = ctx.createGain(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), cinta = ctx.createDelay(4), mudo = ctx.createGain(), sal = ctx.createGain();
         lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = .7; hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = .7; cinta.delayTime.value = 0;
-        // después del freno: 8 BITS y OLA (cada uno con su parte seca y su parte con efecto) y HUECO al final
+        // después del freno: 8 BITS y OLA (cada uno con su parte seca y su parte con efecto)
         const bSeco = ctx.createGain(), bMoj = ctx.createGain(), bits = ctx.createWaveShaper(), bLp = filtro(ctx, 'lowpass', 3600, 1.2), bSal = ctx.createGain();
         bMoj.gain.value = 0; bits.curve = curva8(ctx);
-        const oSeco = ctx.createGain(), oMoj = ctx.createGain(), ola = filtro(ctx, 'bandpass', 900, 3.5), oLfo = ctx.createOscillator(), oProf = ctx.createGain(), oSal = ctx.createGain(), hueco = ctx.createGain();
+        const oSeco = ctx.createGain(), oMoj = ctx.createGain(), ola = filtro(ctx, 'bandpass', 900, 3.5), oLfo = ctx.createOscillator(), oProf = ctx.createGain(), oSal = ctx.createGain();
         oMoj.gain.value = 0; oLfo.frequency.value = 2; oProf.gain.value = 700; oLfo.connect(oProf); oProf.connect(ola.frequency); oLfo.start();
         [ent, corte, lp, hp, cinta, mudo].reduce((a, b) => (a.connect(b), b));
         mudo.connect(bSeco); bSeco.connect(bSal); mudo.connect(bits); bits.connect(bLp); bLp.connect(bMoj); bMoj.connect(bSal);
         bSal.connect(oSeco); oSeco.connect(oSal); bSal.connect(ola); ola.connect(oMoj); oMoj.connect(oSal);
-        oSal.connect(hueco); hueco.connect(sal);
-        // NUBE: una parte de la mezcla entra a una reverb enorme; la cola sale directo (sigue aunque haya HUECO)
+        oSal.connect(sal);
+        // NUBE: una parte de la mezcla entra a una reverb enorme; la cola sale directo
         const nManda = ctx.createGain(), nube = ctx.createConvolver(), nVuelve = ctx.createGain(); nManda.gain.value = 0; nVuelve.gain.value = .9;
         try { nube.buffer = nubeIR(ctx); } catch (e) {}
         mudo.connect(nManda); nManda.connect(nube); nube.connect(nVuelve); nVuelve.connect(sal);
@@ -68,7 +68,7 @@ GREENPAD.plugin({
         // la forma del corte: medio paso suena, medio paso calla
         const N = 2048, forma = ctx.createBuffer(1, N, ctx.sampleRate), d = forma.getChannelData(0);
         for (let i = 0; i < N; i++) { const x = i / N; d[i] = x < .5 ? 0 : -Math.min(1, (x - .5) * 80, (1 - x) * 80); }   // se suma al volumen (que vale 1): 0 deja pasar, -1 calla
-        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, vuelve, forma, N, bSeco, bMoj, oSeco, oMoj, oLfo, ola, hueco, nManda, info: { bpm: 120, inicio: null }, gate: null };
+        const u = { ctx, corte, lp, hp, cinta, mudo, manda, eco, vuelve, forma, N, bSeco, bMoj, oSeco, oMoj, oLfo, ola, nManda, info: { bpm: 120, inicio: null }, gate: null };
         if (typeof ctx.startRendering !== 'function') U = u;   // en Descargar la cadena existe pero nadie la toca
         return { entrada: ent, salida: sal, ajustar(valor, info) { u.info = info; } };
       },
@@ -95,6 +95,7 @@ GREENPAD.plugin({
         },
         soltar(ctx, t) { const u = U; if (u && u.gate) { try { u.gate.stop(t); } catch (e) {} u.gate = null; } } });
     }
+    corte('corte4', 'Cut 1/4', 1);
     corte('corte8', 'Cut 1/8', 2);
     corte('corte16', 'Cut 1/16', 4);
 
@@ -191,11 +192,6 @@ GREENPAD.plugin({
         u.oSeco.gain.setTargetAtTime(.15, t, .02); u.oMoj.gain.setTargetAtTime(2.2, t, .02);
       },
       soltar(ctx, t) { const u = U; if (u) { u.oSeco.gain.setTargetAtTime(1, t, .02); u.oMoj.gain.setTargetAtTime(0, t, .02); } } });
-
-    // ---------- HUECO: silencio total mientras lo tenés; al soltar entra de golpe ----------
-    boton({ id: 'hueco', nombre: 'Gap', detalle: 'Silencio mientras lo tenés; al soltar entra de golpe', color: GRIS,
-      tocar(ctx, salida, t) { const u = U; if (!u) return false; u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(0, t, .006); },
-      soltar(ctx, t) { const u = U; if (u) { u.hueco.gain.cancelScheduledValues(t); u.hueco.gain.setTargetAtTime(1, t, .004); } } });
 
     // ---------- SOLTAR: apaga de una todo lo que quedó prendido con un toque (cortes, freno, scratch, filtros, eco) ----------
     boton({ id: 'soltar', nombre: 'Reset', detalle: 'Apaga todo lo de Live que quedó prendido', color: GRIS,
