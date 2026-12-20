@@ -6,6 +6,8 @@ Caja de ritmos y secuenciador de 16 pasos. Tiene 4 pistas de batería y 4 melód
 
 ## Actualizaciones
 
+- **Swing arriba, KEY por track, Chords y Video como plugin** (`index.html`, `plugins/progresiones.js`, `plugins/video.js`): **SWING** pasa a la cabecera, al lado del tempo (en el teléfono, en la primera fila): un toque pasa por 0, 25, 50 y 75 %; arrastrar arriba o abajo (o la rueda) lo ajusta de a 1. Es el mismo valor del menú. **KEY** en el panel del track (debajo de MOOD): sube o baja de a medio tono todo lo melódico de ese track (bajo, guitarra, acordes, melodía y las grabaciones puestas ahí), de −6 a +6; al cambiarlo suena el acorde del track. La letra del track muestra el valor (+1, +2...) y el resumen del MOOD también. Se guarda en el tema, en el `.txt` (línea `TRANSPONER: +2` en la sección del track) y en el enlace (pegado al campo de los tracks de 2 compases, así los enlaces viejos se siguen abriendo). Plugin nuevo **Chords** (herramienta): ocho progresiones comunes (POP 1 5 6 4, FEELS, 50s, ROCK, EPIC, LATIN, JAZZ, ANIME), cada una como cuatro números de colores; tocar una la hace sonar y ✓ la escribe en ACORDES y BAJO (y en GUITARRA si ya tiene notas), en este track (cuatro acordes) o uno por track en cuatro tracks seguidos (los vacíos arrancan como copia del actual y se prende CHAIN). Respeta el ritmo que ya haya y solo cambia la altura. La **pantalla de video** sale de la app y queda como el plugin **Video** (herramienta, también con la tecla J o soltando un video sobre la página): hace lo mismo que antes (sincronía, ondas, cortes, sugerencias, volumen aparte, FIT TEMPO) y baja el audio para el video con sus propios botones MP3 y WAV. Sale el botón de la cámara de la cabecera y la opción **For video** de Descargar. Para eso la API de plugins suma pantallas propias (`gp.vista`), `gp.tocarDesde`, `gp.cargado`, `gp.renderizar`, `gp.contexto`, `gp.volumen`, `gp.mostrarEnCancion`, `gp.temaDato`, `gp.pantallaPrendida`, `gp.alSoltarArchivo` y `gp.copiarTrack`; `gp.cancion()` suma `compases` y `gp.estado()` suma `cancion`, `vueltas` y `swing`.
+- **Painted Worlds 1.0** (herramienta y visual, `plugins/painted.js`): una ventana flotante con un mundo pintado a pinceladas que se recorre caminando, un paso por tiempo. Se abre desde Menu > Tools. En el teléfono parado ocupa media pantalla (la mitad de abajo, y se corre arrastrando la barra); acostado, la mitad del costado; en la compu es una ventana que se mueve y se agranda desde la esquina. Arrastrar sobre la pintura mira alrededor y dos toques pintan otro mundo. Mezcla siete lugares (park, city, coast, pampa con caldenes, alambrado y molino, forest, snow, desert), cinco luces (dawn, day, dusk, night, cosmos), cuatro pinceles (dabs, swirl, dots, wash) y el clima (rain, snow, leaves, petals, fireflies, mist). Cada 8 compases (4, 8, 16 o HOLD en las opciones; sin música, cada 20 segundos) se vuelve a pintar con otra mezcla, de cerca hacia lejos, mientras el anterior se despinta. Hay gente que camina y baila, perros, pájaros, barcos, autos, vacas, mariposas y plantas rodadoras. Con el sonido: el bombo hace latir las pinceladas, el sol y los saltos; la caja tira pétalos, papelitos o semillas y espanta a los pájaros; el hi-hat hace titilar faroles, ventanas, estrellas y luciérnagas; el bajo sopla el viento, mueve el pasto, las olas, el chorro de la fuente y las aspas del molino; la melodía corre el tono de los colores. Sin música, el botón del micrófono hace que escuche lo que suena alrededor. ☆ guarda la vista en un álbum en el equipo (IndexedDB `pampad-painted`), que se abre con el botón de cuadritos para bajar cada imagen o borrarla. Las opciones (lugar, luz, pincel y clima en AUTO o fijos) quedan en `greenpad.painted.v1` y también valen para el visual **Painted Worlds** del video, que cambia de mundo cada 8 compases y pone el nombre del tema en un cartelito. Usa WebGL2 y dibuja menos pinceladas si el equipo va lento.
 - **Keys 2.3, Live 3.2, Recorder y Hand incluidos** (`index.html`, `sw.js`, plugins): Keys tiene un candado: trabado, lo que suena se queda en la última nota tocada aunque se suelte la tecla (otra tecla lo cambia, el 1 vuelve a la nota base; trabado con una tecla apretada, queda en esa; destrabado vuelve a la normal); la tecla trabada queda marcada. Live: sale GAP y entra CUT 1/4. Recorder y Hand vienen prendidos (PLUG_BASE, sus `<script>` y la caché sin conexión, `greenpad-v1.36.0`). Los paneles de plugins de las bandejas (Live, Keys) ya no quedan debajo de la firma del pie: las bandejas pasan a la capa 1. La barra para desplazar la grilla se distingue más: más ancha la parte de las rayitas, más color y borde, y las flechas con fondo.
 - **Barra para desplazar la grilla** (`index.html`): en el teléfono parado, cuando la grilla no entra de alto, entre la batería y los melódicos hay una barra gris (con un toque del verde del tema) para desplazar con el dedo sin marcar cuadros. Se mueve con la grilla y tiene rayitas para que se note el movimiento; las flechas de arriba y abajo quedan siempre a la vista, llevan de a 4 pasos y se apagan al llegar a cada punta. La franja del medio pasó de 12 a unos 25 px; para no achicar los cuadros, los márgenes de los costados bajaron de 12 a 8 px.
 - **Liquid A 5.1** (visual): la tinta ya no desaparece dentro del parlante. La profundidad de la imagen de la tinta se borraba con la escritura apagada, así que no se borraba: al pasar de un plano cercano a uno más lejano, el parlante del plano anterior la tapaba. Además: con cada bombo y cada bajo salen chorros que pasan el borde, caen en la caja, rebotan y resbalan (lo de afuera se achica y vuelve a caer desde arriba; si hay mucha tinta afuera, sale menos). Los graves se miden en la onda (debajo de ~140 Hz) y mueven el cono, hacen hervir el charco y suben la luz azul; un grave grabado también cuenta como bajo. Los brillos ya no salen granulados ni los bordes entre gotas escalonados.
@@ -240,7 +242,7 @@ MELODÍA   .... .... .... ....
 | Bandejas: crossfader | ← → (Shift: a la punta), ↓ al medio |
 | Bandejas: repetir 1/4, 1/8, 1/16 | mantener Z, X, C |
 | Bandejas: freno A / B | N / , |
-| Pantalla video (solo GREENPAD) | J |
+| Video (plugin Video) | J |
 | Video: 1 segundo atrás / adelante | ← → (Shift: un compás) |
 
 ## En el teléfono
@@ -391,14 +393,14 @@ El botón verde de la flecha (en la compu y la tablet, en la fila de herramienta
 ### Botón AMBIENTE y panel del track
 
 - Al lado de las letras de los tracks hay un botón con el **AMBIENTE** del track que estás editando (Oscuro, Triste, Alegre, Pop, Groove o Blues), en el color de ese ambiente. En la compu y la tablet muestra además el SONIDO, el DESTIEMPO y la mezcla.
-- Al tocarlo se abre el panel del track: AMBIENTE (un toque elige, con botones de colores), SONIDO, DESTIEMPO, **Sumar a la mezcla**, CADENA y las herramientas (Grabar en vivo y Grabar sonido en el teléfono, y Borrar track en todas las pantallas). Tocar la grilla, Escape o **Listo** lo cierra.
+- Al tocarlo se abre el panel del track: AMBIENTE (un toque elige, con botones de colores), **KEY** (sube o baja todo lo melódico del track de a medio tono, de −6 a +6), SONIDO, DESTIEMPO, **Sumar a la mezcla**, CADENA y las herramientas (Grabar en vivo y Grabar sonido en el teléfono, y Borrar track en todas las pantallas). Tocar la grilla, Escape o **Listo** lo cierra.
 - **Elegir el ambiente:** al poner la primera nota de bajo, guitarra, acordes o melodía en un track vacío aparece un globo que pregunta qué ambiente tiene ese track. No frena nada: se puede seguir tocando, elegir uno o tocar **Después** (se cierra solo a los 14 segundos). Pregunta una sola vez por track; si ya se eligió el ambiente desde el panel, no pregunta.
 
 ### En el teléfono
 
 Parado o acostado, la cabecera se compacta para que la grilla tenga más lugar (en la actualización Recordings and UX improvements pasó de 3 filas a 2, más la canción):
 
-- Fila 1: Play, tempo, grilla/bandejas/video, dado, deshacer y menú.
+- Fila 1: Play, tempo, SWING, grilla/bandejas, dado, deshacer y menú.
 - Fila 2: los tracks A a H y el botón AMBIENTE. Descargar y Borrar track pasan al menú (y Borrar track también al panel del track).
 - Acostado, todo eso va en una sola fila.
 - En bandejas, la fila 2 es la barra **MÁS** con Grabar en vivo y Grabar sonido.
@@ -410,9 +412,9 @@ Parado o acostado, la cabecera se compacta para que la grilla tenga más lugar (
 
 Después de la primera carga (en https), la página baja de a poco, en segundo plano, todas las grabaciones que todavía no estaban guardadas (unos 7,5 MB; no lo hace con "ahorro de datos" prendido). Desde ahí la app funciona entera sin conexión, con todos los sonidos. La imagen de la firma también queda guardada.
 
-### Video
+### Video (plugin)
 
-El tercer botón del selector de pantalla (la cámara, debajo de grilla y bandejas; en el teléfono, en la primera fila) o la tecla `J` abre **Video**: muestra un video en sincronía con la canción y baja el audio justo para ese video. La canción se sigue armando y viendo arriba, en la línea de tiempo (la rayita marca por dónde va el video, también con la música quieta).
+Es el plugin **Video** (`plugins/video.js`, herramienta; se instala desde `plugins.html`). Se abre desde Menu > Tools > Video, con la tecla `J` o soltando un video sobre la página, y ocupa el lugar de la grilla (la grilla o las bandejas, o la tecla `B`, lo cierran).
 
 - **Elegir un video** del equipo (horizontal 16:9, vertical 9:16, cuadrado o cualquier otra medida: la pantalla se acomoda). No se sube a ningún lado. También se puede soltar el archivo sobre la página.
 - El video no se guarda: al recargar hay que elegirlo otra vez. Dónde empieza la música sí queda guardado con el beat (si se elige el mismo archivo; con otro video arranca de cero).
@@ -425,8 +427,8 @@ El tercer botón del selector de pantalla (la cámara, debajo de grilla y bandej
   - la más liviana entre **otro orden** de los mismos bloques (mismo tempo) o **solo otro tempo** (misma canción), la que haga caer más momentos;
   - **rearmar**: busca el tempo (entre 20 % menos y 25 % más que el actual) donde más momentos caen justo al empezar un compás y arma partes nuevas que empiezan en esos momentos, repitiendo los tracks de la canción en su orden (dos partes seguidas no repiten track). Se muestra si cae en más momentos que la liviana.
   - Las partes duran compases enteros, así que los momentos que caen a mitad de compás con cualquier tempo no se pueden alcanzar. Dónde empieza la música no se toca.
-- **AJUSTAR TEMPO AL VIDEO** cambia el tempo para que la canción termine junto con el video (si queda entre 40 y 240).
-- **AUDIO PARA EL VIDEO** abre Descargar con **Para el video**: MP3 o WAV del mismo largo que el video, con silencio hasta donde empieza la música y cortado al final del video. Se pega debajo del video, desde el principio, en cualquier editor. Si la canción se repite, sigue hasta tapar el video; si no, termina con el último compás.
+- **FIT TEMPO** cambia el tempo para que la canción termine junto con el video (si queda entre 40 y 240).
+- **MP3** y **WAV** (abajo, en el panel del video) bajan el audio para el video: del mismo largo que el video, con silencio hasta donde empieza la música y cortado al final del video. Aparece para escucharlo, con Download y, en el teléfono, Share.
 - Con CANCIÓN apagado, la música es el patrón que se está editando en loop.
 - En el iPhone el volumen del video se maneja desde la app (el sonido del video pasa por el mismo motor de audio que la música).
 
@@ -472,7 +474,7 @@ GREENPAD acepta plugins: archivos `.js` que suman instrumentos, mods para las ba
 | Archivo | Para qué |
 |---|---|
 | `plugins.html` | Landing de plugins: catálogo, instalar, quitar, actualizar, instrucciones para hacer un plugin con una IA (texto para copiar, en `#promptTxt`) y guía completa plegada |
-| `plugins/*.js` | Un archivo por plugin. Los que vienen: `guitarra.js`, `tuchacha.js`, `boombap.js`, `trap.js` y `arcade.js` (sonido), `envivo.js` y `vocoder.js` (bandejas; `djkit.js` quedó solo para pasar a En vivo a quien tenía DJ Kit), `cassette.js`, `boombox.js`, `liquida.js` y `ruta.js` (visuales), `onda.js`, `shadow.js`, `mano.js`, `grabadora.js` y `whisper.js` (herramientas) |
+| `plugins/*.js` | Un archivo por plugin. Los que vienen: `guitarra.js`, `tuchacha.js`, `boombap.js`, `trap.js` y `arcade.js` (sonido), `envivo.js` y `vocoder.js` (bandejas; `djkit.js` quedó solo para pasar a En vivo a quien tenía DJ Kit), `cassette.js`, `boombox.js`, `liquida.js` y `ruta.js` (visuales), `onda.js`, `shadow.js`, `mano.js`, `grabadora.js`, `whisper.js`, `progresiones.js` (Chords) y `video.js` (herramientas), `painted.js` (herramienta y visual) |
 | `plugins/plantilla.js` | Plantilla que se baja desde la guía |
 
 **Plugins que vienen prendidos**
@@ -505,6 +507,7 @@ No hace falta tocar `index.html` ni subir `VERSION` en `sw.js`. El botón "Manda
 | `gp.efecto({ oculto: true, ... })` | Un efecto sin perilla, siempre enchufado, para manejarlo desde los botones del plugin |
 | `gp.estilo(css)` | CSS propio (otra pinta para los discos, por ejemplo) |
 | `gp.visual({...})` | Un estilo más para el video vertical, en Descargar |
+| `gp.vista({...})` | Una pantalla propia en el lugar de la grilla, como las bandejas (Play, teclas y tamaño pasan por ella). La usa el plugin Video, junto con `gp.tocarDesde`, `gp.renderizar` y `gp.temaDato` |
 | `gp.cuando('paso' / 'play' / 'stop', fn)` | Avisos de la app |
 | `gp.ejemplo({...})` | Un ritmo armado en el menú, en Ejemplos, bajo el nombre del plugin |
 | `gp.nota`, `gp.golpe`, `gp.grabado` | Usar las grabaciones de `sonidos/` dentro de un plugin (con `usa: [...]` en el instrumento para que se bajen antes) |

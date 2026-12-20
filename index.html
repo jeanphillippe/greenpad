@@ -162,6 +162,14 @@ svg{display:block}
 .arrows .rb svg{width:12px;height:12px}
 .chip{font-size:10px;font-weight:700;letter-spacing:.12em;padding:7px 9px;border-radius:9px;background:var(--chip);color:var(--ink)}
 .chip.flash{background:var(--cy);color:var(--acc-ink)}
+/* swing en la cabecera: tocar cambia (0, 25, 50, 75), arrastrar arriba o abajo ajusta fino */
+.swb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;line-height:1;padding:5px 8px;border-radius:10px;background:var(--chip);color:var(--ink2);touch-action:none;cursor:ns-resize;flex:none;margin-left:2px}
+.swb b{font-size:17px;font-weight:800;color:var(--cy);font-variant-numeric:tabular-nums;min-width:2ch}
+.swb b::after{content:"%";font-size:.55em;margin-left:1px;opacity:.7}
+.swb.z b{color:var(--ink)}
+.swb.flash{background:var(--cy)}.swb.flash b,.swb.flash .lbl{color:var(--acc-ink)}
+.v .swb{padding:4px 6px;border-radius:9px}.v .swb .lbl{font-size:7px}.v .swb b{font-size:14px}
+.cmp:not(.v) .swb{padding:3px 6px}.cmp:not(.v) .swb b{font-size:14px}
 
 .box{display:flex;flex-direction:column;gap:4px;flex:none}
 .pl{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -543,60 +551,13 @@ input.xf::-moz-range-track{height:10px;border-radius:5px;background:linear-gradi
 input.xf::-moz-range-thumb{width:30px;height:40px;border:0;border-radius:8px;background:var(--ink2)}
 .v #stage.djs{align-items:flex-start}
 
-/* ---------- video (tercera pantalla) ---------- */
-.vidv #board{display:none}
-#vid{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"scr side" "strip side";gap:12px 16px;width:100%;max-width:1360px;height:100%;align-items:center}
-#vid[hidden]{display:none}
-#vid .vd-pick{display:none}
-#vid.empty{grid-template-columns:100%;grid-template-rows:100%;grid-template-areas:"pick"}
-#vid.empty>:not(.vd-pick){display:none}
-#vid.empty .vd-pick{grid-area:pick;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;padding:30px 26px;border-radius:20px;background:var(--head);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink2);font-family:var(--font);text-align:center}
-.vd-pick svg{width:54px;height:54px;color:var(--cy)}
-.vd-pick b{font-size:16px}
-.vd-pick small{font-size:12px;line-height:1.45;color:var(--ink)}
-.vd-pick:active{transform:scale(.98)}
-.vd-scr{grid-area:scr;justify-self:center;position:relative;width:var(--vw,480px);height:var(--vh,270px);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line);touch-action:manipulation}
-.vd-scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.vd-big{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.18);transition:opacity .2s}
-.vd-big svg{width:64px;height:64px;fill:currentColor;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
-.vd-run .vd-big{opacity:0}
-.vd-strip{grid-area:strip;position:relative;width:100%;height:112px;border-radius:12px;background:var(--pad);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;touch-action:none;cursor:pointer}
-.vd-strip canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.vd-side{grid-area:side;align-self:stretch;display:flex;flex-direction:column;gap:12px;overflow-y:auto;background:var(--head);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 1px var(--line);min-height:0}
-.vd-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.vd-sec{display:flex;flex-direction:column;gap:7px}
-.vd-tr{gap:10px;flex-wrap:nowrap}
-.vd-play{width:44px;height:44px;border-radius:50%;background:var(--cy);color:var(--acc-ink);display:grid;place-items:center;flex:none}
-.vd-play svg{grid-area:1/1;width:20px;height:20px;fill:currentColor}
-.vd-play .ia,.vd-run .vd-play .ip{display:none}
-.vd-run .vd-play .ia{display:block}
-#vdTime{flex:1;font-size:13px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
-#vdOff{min-width:66px;text-align:center;font-size:14px;color:var(--cy);font-variant-numeric:tabular-nums}
-.vd-n{width:36px;padding:0;font-size:16px}
-.vd-vol{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--ink)}
-.vd-vol input{width:100%;margin:0;accent-color:var(--cy);height:24px}
-.vd-info{margin:0;font-size:12px;line-height:1.45;color:var(--ink2)}
-.vd-info i{font-style:normal;color:#ffd84a;font-weight:800}
-.vd-sug{display:flex;flex-direction:column;gap:12px;padding:10px;border-radius:12px;background:color-mix(in srgb,#ffd84a 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#ffd84a 45%,transparent)}
-.vd-sug[hidden]{display:none}
-.vd-sg{display:flex;flex-direction:column;gap:8px}
-.vd-sg+.vd-sg{padding-top:12px;border-top:1px solid color-mix(in srgb,#ffd84a 30%,transparent)}
-.vd-sug p{margin:0;font-size:12px;line-height:1.45;color:var(--ink2)}
-.vd-sug b{color:var(--c,var(--cy))}
-.vd-sug i{font-style:normal;color:#ffd84a;font-weight:800}
-.vd-more{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:auto}
-.vd-more .mbt{flex:1 1 auto}
+/* ---------- pantallas de plugins (gp.vista): ocupan el lugar de la grilla ---------- */
+.pvv #board{display:none}
+.pvista{width:100%;height:100%;min-height:0;display:block}
+.v .pvista{height:auto}
+.pvista[hidden]{display:none}
 .mbt.pri{background:var(--cy);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;gap:6px}
 .mbt.pri svg{width:15px;height:15px}
-@media (pointer:coarse){.vd-side .mbt{height:38px}}
-.v #vid{grid-template-columns:100%;grid-template-rows:auto auto auto;grid-template-areas:"scr" "strip" "side";height:auto;gap:10px;padding-bottom:6px}
-.v .vd-side{overflow:visible;padding:12px}
-.v .vd-strip{height:100px}
-.cmp:not(.v) #vid{grid-template-columns:minmax(0,1fr) 250px;gap:8px 10px}
-.cmp:not(.v) .vd-strip{height:72px}
-.cmp:not(.v) .vd-side{padding:10px;gap:10px}
-.vidv #vid.empty{grid-template-columns:100%;grid-template-rows:auto;grid-template-areas:"pick";align-content:center}
-.v #vid.empty{min-height:60vh}
 
 /* ---------- voice ---------- */
 .rb.mic.on{background:var(--red);color:#fff}
@@ -931,7 +892,13 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:var(--pad);bor
 .moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .moods button{height:38px;border:0;border-radius:10px;background:var(--chip);color:var(--ink2);font-family:var(--font);font-size:12px;font-weight:800;box-shadow:inset 0 -3px 0 var(--mc);transition:background .12s,color .12s}
 .moods button.on{background:var(--mc);color:var(--acc-ink);box-shadow:none}
-.tone .moods,.tone .mp-hint{display:none}
+.tone .moods,.tone .mp-hint,.tone .ktrow{display:none}
+.mp-sec .tone .ktrow{display:flex;align-items:center;gap:8px;margin-top:2px}
+.ktrow .kb{width:34px;height:30px;border-radius:9px}.ktrow .kb svg{width:14px;height:14px}
+#ktV{min-width:2.4ch;text-align:center;font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#ktV.on{color:var(--cy)}
+.pb[data-kt]::after{content:attr(data-kt);position:absolute;right:3px;bottom:2px;font-size:8px;font-weight:800;line-height:1;color:var(--cy);pointer-events:none}
+.pb.cur[data-kt]::after{color:inherit;opacity:.8}
 .mp-sec .tone .moods{display:grid}
 .mp-sec .tone .mp-hint{display:block}
 .mp-sec .tone .sel{display:none}
@@ -1172,6 +1139,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
         <button id="bpmDn" class="rb" aria-label="Tempo −"><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <button id="tap" class="chip" aria-label="Tap tempo (T)" title="Tap tempo (T)">TAP</button>
+      <button id="swBtn" class="swb z" aria-label="Swing" title="Swing: tocar cambia · arrastrar ajusta"><span class="lbl">SWING</span><b id="swV">0</b></button>
     </div>
     <div class="box patbox">
       <div class="pl"><span class="lbl" title="Tracks A–H">TRACKS</span>
@@ -1190,6 +1158,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       <span class="lbl" title="Mood: las notas de bajo, guitarra, acordes y melodía">MOOD</span>
       <select id="moodSel" class="sel" aria-label="Mood"></select>
       <div class="moods" id="moodChips" role="group" aria-label="Mood"></div>
+      <div class="ktrow" role="group" aria-label="Key"><span class="lbl" title="Sube o baja todo lo melódico de este track (bajo, guitarra, acordes, melodía y grabaciones), de a medio tono">KEY</span><button class="rb kb" id="ktDn" aria-label="Key −"><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="ktV">0</b><button class="rb kb" id="ktUp" aria-label="Key +"><svg viewBox="0 0 12 12"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <p class="mp-hint">Cambia las notas de bajo, guitarra, acordes y melodía. La batería no cambia.</p>
     </div>
     <canvas id="matrix" aria-hidden="true"></canvas>
@@ -1206,7 +1175,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     </div>
     <div class="leverbox">
       <button id="playBtn" class="pp" aria-label="Play (Space)" title="Play / pause (Space)"><svg class="ip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.2v15.6c0 .8.9 1.3 1.6.9l12.4-7.8c.6-.4.6-1.4 0-1.8L8.1 3.3c-.7-.4-1.6.1-1.6.9z"/></svg><svg class="ia" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.3"/><rect x="14" y="4" width="5" height="16" rx="1.3"/></svg></button>
-      <div class="vsw" role="tablist" aria-label="View"><button id="vGrid" class="on" role="tab" title="Grid (B)" aria-label="Grid"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vDj" role="tab" title="Decks (B)" aria-label="Decks"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="1.6"/><path d="M12.5 1.5l1.8 1.8-3.4 4.6" stroke-linecap="round"/></svg></button><button id="vVid" role="tab" title="Video (J)" aria-label="Video"><svg viewBox="0 0 16 16" stroke-linejoin="round"><rect x="1.6" y="3.6" width="9.2" height="8.8" rx="1.8"/><path d="M10.8 7.1l3.6-2.1v6l-3.6-2.1"/></svg></button></div>
+      <div class="vsw" role="tablist" aria-label="View"><button id="vGrid" class="on" role="tab" title="Grid (B)" aria-label="Grid"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vDj" role="tab" title="Decks (B)" aria-label="Decks"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="1.6"/><path d="M12.5 1.5l1.8 1.8-3.4 4.6" stroke-linecap="round"/></svg></button></div>
     </div>
     <div id="morePanel" class="mpanel" hidden>
       <div class="mp-head"><span class="lbl" id="mpTitle">TRACK A</span><button class="mp-x" id="moreClose" aria-label="Done">OK</button></div>
@@ -1232,18 +1201,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <div class="logo logo-s">PAM<span>PAD</span><em class="splash" aria-hidden="true"></em></div>
     <div class="sgpop" id="songPop" hidden></div>
   </nav>
-  <main id="stage"><div id="board" role="grid" aria-label="Step sequencer"><div id="fx"></div><div id="scrub"><button class="sa up" aria-label="Scroll up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button><button class="sa dn" aria-label="Scroll down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5"/></svg></button></div></div><section id="dj" hidden aria-label="Decks"></section><section id="vid" hidden aria-label="Video">
-    <button class="vd-pick" id="vdPick"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="19" height="18" rx="3.5"/><path d="M22 13.5l7-4v13l-7-4"/><path d="M12.5 12v8M8.5 16h8"/></svg><b>Video</b><small>Queda en este equipo, no se sube a ningún lado.</small></button>
-    <div class="vd-scr"><video id="vdV" playsinline webkit-playsinline preload="auto"></video><button class="vd-big" id="vdBig" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11.6-7.4c.6-.4.6-1.3 0-1.7L8.6 3.8C7.9 3.3 7 3.8 7 4.6z"/></svg></button></div>
-    <div class="vd-strip" id="vdStrip" aria-label="Video and music waves"><canvas id="vdC"></canvas></div>
-    <div class="vd-side">
-      <div class="vd-row vd-tr"><button class="vd-play" id="vdPlay" aria-label="Play"><svg class="ip" viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11.6-7.4c.6-.4.6-1.3 0-1.7L8.6 3.8C7.9 3.3 7 3.8 7 4.6z"/></svg><svg class="ia" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.6" height="16" rx="1.3"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.3"/></svg></button><span id="vdTime">0:00</span></div>
-      <div class="vd-sec"><span class="lbl">VOLUME</span><label class="vd-vol"><span>VIDEO</span><input type="range" id="vdVolV" min="0" max="100" step="1"></label><label class="vd-vol"><span>MUSIC</span><input type="range" id="vdVolM" min="0" max="100" step="1"></label></div>
-      <div class="vd-sec"><span class="lbl">MUSIC START</span><div class="vd-row"><button class="mbt vd-n" id="vdOffM" aria-label="−">−</button><b id="vdOff">0:00,00</b><button class="mbt vd-n" id="vdOffP" aria-label="+">+</button><button class="mbt" id="vdOffHere" title="La música empieza en este momento del video">HERE</button></div></div>
-      <div class="vd-sec"><p class="vd-info" id="vdCuts"></p><div class="vd-sug" id="vdSug" hidden></div></div>
-      <div class="vd-sec vd-more"><button class="mbt" id="vdFit" title="Cambia el tempo para que la canción termine con el video">FIT TEMPO</button><button class="mbt" id="vdNew">NEW VIDEO</button><button class="mbt pri" id="vdDl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7"/><path d="M2.8 11.2v1.3a1.5 1.5 0 001.5 1.5h7.4a1.5 1.5 0 001.5-1.5v-1.3"/></svg>EXPORT AUDIO</button></div>
-    </div>
-  </section><footer class="madeby madeby-end"><span class="ftl"><button class="about-l" data-about>ABOUT</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">SONGS</a></span><p class="ftag notranslate" translate="no">pampad.minigeo.org · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank" rel="noopener"><img src="madeby-light.png" onerror="this.onerror=null;this.src='https://jeanphillippe.com/madeby-light.png'" style="opacity:.5;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer></main>
+  <main id="stage"><div id="board" role="grid" aria-label="Step sequencer"><div id="fx"></div><div id="scrub"><button class="sa up" aria-label="Scroll up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button><button class="sa dn" aria-label="Scroll down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5"/></svg></button></div></div><section id="dj" hidden aria-label="Decks"></section><footer class="madeby madeby-end"><span class="ftl"><button class="about-l" data-about>ABOUT</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">SONGS</a></span><p class="ftag notranslate" translate="no">pampad.minigeo.org · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank" rel="noopener"><img src="madeby-light.png" onerror="this.onerror=null;this.src='https://jeanphillippe.com/madeby-light.png'" style="opacity:.5;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer></main>
 </div>
 
 <footer class="madeby madeby-page"><span class="ftl"><button class="about-l" data-about>ABOUT</button><a class="about-l" href="plugins.html">PLUGINS</a><a class="about-l" href="temas.html">SONGS</a></span><p class="ftag notranslate" translate="no">pampad.minigeo.org · free music in your browser</p><a href="https://jeanphillippe.com" target="_blank" rel="noopener"><img src="madeby-light.png" onerror="this.onerror=null;this.src='https://jeanphillippe.com/madeby-light.png'" style="opacity:.5;max-height: 60px;margin-top: 15px;" alt="Hecho en La Pampa por Jean Phillippe Studio"></a></footer>
@@ -1482,7 +1440,7 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     <input id="xName" class="xname" maxlength="60" autocomplete="off" placeholder="Title" aria-label="Title">
     <p class="hint" id="xSaved">Queda en My beats con este título.</p>
     <h4>WHAT</h4>
-    <div class="seg" id="xWhat"><button data-v="song">Song<small id="xSongT"></small></button><button data-v="pat">Track <b id="xPatL">A</b></button><button data-v="vidv" hidden>For video<small id="xVidT"></small></button></div>
+    <div class="seg" id="xWhat"><button data-v="song">Song<small id="xSongT"></small></button><button data-v="pat">Track <b id="xPatL">A</b></button></div>
     <div class="seg" id="xLoops"><button data-n="1">1×</button><button data-n="2">2×</button><button data-n="4">4×</button><button data-n="8">8×</button></div>
     <h4>FORMAT</h4>
     <div class="xfmts">
@@ -1549,7 +1507,6 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="drop">⤓ Drop .txt</div>
 <input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
-<input type="file" id="vdFile" accept="video/*" hidden>
 <input type="file" id="plugIn" accept=".js,text/javascript,application/javascript" hidden>
 
 <!-- Plugins que vienen prendidos con PAMPAD. Se leen de plugins/ como cualquier otro, así quedan al día solos.
@@ -1673,6 +1630,7 @@ function withPS(d) {
     st: { get: () => q().st, set: (v) => { q().st = v; }, configurable: true },
     lay: { get: () => q().lay, set: (v) => { q().lay = v; }, configurable: true },
     scale: { get: () => q().sc, set: (v) => { q().sc = v; }, configurable: true },
+    kt: { get: () => q().kt || 0, set: (v) => { if (v) q().kt = v; else delete q().kt; }, configurable: true }, // tono propio del track (semitonos, de -6 a 6)
     // cada track tiene su mezcla (qué otros tracks suenan con él) y sus grabaciones por instrumento
     mix: { get: () => q().mix, set: (v) => { q().mix = v; }, configurable: true },
     smp: { get: () => q().smp, set: (v) => { q().smp = v; }, configurable: true },
@@ -1758,6 +1716,7 @@ function normalize(o) {
   // nombre de la parte de cada track (Intro, Estrofa, Estribillo...), lo ponen las plantillas de canción
   for (let p = 0; p < NP; p++) { const nm = Array.isArray(o.ps) && o.ps[p] ? partName(o.ps[p].nm) : ''; if (nm) d.ps[p].nm = nm; }
   for (let p = 0; p < NP; p++) if (Array.isArray(o.ps) && o.ps[p] && o.ps[p].c2) d.ps[p].c2 = true; // track de 2 compases
+  for (let p = 0; p < NP; p++) { const kt = Array.isArray(o.ps) && o.ps[p] ? Math.round(+o.ps[p].kt || 0) : 0; if (kt) d.ps[p].kt = clamp(kt, -6, 6); } // tono propio del track
   if (Array.isArray(o.pats)) for (let p = 0; p < NP; p++) for (let t = 0; t < NT; t++) {
     const r = o.pats[p] && o.pats[p][t]; if (!r) continue;
     for (let s = 0; s < (d.ps[p].c2 ? STEPS * 2 : STEPS); s++) {
@@ -1781,12 +1740,12 @@ const SC = () => SCALES[S.scale] || SCALES[0];
 function midiOf(t, val) {
   // bajo, guitarra y acordes usan la escala completa; la melodía usa la versión simple (pentatónica) cuando la hay
   const sc = TR[t].id === 'LD' ? SC().s : (SC().h || SC().s), d = val - 1, len = sc.length;
-  return 12 * (TR[t].oct + 1) + S.key + sc[d % len] + 12 * Math.floor(d / len);
+  return 12 * (TR[t].oct + 1) + S.key + S.kt + sc[d % len] + 12 * Math.floor(d / len);
 }
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function chordOf(t, val) {
   const sc = SC().h || SC().s, len = sc.length, d0 = val - 1;
-  return [0, 2, 4].map(k => { const d = d0 + k; return mtof(12 * (TR[t].oct + 1) + S.key + sc[d % len] + 12 * Math.floor(d / len)); });
+  return [0, 2, 4].map(k => { const d = d0 + k; return mtof(12 * (TR[t].oct + 1) + S.key + S.kt + sc[d % len] + 12 * Math.floor(d / len)); });
 }
 
 /* ================= audio ================= */
@@ -2667,7 +2626,7 @@ const stylesOf = (t) => { const p = effSt(t); return [p, ...bitsN(S.lay[t], NS(t
    prueban cargando el archivo desde el menú. Con ?sinplugins en la dirección no se carga ninguno.
    La guía para hacerlos está en plugins.html. */
 const LS_PLUG = 'greenpad.plugins.v1';
-const PLG = { list: [], pv: Array.from({ length: NT }, () => []), fx: [], pads: [], ctl: [], vis: [], on: { paso: [], play: [], stop: [], toque: [], track: [], cambio: [] }, tools: [], val: null, an: null, z: {}, quiet: false, lastCur: -1, snd: new Map(), ex: [], mic: null, micS: null, micT: 0, miss: new Set(), cur: null, def: null, safe: /[?&]sinplugins\b/.test(location.search) };
+const PLG = { vistas: [], vista: null, soltar: [], despierto: false, list: [], pv: Array.from({ length: NT }, () => []), fx: [], pads: [], ctl: [], vis: [], on: { paso: [], play: [], stop: [], toque: [], track: [], cambio: [] }, tools: [], val: null, an: null, z: {}, quiet: false, lastCur: -1, snd: new Map(), ex: [], mic: null, micS: null, micT: 0, miss: new Set(), cur: null, def: null, safe: /[?&]sinplugins\b/.test(location.search) };
 const PLUG_MAXV = 12; // instrumentos de plugins por pista, como máximo
 const plugId = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const plugTxt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -2845,7 +2804,7 @@ function plugApi(rec) {
     tocarSonido(c, o, t, v, h, op) { return plugPlaySound(c, o, t, v, h, op || {}); },
     tocar(pista, nota) { const t = typeof pista === 'number' ? pista - 1 : trackIndex(pista); if (t < 0 || !ensureAudio()) return; playTrack(t, null, 1, clamp(nota | 0 || NOTE[t] || 1, 1, 8), .4, DJ.on && AU.fxIn ? AU.fxIn : undefined); },
     aviso(msg, ms) { toast(plugTxt(msg, 160), ms); },
-    estado() { try { return { bpm: S.bpm, tocando: P.playing, grabando: !!P.rec, track: LET[P.playing ? P.pat : S.cur], pendiente: P.pending >= 0 ? LET[P.pending] : null, paso: P.vstep, pasos: lenOf(P.playing ? P.pat : S.cur), nombre: S.name, notaBase: S.key, bandejas: DJ.on, tema: PREF.theme }; } catch { return null; } }, // dentro de setup todavía no hay nada cargado
+    estado() { try { return { bpm: S.bpm, tocando: P.playing, grabando: !!P.rec, cancion: songMode(), vueltas: !!S.songLoop, swing: S.swing, track: LET[P.playing ? P.pat : S.cur], pendiente: P.pending >= 0 ? LET[P.pending] : null, paso: P.vstep, pasos: lenOf(P.playing ? P.pat : S.cur), nombre: S.name, notaBase: S.key, bandejas: DJ.on, tema: PREF.theme }; } catch { return null; } }, // dentro de setup todavía no hay nada cargado
     pistas: TR.map(x => x.id),
     // ---- herramientas: cosas que se suman a la pantalla mientras armás el tema ----
     // un botón en el menú (sección Herramientas) que llama a abrir()
@@ -2864,7 +2823,37 @@ function plugApi(rec) {
     marcarTrack(letra, tipo) { try { const el = pbs[LET.indexOf(String(letra).toUpperCase())]; if (!el) return; if (tipo) el.dataset.guia = String(tipo).slice(0, 40); else delete el.dataset.guia; } catch {} },
     limpiarMarcas() { try { pads.flat().concat(pbs).forEach(el => { delete el.dataset.guia; }); } catch {} },
     irATrack(letra) { const i = LET.indexOf(String(letra).toUpperCase()); if (i >= 0) selectPattern(i); },
-    cancion() { try { return S.song.map(b => ({ track: LET[b.p], veces: b.n })); } catch { return []; } },
+    cancion() { try { return S.song.map(b => ({ track: LET[b.p], veces: b.n, compases: kOf(b.p) })); } catch { return []; } },
+    // ---- pantallas propias (en el lugar de la grilla, como las bandejas) ----
+    // def: { id, nombre, abrir(el), cerrar(), medir(ancho, alto, vertical), play() (true si lo maneja), teclas(evento) (true si la usó) }
+    // devuelve { abrir(), cerrar(), abierta }. Tocar la grilla o las bandejas (o la tecla B) la cierra
+    vista(def) {
+      const key = own(def.id, def), opt = (f) => (typeof f === 'function' ? f : null);
+      const v = { key, plug: rec, n: plugTxt(def.nombre, 24) || rec.n, abrir: fn(def.abrir, 'abrir'), cerrar: opt(def.cerrar), medir: opt(def.medir), play: opt(def.play), teclas: opt(def.teclas), el: null };
+      PLG.vistas.push(v); rec.k.add('herramienta');
+      return { abrir: () => abrirVista(v), cerrar: () => { if (PLG.vista === v) cerrarVista(); }, get abierta() { return PLG.vista === v; } };
+    },
+    // toca la canción (o el track que se edita, sin SONG) desde el segundo seg, después de esperar espera segundos: { ct, en } o null
+    tocarDesde(seg, espera) { return playFrom(+seg || 0, +espera || 0); },
+    // una promesa que se cumple cuando las grabaciones de los instrumentos ya están listas para sonar
+    cargado() { const w = bankWhenReady(5000); return w ? w.then(() => true, () => true) : Promise.resolve(true); },
+    // mezcla sin conexión: { formato: 'wav' | 'mp3' | 'buffer', largo (segundos), desde (silencio antes, en segundos), sr }
+    renderizar(op) { return plugRender(op || {}); },
+    contexto() { return ensureAudio(); },
+    // volumen general (0 a 1), el mismo del menú. Sin dato, lo devuelve
+    volumen(v) { if (v != null && isFinite(+v)) { S.vol = clamp(+v, 0, 1); const pc = Math.round(S.vol * 100); $('#vol').value = pc; $('#volO').textContent = pc + '%'; if (AU.out) AU.out.gain.setTargetAtTime(S.vol, AU.ctx.currentTime, .02); save(); } return S.vol; },
+    // marca por dónde va la canción (bloque i, de 0 a 1) en la barra de SONG, con la música quieta. Sin datos, la saca
+    mostrarEnCancion(i, frac) { try { if (P.playing) return; const el = i != null && i >= 0 ? songTrk.children[i] : null, bar = $('#songBar'), ok = !!(el && el.classList.contains('sgb')); songEl.classList.toggle('pl', ok); if (ok && bar) bar.style.transform = `translateX(${el.offsetLeft + el.offsetWidth * clamp(+frac || 0, 0, 1)}px)`; } catch {} },
+    // datos de un plugin guardados con el tema. Por ahora 'video': { f, off, m } (qué video, dónde empieza la música y marcas)
+    temaDato(clave, valor) {
+      if (String(clave) !== 'video') return null;
+      if (valor && typeof valor === 'object') { S.vid = { f: String(valor.f || '').slice(0, 200), off: clamp(+valor.off || 0, 0, 36000), m: (Array.isArray(valor.m) ? valor.m : []).map(Number).filter(x => isFinite(x) && x >= 0).slice(0, 60) }; save(); }
+      return Object.assign({}, S.vid);
+    },
+    // que la pantalla del teléfono no se apague (aunque la música todavía no suene)
+    pantallaPrendida(on) { PLG.despierto = !!on; wakeSync(); },
+    // un archivo que se suelta sobre la página: f(archivo) devuelve true si el plugin lo usa
+    alSoltarArchivo(f) { PLG.soltar.push(fn(f, 'alSoltarArchivo')); },
     // el tempo del tema. Sin dato devuelve los BPM; con un número los cambia (40 a 240). No guarda deshacer: llamá antes a marcarDeshacer
     tempo(bpm) { if (+bpm > 0) setBpm(+bpm); return S.bpm; },
     // cuántos compases dura el track que se edita: 1 (16 pasos) o 2 (32). Sin dato, devuelve cuántos son
@@ -2957,6 +2946,12 @@ function plugApi(rec) {
       q.st[t] = i; q.lay[t] &= ~(1 << i); renderTracks(); if (SH.open && SH.t === t) renderStyles(); save();
     },
     // arma la línea de tiempo: [{ track: 'A', veces: 2 }, ...]. Con prender (true o false) prende o apaga CANCIÓN
+    // copia un track entero (notas, sonido, ambiente y tono) a otro. Sin deshacer propio: llamá antes a marcarDeshacer
+    copiarTrack(de, a) {
+      const s = LET.indexOf(String(de).toUpperCase()), d = LET.indexOf(String(a).toUpperCase()); if (s < 0 || d < 0 || s === d) return false;
+      const q = clone(S.ps[s]); q.mix = 0; delete q.nm; S.ps[d] = q; S.pats[d] = S.pats[s].map(r => r.slice());
+      renderAll(); markEdit(); return true;
+    },
     ponerCancion(lista, prender) {
       pushUndo();
       S.song = (Array.isArray(lista) ? lista : []).map(b => ({ p: LET.indexOf(String(b && b.track).toUpperCase()), n: clamp((b && b.veces) | 0 || 1, 1, 16) })).filter(b => b.p >= 0);
@@ -3486,7 +3481,6 @@ function defaultState() {
 const PREF = Object.assign({ theme: 'night' }, store.get(LS_PREF) || {});
 const P = { playing: false, paused: false, step: 0, next: 0, timer: 0, queue: [], vstep: -1, vt: 0, pat: S.cur, pending: -1, skip: new Set(), phs: -1, rec: false, recUndo: false, clip: null, taps: [] };
 const H = { u: [], r: [] };
-const VD = { on: false, el: null, url: null, dur: 0, ar: 16 / 9, run: false, anchor: null, sel: -1, seg: null, marks: [] }; // pantalla video
 const SH = { open: false, t: 0 }, keyHold = { t: 0, code: null };
 const NOTE = Array(NT).fill(1); // nota actual de cada instrumento melódico
 let modalAt = 0, saveT = 0;
@@ -3601,7 +3595,7 @@ function layout() {
   const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (DJ.on) { layoutDJ(aw, ah); sizeMatrix(); return; }
-  if (VD.on) { layoutVid(aw, ah); sizeMatrix(); return; }
+  if (PLG.vista) { try { if (PLG.vista.medir) PLG.vista.medir(aw, ah, L.vert); } catch (e) { plugErr(PLG.vista.plug, e, 'vista'); } sizeMatrix(); return; }
   // eje largo: cabecera(1.35) + 16 pasos + 3 separadores(.18) + 19 espacios(.09) + separación bateria/melódicos = 19.6
   // teléfono vertical: la grilla ocupa todo el ancho (con un margen chico a los costados y una franja en el medio
   // para desplazar con el dedo, la barra #scrub); si no entra de alto se desplaza
@@ -3747,10 +3741,19 @@ function renderPats() {
     b.classList.toggle('has', hasNotes(i));
     b.classList.toggle('q', i === P.pending);
     b.classList.toggle('mx', i !== S.cur && !!(S.mix & (1 << i)));
+    const kt = S.ps[i].kt || 0; if (kt) b.dataset.kt = ktTxt(kt); else delete b.dataset.kt;
     b.setAttribute('aria-pressed', i === S.cur);
   });
 }
-function renderTone() { keySel.value = S.key; moodSel.value = Math.max(0, MOODS.findIndex(m => m.sc === S.scale)); renderMoreSum(); }
+function renderTone() { keySel.value = S.key; moodSel.value = Math.max(0, MOODS.findIndex(m => m.sc === S.scale)); renderKt(); renderMoreSum(); }
+// KEY: el tono propio del track que se edita (en semitonos). Al cambiarlo suena el acorde del track, para escucharlo
+const ktTxt = (v) => v > 0 ? '+' + v : v < 0 ? '\u2212' + (-v) : '0';
+function renderKt() { const el = $('#ktV'); if (!el) return; el.textContent = ktTxt(S.kt); el.classList.toggle('on', !!S.kt); }
+function setKt(v) {
+  v = clamp(Math.round(v) || 0, -6, 6); if (v === S.kt) return;
+  pushUndo(); S.kt = v; renderKt(); renderPats(); renderMoreSum(); markEdit();
+  const c = ensureAudio(); if (c) { playTrack(6, null, .75, 1, .7); playTrack(4, null, .7, 1, .7); }
+}
 function patChanged() { renderTracks(); renderTone(); if (SH.open) renderStyles(); }
 function renderAll(anim) { renderTracks(); renderPads(anim); renderPats(); renderTone(); renderSong(); renderHum(); if (PLG.on.cambio.length) plugEmit('cambio', { track: LET[S.cur] }); }
 function setCell(t, s, v) {
@@ -3957,18 +3960,18 @@ function stop() {
   setPH(-1); setLever('stop'); renderPats(); drawMatrix();
   if (DJ.on) { DJ.els.forEach(E => { if (E.lit != null) E.leds[E.lit].classList.remove('on'); E.lit = null; }); renderDJ(); djKick(); }
 }
-function togglePlay() { if (VD.on && VD.url) return vidToggle(); P.playing ? pause() : play(); }
+function togglePlay() { const v = PLG.vista; if (v && v.play) { try { if (v.play() === true) return; } catch (e) { plugErr(v.plug, e, 'vista'); } } P.playing ? pause() : play(); }
 // mientras suena, la pantalla no se apaga (Wake Lock). Al parar se suelta y el teléfono vuelve a lo normal.
 // Si se sale de la página el navegador la suelta solo: al volver, si sigue sonando, se pide de nuevo.
 const WL = { s: null, pide: false };
 function wakeSync() {
-  const quiere = !!(P.playing || VD.run);
+  const quiere = !!(P.playing || PLG.despierto);
   if (!quiere) { const s = WL.s; WL.s = null; if (s) s.release().catch(() => {}); return; }
   if (WL.s || WL.pide || document.hidden || !navigator.wakeLock) return;
   WL.pide = true;
   navigator.wakeLock.request('screen').then((s) => {
     WL.pide = false;
-    if (!(P.playing || VD.run)) { s.release().catch(() => {}); return; }
+    if (!(P.playing || PLG.despierto)) { s.release().catch(() => {}); return; }
     WL.s = s; s.addEventListener('release', () => { if (WL.s === s) WL.s = null; });
   }, () => { WL.pide = false; });
 }
@@ -4094,7 +4097,7 @@ function renderSong() {
   });
   const bar = document.createElement('i'); bar.id = 'songBar'; songTrk.appendChild(bar);
   if (!(P.playing && songMode())) $('#songTime').textContent = S.song.length ? fmtT(songBars() * barSec()) : '0:00';
-  renderSongTools(); vidDirty();
+  renderSongTools();
   try { if (DJ.on) renderMoreSum(); } catch {}
 }
 function renderSongTools() {
@@ -4272,7 +4275,7 @@ function renderMoreSum() {
   const fam = S.st.every((x, t) => x === S.st[0] && !S.lay[t]) && S.st[0] < 4 ? enLab(FAM[S.st[0]]) : 'Mixed';
   const mx = bits(S.mix).filter(p => p !== S.cur).map(p => LET[p]).join(' '), mi = moodIdx();
   mb.style.setProperty('--mc', mi >= 0 ? MOODS[mi].c : 'var(--cy)');
-  $('#moreSum').innerHTML = `<span class="ma"><span class="k">MOOD</span><b>${enLab(moodName(S.scale))}</b></span><span class="ms">${fam} · out of tempo ${Math.round(S.hum * 100)}%` + (mx ? ` · <span class="mx">mix ${mx}</span>` : '') + '</span>';
+  $('#moreSum').innerHTML = `<span class="ma"><span class="k">MOOD</span><b>${enLab(moodName(S.scale))}${S.kt ? ' ' + ktTxt(S.kt) : ''}</b></span><span class="ms">${fam} · out of tempo ${Math.round(S.hum * 100)}%` + (mx ? ` · <span class="mx">mix ${mx}</span>` : '') + '</span>';
   $('#mpTitle').textContent = `TRACK ${LET[S.cur]}` + (S.ps[S.cur].nm ? ' · ' + enPart(S.ps[S.cur].nm).toUpperCase() : '');
   renderMoodChips();
   if (moreOpen()) renderMoreMix();
@@ -4284,6 +4287,7 @@ function moodButtons(box, onPick) {
 function pickMood(i) { if (MOODS[i].sc === S.scale) { AMB.asked.add(S.cur); previewMood(); return; } moodSel.value = i; moodSel.dispatchEvent(new Event('change')); }
 function renderMoodChips() { const cur = moodIdx(); document.querySelectorAll('.moods button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 moodButtons($('#moodChips'), pickMood);
+holdRepeat($('#ktUp'), () => setKt(S.kt + 1)); holdRepeat($('#ktDn'), () => setKt(S.kt - 1));
 // la primera nota de bajo, guitarra, acordes o melodía en un track vacío pregunta el ambiente (sin frenar: se puede seguir tocando)
 const AMB = { asked: new Set(), t: 0 }, ambPop = $('#ambPop');
 ambPop.innerHTML = '<p></p><div class="moods"></div><button class="later">Later</button>';
@@ -4291,7 +4295,7 @@ moodButtons(ambPop.querySelector('.moods'), (i) => { pickMood(i); ambHide(); });
 ambPop.querySelector('.later').addEventListener('click', () => ambHide());
 function ambHide() { clearTimeout(AMB.t); if (!ambPop.hidden) ambPop.hidden = true; }
 function ambAsk() {
-  if (DJ.on || VD.on || (P.playing && P.rec)) return;
+  if (DJ.on || PLG.vista || (P.playing && P.rec)) return;
   AMB.asked.add(S.cur); setMore(false);
   ambPop.querySelector('p').innerHTML = `<b>MOOD</b> · track ${LET[S.cur]}`;
   renderMoodChips(); ambPop.hidden = false;
@@ -4323,19 +4327,16 @@ const xEl = (id) => $('#' + id);
 function xBlocks() { return XP.what === 'song' && S.song.length ? S.song.map(b => ({ p: b.p, n: b.n })) : [{ p: S.cur, n: XP.loops }]; }
 function xDur(blocks) { let d = 0; for (const b of blocks) for (let r = 0; r < b.n; r++) for (let st = 0; st < lenOf(b.p); st++) d += stepDur(st); return d; }
 const safeName = () => (S.name || 'My song').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'My song';
-function openExport(forVid) {
+function openExport() {
   if (P.loading) return;
-  if (VD.run) vidPause();
   xEl('xName').value = S.name;
-  XP.what = forVid === true && VD.url ? 'vidv' : S.song.length && S.songOn ? 'song' : S.song.length && XP.what !== 'vidv' ? XP.what : 'pat';
+  XP.what = S.song.length && S.songOn ? 'song' : S.song.length ? XP.what : 'pat';
   xRender(); clearOut(); openModal('#export');
 }
 function xRender() {
   const hasSong = S.song.length > 0;
   xEl('xWhat').querySelector('[data-v="song"]').disabled = !hasSong;
   if (!hasSong && XP.what === 'song') XP.what = 'pat';
-  const vv = xEl('xWhat').querySelector('[data-v="vidv"]'); vv.hidden = !VD.url; if (!VD.url && XP.what === 'vidv') XP.what = hasSong ? 'song' : 'pat';
-  xEl('xVidT').textContent = VD.url ? ' ' + fmtT(VD.dur) : '';
   xEl('xSongT').textContent = hasSong ? ' ' + fmtT(xDur(S.song)) : '';
   xEl('xPatL').textContent = LET[S.cur];
   xEl('xWhat').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === XP.what));
@@ -4346,7 +4347,6 @@ function xRender() {
   document.querySelectorAll('#export .xfo').forEach(b => { b.disabled = XP.busy; });
   const vb = document.querySelector('#export .xfo[data-f="vid"]');
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { vb.disabled = true; vb.querySelector('small').textContent = 'No disponible en este navegador'; }
-  else if (XP.what === 'vidv') vb.disabled = true; // para el video se baja solo el audio
 }
 function clearOut() { if (XP.url) { URL.revokeObjectURL(XP.url); XP.url = null; } xEl('xOut').hidden = true; xEl('xOut').innerHTML = ''; xEl('xProg').hidden = true; }
 function xProgress(k, msg) { xEl('xProg').hidden = false; xEl('xProg').querySelector('i').style.width = Math.round(clamp(k, 0, 1) * 100) + '%'; xEl('xProg').querySelector('p').textContent = msg; }
@@ -5959,31 +5959,29 @@ async function doExport(f) {
   keepTitle();
   if (P.playing) stop();
   XP.busy = true; XP.cancel = false; clearOut(); xRender();
-  const vv = XP.what === 'vidv' && !!VD.url && f !== 'vid'; // audio del largo del video, con la música donde empieza en el video
-  const blocks = vv ? vidBlocks() : xBlocks();
+  const blocks = xBlocks();
   if (f === 'vid' && xDur(blocks) > 240) toast('Video de más de 4 min: tarda lo mismo que la canción', 3000);
   try {
     xProgress(.08, 'Mezclando…');
     const R = await renderOffline(blocks);
-    if (vv) R.buf = fitToVideo(R.buf);
     let blob, ext;
     if (f === 'wav') { xProgress(.8, 'WAV…'); await new Promise(r => setTimeout(r, 0)); blob = toWav(R.buf); ext = 'wav'; }
     else if (f === 'mp3') { xProgress(.6, 'MP3…'); blob = await toMp3(R.buf); ext = 'mp3'; }
     else { blob = await makeVideo(R); ext = /mp4/.test(blob.type) ? 'mp4' : 'webm'; }
     if (XP.cancel) return;
-    showOut(blob, `${safeName()}${vv ? ' (video)' : ''}.${ext}`, f, vv);
+    showOut(blob, `${safeName()}.${ext}`, f);
   } catch (e) {
     xEl('xProg').hidden = true;
     toast(e && e.message === 'lame' ? 'No se pudo cargar el conversor a MP3. Probá WAV o revisá la conexión.' : 'No se pudo armar el archivo en este navegador. Probá otro formato.', 3600);
   } finally { XP.busy = false; xRender(); }
 }
-function showOut(blob, name, f, vv) {
+function showOut(blob, name, f) {
   xEl('xProg').hidden = true;
   const url = XP.url = URL.createObjectURL(blob), out = xEl('xOut'), mb = (blob.size / 1048576).toFixed(1);
   out.innerHTML = (f === 'vid' ? `<video controls playsinline src="${url}"></video>` : `<audio controls src="${url}"></audio>`)
     + `<div class="row"><a class="btn pri" id="xDl" href="${url}">⤓ Download</a><button class="btn" id="xShare" hidden>Share</button></div><p class="hint" style="margin:0"></p>`;
   const a = out.querySelector('#xDl'); a.download = name; a.addEventListener('click', () => medalla('made'));
-  out.querySelector('.hint').textContent = `${name} · ${mb} MB` + (f === 'vid' ? ' · iPhone: Share > Guardar video' : '') + (vv ? ` · ${fmtT(VD.dur)}, igual que el video: ponelo debajo, desde el principio` : '');
+  out.querySelector('.hint').textContent = `${name} · ${mb} MB` + (f === 'vid' ? ' · iPhone: Share > Guardar video' : '');
   const file = new File([blob], name, { type: blob.type });
   const sh = out.querySelector('#xShare');
   if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.hidden = false; sh.addEventListener('click', () => navigator.share({ files: [file], title: S.name }).then(() => medalla('shared')).catch(() => {})); }
@@ -6050,7 +6048,7 @@ function soloToggle(t) {
 const bpmEl = $('#bpm');
 function setBpm(v, quiet) {
   v = Math.round(clamp(v, 40, 240)); if (v === S.bpm && !quiet) return;
-  S.bpm = v; bpmEl.textContent = v; if (!quiet) save(); vidDirty(); warmStretch();
+  S.bpm = v; bpmEl.textContent = v; if (!quiet) save(); warmStretch();
   if (AU.dly) AU.dly.delayTime.setTargetAtTime(Math.min(1.9, 60 / v * .75), AU.ctx.currentTime, .08);
   applyPfx();
 }
@@ -6441,6 +6439,7 @@ function patLines(p, refs) {
   try {
     const L = [`AMBIENTE: ${moodName(S.scale)}`, `ESTILOS: ${TR.map((x, t) => `${x.id}=${stylesOf(t).map(i => tok(styleName(t, i))).join('+')}`).join(' ')}`];
     if (S.ps[p].nm) L.unshift(`SECCION: ${S.ps[p].nm}`);
+    if (S.ps[p].kt) L.push(`TRANSPONER: ${S.ps[p].kt > 0 ? '+' : ''}${S.ps[p].kt}`);
     const mx = mixedFor(p); if (mx.length) L.push(`MEZCLA: ${mx.map(i => LET[i]).join(' ')}`);
     if (refs) { const g = TR.map((x, t) => { const sm = S.smp[t]; return sm && refs.has(sm.id) ? `${x.id}=${grabTok(refs.get(sm.id), sm)}` : ''; }).filter(Boolean); if (g.length) L.push(`GRABACION: ${g.join(' ')}`); }
     return L;
@@ -6527,6 +6526,7 @@ function parseText(txt) {
       if (k === 'SECCION' || k === 'PARTE') q.nm = partName(v);
       else if (k === 'ESTILOS' || k === 'ESTILO' || k === 'SONIDO') pairs(v, stInto(q));
       else if (k === 'AMBIENTE' || k === 'ESCALA') q.sc = scaleOf(v);
+      else if (k === 'TRANSPONER' || k === 'KEY') q.kt = clamp(Math.round(parseFloat(v)) || 0, -6, 6);
       else if (k === 'MEZCLA' || k === 'MIX') { q.mix = 0; v.toUpperCase().split(/[\s,]+/).forEach(x => { const i = LET.indexOf(x); if (i >= 0) q.mix |= 1 << i; }); }
       else if (k === 'GRABACION') pairs(v, (t, x) => { const f = x.toLowerCase().split('+'), lm = f.find(y => /^l\d+(\.\d+)?$/.test(y)), im = f.find(y => /^i\d+(\.\d+)?$/.test(y)), tm = f.find(y => /^t-?\d+$/.test(y)); q.gr[t] = { ref: f[0], ...grabFx(f), len: lm ? +lm.slice(1) / 100 : 1, a: im ? +im.slice(1) / 100 : 0, pit: tm ? +tm.slice(1) : 0 }; });
       continue;
@@ -6552,7 +6552,7 @@ function parseText(txt) {
       if (g && REF[g.ref]) { const { ref, ...fx } = g; return Object.assign({ id: REF[g.ref] }, fx); }
       return LEG[t] ? Object.assign({ id: LEG[t], rev: false, echo: false, robot: false, len: 1 }, vfx[t] || {}) : null; // .txt viejo: la misma grabación en todos los tracks
     });
-    return { st: (q ? q.st : H0.st).slice(), lay: (q ? q.lay : H0.lay).slice(), sc: q && q.sc != null ? q.sc : H0.sc != null ? H0.sc : 2, mix: (q && q.mix != null ? q.mix : H0.mix) & ~(1 << i), smp, nm: q && q.nm ? q.nm : undefined, c2: !!(q && q.c2) };
+    return { st: (q ? q.st : H0.st).slice(), lay: (q ? q.lay : H0.lay).slice(), sc: q && q.sc != null ? q.sc : H0.sc != null ? H0.sc : 2, mix: (q && q.mix != null ? q.mix : H0.mix) & ~(1 << i), smp, nm: q && q.nm ? q.nm : undefined, c2: !!(q && q.c2), kt: q && q.kt ? q.kt : 0 };
   });
   return found ? normalize(o) : null;
 }
@@ -6578,7 +6578,8 @@ function encodeLink() {
   // versión 9: además lleva qué instrumentos de plugins usa cada track (quien lo abre los instala solo si son de la lista de PAMPAD)
   syncPK(S); const PKR = /^[a-z0-9-]{1,40}\/[a-z0-9-]{1,40}$/;
   const pkt = S.ps.map((q, p) => (q.pk || []).map((x, t) => { if (!x) return ''; const sk = PKR.test(x.s || '') ? x.s : '', l = (x.l || []).filter(k => PKR.test(k)); return sk || l.length ? `${p}${t}:${sk}:${l.join(',')}` : ''; }).filter(Boolean).join('~')).filter(Boolean).join('~');
-  if (m2 || pkt) return `${location.origin}${location.pathname}#b=${pkt ? 9 : 8}.${S.bpm}.${S.swing}.${S.key}.${S.scale}.${st}.${ly}.${tu}.${lv}.${S.chain ? 1 : 0}.${S.ps.map(q => q.mix.toString(16).padStart(2, '0')).join('')}.${S.cur}.${encodeData()}.${pst}.${fxt}.${sg}.${fl}.${nms || '-'}.${m2.toString(16).padStart(2, '0')}.${pkt ? pkt + '.' : ''}${encodeURIComponent(S.name)}`;
+  const kts = S.ps.some(q => q.kt) ? 'k' + S.ps.map(q => B64[clamp((q.kt || 0) + 12, 0, 24)]).join('') : ''; // tono de cada track
+  if (m2 || pkt || kts) return `${location.origin}${location.pathname}#b=${pkt ? 9 : 8}.${S.bpm}.${S.swing}.${S.key}.${S.scale}.${st}.${ly}.${tu}.${lv}.${S.chain ? 1 : 0}.${S.ps.map(q => q.mix.toString(16).padStart(2, '0')).join('')}.${S.cur}.${encodeData()}.${pst}.${fxt}.${sg}.${fl}.${nms || '-'}.${m2.toString(16).padStart(2, '0')}${kts}.${pkt ? pkt + '.' : ''}${encodeURIComponent(S.name)}`;
   return `${location.origin}${location.pathname}#b=${nms ? 7 : 6}.${S.bpm}.${S.swing}.${S.key}.${S.scale}.${st}.${ly}.${tu}.${lv}.${S.chain ? 1 : 0}.${S.ps.map(q => q.mix.toString(16).padStart(2, '0')).join('')}.${S.cur}.${encodeData()}.${pst}.${fxt}.${sg}.${fl}.${nms ? nms + '.' : ''}${encodeURIComponent(S.name)}`;
 }
 function decodeLink(str) {
@@ -6603,6 +6604,8 @@ function decodeLink(str) {
     } else o.ps = o.ps.map(() => clone(o.ps[0]));
     o.ps.forEach((q, p) => { q.mix = mixStr.length === 16 ? parseInt(mixStr.substr(p * 2, 2), 16) || 0 : (parseInt(mixStr, 16) || 0) & ~(1 << p); });
     if (m2) o.ps.forEach((q, p) => { if ((m2 >> p) & 1) q.c2 = true; });
+    const km = parts[0] >= '8' ? /^[0-9a-f]{2}k(.{8})/.exec(parts[18] || '') : null; // tono de cada track
+    if (km) o.ps.forEach((q, p) => { const v = B64.indexOf(km[1][p]) - 12; if (v && v > -13) q.kt = clamp(v, -6, 6); });
     if (parts[0] === '9' && parts[19]) for (const it of parts[19].split('~').slice(0, NP * NT)) { // instrumentos de plugins: "track y pista:principal:capas"
       const m = /^([0-7])([0-7]):([a-z0-9-]{1,40}\/[a-z0-9-]{1,40})?:((?:[a-z0-9-]{1,40}\/[a-z0-9-]{1,40},?){0,12})$/.exec(it); if (!m) continue;
       const q = o.ps[+m[1]]; if (!q.pk) q.pk = Array(NT).fill(null);
@@ -6835,7 +6838,7 @@ PRESETS.forEach(pr => {
 
 function syncDrawer() {
   $('#name').value = S.name;
-  $('#sw').value = S.swing; $('#swO').textContent = S.swing + '%';
+  $('#sw').value = S.swing; $('#swO').textContent = S.swing + '%'; swSync();
   $('#vol').value = Math.round(S.vol * 100); $('#volO').textContent = Math.round(S.vol * 100) + '%';
   $('#chain').checked = S.chain;
   $('#hum').value = Math.round(S.hum * 100); $('#humO').textContent = Math.round(S.hum * 100) + '%';
@@ -6908,7 +6911,18 @@ function copyLink() { const w = linkAviso(); copyText(encodeLink(), w ? 'Link co
 $('#link').addEventListener('click', copyLink);
 $('#backup').addEventListener('click', () => { backupAll().catch(() => toast('No pude armar el respaldo')); });
 $('#share').addEventListener('click', shareBeat);
-$('#sw').addEventListener('input', (e) => { S.swing = +e.target.value; $('#swO').textContent = S.swing + '%'; save(); });
+$('#sw').addEventListener('input', (e) => { S.swing = +e.target.value; $('#swO').textContent = S.swing + '%'; swSync(); save(); });
+// swing en la cabecera: un toque pasa por 0, 25, 50 y 75; arrastrar arriba o abajo (o la rueda) lo ajusta de a 1
+function swSync() { const b = $('#swBtn'); if (!b) return; $('#swV').textContent = S.swing; b.classList.toggle('z', !S.swing); b.setAttribute('aria-valuenow', S.swing); }
+function setSwing(v) { v = Math.round(clamp(v, 0, 100)); if (v === S.swing) return; S.swing = v; $('#sw').value = v; $('#swO').textContent = v + '%'; swSync(); save(); }
+{
+  const b = $('#swBtn'); let d = null;
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); d = { y: e.clientY, v: S.swing, mv: false, id: e.pointerId }; try { b.setPointerCapture(e.pointerId); } catch {} });
+  b.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; const dy = d.y - e.clientY; if (Math.abs(dy) > 5) d.mv = true; if (d.mv) setSwing(d.v + dy / 1.6); });
+  const fin = (e) => { if (!d) return; const tap = !d.mv; d = null; if (tap && e.type === 'pointerup') { const L = [0, 25, 50, 75], nx = L.find(x => x > S.swing); setSwing(nx == null ? 0 : nx); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 140); } };
+  b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin);
+  b.addEventListener('wheel', (e) => { e.preventDefault(); setSwing(S.swing + (e.deltaY < 0 ? 5 : -5)); }, { passive: false });
+}
 $('#vol').addEventListener('input', (e) => { S.vol = +e.target.value / 100; $('#volO').textContent = e.target.value + '%'; if (AU.out) AU.out.gain.setTargetAtTime(S.vol, AU.ctx.currentTime, .02); save(); });
 $('#chain').addEventListener('change', (e) => { setChain(e.target.checked, true); });
 $('#chainBtn').addEventListener('click', () => setChain(!S.chain));
@@ -6929,7 +6943,7 @@ function setTheme(v) {
   PREF.theme = v; store.set(LS_PREF, PREF);
   document.documentElement.dataset.theme = v;
   document.querySelector('meta[name="theme-color"]').content = v === 'night' ? '#0f1612' : '#e7ece8';
-  readColors(); drawMatrix(); syncDrawer(); VD.col = null; vidDirty();
+  readColors(); drawMatrix(); syncDrawer();
 }
 
 /* ================= toolbar & lever ================= */
@@ -7917,6 +7931,7 @@ function layoutDJ(aw, ah) {
   stage.classList.toggle('djs', DJ.on); stage.classList.toggle('djsc', DJ.on && short); stage.classList.toggle('djp', DJ.on && djEl.classList.contains('djp'));
 }
 function setView(dj) {
+  if (dj && PLG.vista) cerrarVista();
   if (dj === DJ.on) return;
   ensureAudio();
   DJ.on = dj; setMore(false); renderMoreSum();
@@ -8009,462 +8024,74 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (!(e.code in GPK)) return; const k = GPK[e.code]; if (gpKeyT[k]) { gpadUp(k, performance.now() - gpKeyT[k]); gpKeyT[k] = 0; } });
 setInterval(() => { if (!P.playing) sweepVoices(); }, 1500);
-$('#vGrid').addEventListener('click', () => { setVid(false); setView(false); });
-$('#vDj').addEventListener('click', () => { setVid(false); setView(true); });
-$('#vVid').addEventListener('click', () => setVid(true));
+$('#vGrid').addEventListener('click', () => { cerrarVista(); setView(false); });
+$('#vDj').addEventListener('click', () => { cerrarVista(); setView(true); });
 addEventListener('keyup', (e) => { if (DJ.rkey && e.code === DJ.rkey) { DJ.rkey = null; repeatOff(); } });
 
-/* ================= video: la música sobre un video =================
-   Se elige un video del equipo (no se sube a ningún lado) y se ve en sincronía con la canción.
-   Abajo, la onda del sonido del video y la de la música (con los colores de cada parte de la canción).
-   Play toca los dos juntos: manda el reloj de audio y el video se acomoda solo si se corre.
-   Si el sonido del video cambia fuerte en algunos momentos (cortes), busca si otro orden de los bloques
-   hace caer más cambios de parte justo ahí y lo sugiere. "Audio para el video" baja la mezcla con el
-   mismo largo del video y silencio hasta donde empieza la música. */
-const vidEl = $('#vid'), vidV = $('#vdV'), vidCv = $('#vdC'), vidStrip = $('#vdStrip');
-VD.el = vidV;
-function isVideoFile(f) { return !!f && (/^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|ogv|3gp)$/i.test(f.name || '')); }
-const fmtOff = (x) => { x = Math.max(0, x); const m = Math.floor(x / 60); return `${m}:${(x - m * 60).toFixed(2).padStart(5, '0').replace('.', ',')}`; };
-// bloques de música a lo largo del video (si la canción se repite, sigue hasta tapar el video)
-function vidSegs(order) {
-  const bs = barSec(), D = VD.dur || 0, out = [], L = order ? order.map(i => S.song[i]) : S.song;
-  let t = S.vid.off;
+/* ================= pantallas de plugins y reproducción desde un punto =================
+   gp.vista: un plugin puede tener su propia pantalla en el lugar de la grilla (como las bandejas).
+   Play, las teclas y el tamaño pasan por ella mientras está abierta; la grilla y las bandejas la cierran. */
+function abrirVista(v) {
+  if (PLG.vista === v) return;
+  if (PLG.vista) cerrarVista();
+  if (DJ.on) setView(false);
+  ensureAudio(); setMore(false); ambHide();
+  if (P.playing || P.loading) stop();
+  if (!v.el) { v.el = document.createElement('section'); v.el.className = 'pvista'; v.el.dataset.plugin = v.plug.id; stage.insertBefore(v.el, board.nextSibling); }
+  PLG.vista = v; v.el.hidden = false; board.hidden = true; app.classList.add('pvv');
+  $('#vGrid').classList.remove('on'); $('#vDj').classList.remove('on');
+  try { v.abrir(v.el); } catch (e) { plugErr(v.plug, e, 'vista ' + v.n); cerrarVista(); return; }
+  layout();
+}
+function cerrarVista() {
+  const v = PLG.vista; if (!v) return;
+  PLG.vista = null;
+  try { if (v.cerrar) v.cerrar(); } catch (e) { plugErr(v.plug, e, 'vista ' + v.n); }
+  if (v.el) v.el.hidden = true;
+  app.classList.remove('pvv'); board.hidden = DJ.on; songEl.classList.remove('pl');
+  $('#vGrid').classList.toggle('on', !DJ.on); $('#vDj').classList.toggle('on', DJ.on);
+  if (!DJ.on) { renderAll(true); setPH(P.playing ? P.vstep : -1); }
+  layout();
+}
+// los bloques que suenan desde el principio, con la canción repetida si está en loop (o el track que se edita, sin SONG)
+function playSegs(hasta) {
+  const bs = barSec(), out = []; let t = 0;
   if (songMode()) {
     for (let k = 0; k < 400; k++) {
-      for (let i = 0; i < L.length; i++) { const b = L[i], d = b.n * bs * kOf(b.p); out.push({ p: b.p, n: b.n, i, k, t0: t, t1: t + d }); t += d; }
-      if (!S.songLoop || t >= D) break;
+      for (let i = 0; i < S.song.length; i++) { const b = S.song[i], d = b.n * bs * kOf(b.p); out.push({ p: b.p, n: b.n, i, k, t0: t, t1: t + d }); t += d; }
+      if (!S.songLoop || t > hasta) break;
     }
-  } else { const rb = bs * kOf(S.cur), n = Math.max(1, Math.ceil((D - t) / rb)); out.push({ p: S.cur, n, i: -1, k: 0, t0: t, t1: t + n * rb }); }
+  } else { const rb = bs * kOf(S.cur), n = Math.max(1, Math.ceil(hasta / rb) + 1); out.push({ p: S.cur, n, i: -1, k: 0, t0: 0, t1: n * rb }); }
   return out;
 }
-const vidSegAt = (vt) => vidSegs().find(g => vt >= g.t0 - 1e-6 && vt < g.t1 - 1e-6) || null;
-const vidSig = () => JSON.stringify([S.song, S.songOn, S.songLoop, S.bpm, S.swing, S.vid.off, songMode() ? -1 : S.cur]);
-// arranca la música en el punto del video vt (el que se ve ahora). Si ahí todavía no empezó, espera.
-function vidMusic(vt) {
-  const segs = vidSegs(), bs = barSec(), tt = Math.max(vt, S.vid.off);
-  let j = segs.findIndex(g => tt < g.t1 - 1e-6); if (j < 0) return false;
-  let g = segs[j]; const rb = bs * kOf(g.p); // una vuelta del track (1 o 2 compases)
-  let r = Math.max(0, Math.floor((tt - g.t0) / rb + 1e-9)), x = tt - g.t0 - r * rb, st = 0, cum = 0;
+// arranca la música en el segundo "sec" del tema (en el paso que cae ahí o el siguiente), después de "espera" segundos.
+// Devuelve { ct: el momento del reloj de audio en que suena ese paso, en: el segundo del tema donde entró } o null
+function playFrom(sec, espera) {
+  sec = Math.max(0, sec);
+  const segs = playSegs(sec + 1);
+  let j = segs.findIndex(g => sec < g.t1 - 1e-6); if (j < 0) return null;
+  let g = segs[j]; const rb = barSec() * kOf(g.p);
+  let r = Math.max(0, Math.floor((sec - g.t0) / rb + 1e-9)), x = sec - g.t0 - r * rb, st = 0, cum = 0;
   while (st < lenOf(g.p) && cum < x - 1e-4) cum += stepDur(st++);
-  const at = tt + (cum - x); // momento del video en que entra ese paso
-  if (st >= lenOf(g.p)) { st = 0; if (++r >= g.n) { r = 0; g = segs[++j]; if (!g) return false; } }
+  let at = sec + (cum - x);
+  if (st >= lenOf(g.p)) { st = 0; if (++r >= g.n) { r = 0; g = segs[++j]; if (!g) return null; } }
   stop();
   P.paused = true; P.step = st;
   if (g.i >= 0) { P.si = g.i; P.sr = r; } else if (S.cur !== g.p) S.cur = g.p;
-  P.startIn = Math.max(0, at - vt); P.waited = true; play(); P.waited = false;
-  if (!P.playing) return false;
-  VD.anchor = { ct: P.t0, vt: at };
-  return true;
+  P.startIn = Math.max(0, (espera || 0) + (at - sec)); P.waited = true; play(); P.waited = false;
+  if (!P.playing) return null;
+  return { ct: P.t0, en: at };
 }
-function vidPlay() {
-  if (!VD.url) return pickVideo();
-  const c = ensureAudio(); if (!c) return;
-  const v = vidV; vidRoute();
-  if (v.ended || v.currentTime >= VD.dur - .05) v.currentTime = 0;
-  const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); // en el mismo toque: así el iPhone deja reproducirlo
-  VD.run = true; vidEl.classList.add('vd-run'); setLever('play');
-  const w = bankWhenReady(5000);
-  if (w) { // la primera vez espera las grabaciones, igual que Play
-    v.pause(); const tk = VD.tk = (VD.tk || 0) + 1; $('#playBtn').classList.add('wait'); toast('Loading…', 1500);
-    w.then(() => { $('#playBtn').classList.remove('wait'); if (tk === VD.tk && VD.run) vidGo(); });
-    return;
-  }
-  vidGo();
-}
-// (re)engancha la música con el punto del video
-function vidGo() {
-  const v = vidV; v.playbackRate = 1;
-  if (P.playing || P.loading) stop();
-  VD.anchor = null; VD.sig = vidSig(); VD.drift = 0; VD.bad = 0;
-  VD.sync = { vt: v.currentTime }; // la música entra cuando el video ya está andando (ver vidTick)
-  setLever('play');
-  if (v.paused) {
-    const pr = v.play();
-    if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; v.play().catch(() => {}); toast('El navegador no dejó arrancar el video con sonido: suena sin su audio', 2600); } });
-  }
-  vidLoop();
-}
-function vidPause() {
-  VD.tk = (VD.tk || 0) + 1; VD.run = false; VD.anchor = null;
-  vidV.pause(); vidV.playbackRate = 1; vidEl.classList.remove('vd-run'); $('#playBtn').classList.remove('wait');
-  if (P.playing || P.loading) stop(); else setLever('stop');
-  vidDirty();
-}
-function vidToggle() { ensureAudio(); VD.run ? vidPause() : vidPlay(); }
-function vidLoop() { if (!VD.raf) VD.raf = requestAnimationFrame(vidTick); }
-function vidTick() {
-  VD.raf = 0; if (!VD.on) return;
-  const v = vidV, c = AU.ctx;
-  if (VD.run) {
-    if (vidSig() !== VD.sig) { vidGo(); return; } // cambió la canción, el tempo o dónde empieza: se vuelve a enganchar
-    const lat = c ? (c.outputLatency || c.baseLatency || 0) : 0;
-    if (VD.sync) {
-      // manda el video: cuando ya avanza, la música arranca justo en ese punto (contando lo que tarda en salir el sonido)
-      if (!v.paused && !v.seeking && v.readyState >= 3 && v.currentTime > VD.sync.vt + .02) { VD.sync = null; vidMusic(v.currentTime + .06 + lat); }
-    } else if (VD.anchor && P.playing && c && !v.paused && !v.seeking) {
-      // si con el tiempo se separan más de un octavo de segundo, se vuelve a enganchar la música (el video sigue igual)
-      const d = v.currentTime - (VD.anchor.vt + (c.currentTime - lat - VD.anchor.ct));
-      VD.drift = VD.drift * .9 + d * .1;
-      VD.bad = Math.abs(VD.drift) > .12 ? VD.bad + 1 : 0;
-      if (VD.bad > 30) { vidGo(); return; }
-    }
-    if (!$('#playBtn').classList.contains('on')) setLever('play');
-  }
-  vidUI(); vidDraw();
-  if (VD.run) vidLoop();
-}
-function vidSeek(t, snap) {
-  const D = VD.dur; t = clamp(t, 0, Math.max(0, D - .02));
-  if (snap) { const W = vidStrip.clientWidth || 1, near = (VD.cuts || []).concat(S.vid.off).find(m => Math.abs(m - t) / D * W < 8); if (near != null) t = near; }
-  vidV.currentTime = t;
-  if (VD.run) vidGo(); else vidDirty();
-}
-// al moverse con la música quieta: el track de ese momento queda elegido
-function vidFollow() {
-  if (VD.run) return;
-  const g = vidSegAt(vidV.currentTime);
-  if (g && S.cur !== g.p) selectPattern(g.p);
-  vidDirty();
-}
-function vidDirty() {
-  if (VD.on && !VD.dq) VD.dq = requestAnimationFrame(() => {
-    VD.dq = 0; vidUI(); vidDraw();
-    if (!VD.run && VD.url) { vidWantWave(); const sg = vidSig() + (VD.cuts ? VD.cuts.length : '-'); if (VD.sugSig !== sg) { VD.sugSig = sg; vidSuggest(); } }
-  });
-}
-const vtxt = (id, html) => { const el = $(id); if (el && el.__h !== html) { el.__h = html; el.innerHTML = html; } };
-const ordTxt = (L) => L.map(b => `<b style="--c:var(--s${b.p})">${LET[b.p]}</b>${b.n > 1 ? '×' + b.n : ''}`).join(' · ');
-function vidUI() {
-  if (!VD.on || !VD.url) return;
-  const vt = vidV.currentTime || 0;
-  vtxt('#vdTime', `${fmtT(Math.floor(vt))} / ${fmtT(Math.floor(VD.dur))}`);
-  vtxt('#vdOff', fmtOff(S.vid.off));
-  // arriba, en la canción: por dónde va (también con la música quieta)
-  if (!P.playing) {
-    const g = vidSegAt(vt), el = g && g.i >= 0 && !g.k ? songTrk.children[g.i] : null, bar = $('#songBar');
-    songEl.classList.toggle('pl', !!(el && el.classList.contains('sgb')));
-    if (el && bar && el.classList.contains('sgb')) bar.style.transform = `translateX(${el.offsetLeft + el.offsetWidth * Math.min(1, (vt - g.t0) / (g.t1 - g.t0))}px)`;
-  }
-  const C = VD.cuts, hits = VD.hits;
-  vtxt('#vdCuts', VD.vw === 'leyendo' ? '…'
-    : VD.vw === 'nada' ? 'Este video no tiene sonido para dibujar. La sincronía funciona igual.'
-      : VD.vw === 'grande' ? 'Video muy pesado para dibujar su sonido. La sincronía funciona igual.'
-        : !C ? '' : !C.length ? ''
-          : `Cortes del video (rayas amarillas): <i>${C.length}</i>` + (hits != null ? ` · ${hits} con cambio de parte` : ''));
-  const sg = $('#vdSug'), su = VD.sug || []; sg.hidden = !su.length;
-  const few = (L) => ordTxt(L.slice(0, 9)) + (L.length > 9 ? ` · +${L.length - 9}` : '');
-  vtxt('#vdSug', su.map((x, k) => `<div class="vd-sg"><p>${x.kind === 'ord' ? `Orden: ${few(x.ord.map(i => S.song[i]))}`
-    : x.kind === 'bpm' ? `Tempo <b>${x.bpm}</b> (${S.bpm} →)`
-      : `Tempo <b>${x.bpm}</b> · ${few(x.song)}`} · <i>${x.h}</i>/${VD.nc} (${hits} →)</p><button class="mbt pri" data-k="${k}">TRY</button></div>`).join(''));
-  const vv = $('#vdVolV'), vm = $('#vdVolM');
-  if (document.activeElement !== vv) vv.value = Math.round(vidVolV() * 100);
-  if (document.activeElement !== vm) vm.value = Math.round(S.vol * 100);
-}
-function vidColors() {
-  const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
-  VD.col = { s: [...Array(NP)].map((_, i) => v('--s' + i)), line: v('--line'), ink: v('--ink'), ink2: v('--ink2'), ph: v('--phon'), acc: v('--acc-ink'), pad: v('--pad') };
-}
-// picos de un audio en n columnas (de 0 a 1)
-function wavePeaks(buf, n, dur) {
-  const out = new Float32Array(n), len = buf.length, per = (dur || buf.duration) * buf.sampleRate / n, chs = [...Array(Math.min(2, buf.numberOfChannels))].map((_, k) => buf.getChannelData(k));
-  let mx = 1e-4;
-  for (let i = 0; i < n; i++) {
-    const a = Math.floor(i * per), b = Math.min(len, Math.floor((i + 1) * per)); let p = 0;
-    for (const d of chs) for (let k = a; k < b; k += 3) { const x = Math.abs(d[k]); if (x > p) p = x; }
-    out[i] = p; if (p > mx) mx = p;
-  }
-  for (let i = 0; i < n; i++) out[i] = Math.sqrt(out[i] / mx); // raíz: se ven también las partes suaves
+// mezcla sin conexión para un plugin: el tema (o "largo" segundos, con "desde" segundos de silencio antes) en WAV, MP3 o AudioBuffer
+function blocksFor(bars) {
+  const out = []; let left = bars;
+  if (songMode()) { for (let k = 0; k < 400 && left > 0; k++) { for (const b of S.song) { if (left <= 0) break; const n = Math.min(b.n, Math.ceil(left / kOf(b.p))); out.push({ p: b.p, n }); left -= n * kOf(b.p); } if (!S.songLoop) break; } }
+  else out.push({ p: S.cur, n: Math.max(1, Math.ceil(left / kOf(S.cur))) });
   return out;
 }
-function vidDraw() {
-  if (!VD.on || !VD.url) return;
-  const W = vidStrip.clientWidth, H = vidStrip.clientHeight; if (!W || !H) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), cv = vidCv;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  if (!VD.col) vidColors();
-  const C = VD.col, D = VD.dur || 1, X = (t) => t / D * W, hh = (H - 4) / 2, yv = 2, ym = 2 + hh, pad = 5;
-  const lab = (txt, y) => { g.font = `800 8.5px ${VFONT}`; g.textBaseline = 'top'; const w = g.measureText(txt).width; g.fillStyle = C.pad; g.globalAlpha = .85; rrect(g, 4, y + 3, w + 8, 13, 4); g.fill(); g.fillStyle = C.ink2; g.globalAlpha = 1; g.fillText(txt, 8, y + 5.5); };
-  const bars = (pk, y, h, colorAt) => {
-    const n = pk.length, cy = y + h / 2, amp = h / 2 - pad;
-    for (let x = 0; x < W; x += 2) { const i = Math.min(n - 1, Math.floor(x / W * n)), a = Math.max(.6, pk[i] * amp); g.fillStyle = colorAt(x); g.fillRect(x, cy - a, 1.4, a * 2); }
-  };
-  // arriba: el sonido del video
-  g.fillStyle = C.line; g.globalAlpha = .35; g.fillRect(0, yv, W, hh - 1); g.globalAlpha = 1;
-  if (VD.vw && VD.vw.pk) { g.globalAlpha = .85; bars(VD.vw.pk, yv, hh, () => C.ink2); g.globalAlpha = 1; }
-  // abajo: la música, con el color de cada parte
-  const segs = vidSegs(), xo = X(S.vid.off), colAt = (x) => { const t = x / W * D; for (const sg of segs) if (t < sg.t1) return C.s[sg.p]; return C.ink; };
-  for (const sg of segs) { if (sg.t0 >= D) break; const x0 = X(sg.t0), x1 = Math.min(W, X(sg.t1)); g.fillStyle = C.s[sg.p]; g.globalAlpha = sg.k ? .07 : .14; g.fillRect(x0, ym, x1 - x0, hh); g.globalAlpha = .7; g.fillRect(x0, ym, 1.5, hh); }
-  g.globalAlpha = 1;
-  const fresh = VD.mw && VD.mw.sig === vidWaveSig();
-  if (VD.mw) { g.globalAlpha = fresh ? 1 : .35; bars(VD.mw.pk, ym, hh, colAt); g.globalAlpha = 1; }
-  // dónde empieza la música (se arrastra)
-  g.fillStyle = C.ph; g.fillRect(xo - 1, ym, 2, hh);
-  g.beginPath(); g.moveTo(xo - 1, ym); g.lineTo(xo + 7, ym); g.lineTo(xo - 1, ym + 8); g.closePath(); g.fill();
-  // cortes en el sonido del video
-  g.fillStyle = '#ffd84a';
-  for (const c of VD.cuts || []) { const x = X(c); g.globalAlpha = .9; g.fillRect(x - 1, yv, 2, hh); g.beginPath(); g.moveTo(x - 5, yv); g.lineTo(x + 5, yv); g.lineTo(x, yv + 6); g.closePath(); g.fill(); }
-  g.globalAlpha = 1;
-  lab('VIDEO', yv); lab(fresh || !VD.mw ? 'MUSIC' : 'MUSIC …', ym);
-  // por dónde va
-  const xp = clamp(X(vidV.currentTime || 0), 1.25, W - 1.25); g.fillStyle = C.ph; g.shadowColor = C.ph; g.shadowBlur = 6; g.fillRect(xp - 1.25, 0, 2.5, H); g.shadowBlur = 0;
-}
-// el sonido del video: se lee una vez, para dibujar su onda y encontrar los cortes
-async function vidAudioWave(f) {
-  const id = VD.url; VD.vw = 'leyendo'; VD.cuts = null; VD.sugSig = null; vidDirty();
-  if (f.size > 350 * 1048576) { VD.vw = 'grande'; vidDirty(); return; }
-  try {
-    const c = ensureAudio(), ab = await f.arrayBuffer(); if (id !== VD.url) return;
-    const b = await decodeAB(c, ab); if (id !== VD.url) return;
-    VD.vw = { pk: wavePeaks(b, 1400, VD.dur || b.duration) }; VD.cuts = findCuts(b);
-  } catch { if (id === VD.url) VD.vw = 'nada'; }
-  vidDirty();
-}
-// cortes: momentos donde el sonido del video cambia fuerte, en volumen o en color (graves, medios y agudos por separado),
-// comparando el promedio de 0,4 s antes contra 0,4 s después
-function findCuts(b) {
-  const sr = b.sampleRate, hop = Math.round(sr * .02), n = Math.floor(b.length / hop), c0 = b.getChannelData(0), c1 = b.numberOfChannels > 1 ? b.getChannelData(1) : null;
-  if (n < 60) return [];
-  const aL = 1 - Math.exp(-2 * Math.PI * 200 / sr), aH = 1 - Math.exp(-2 * Math.PI * 2500 / sr), E = [0, 1, 2, 3].map(() => new Float64Array(n + 1)), lg = (x) => Math.log10(1e-6 + x / hop);
-  let l = 0, h = 0;
-  for (let i = 0; i < n; i++) {
-    let s0 = 0, s1 = 0, s2 = 0; const o = i * hop;
-    for (let k = 0; k < hop; k++) {
-      const x = c1 ? (c0[o + k] + c1[o + k]) * .5 : c0[o + k];
-      l += aL * (x - l); h += aH * (x - h);
-      const m = h - l, a = x - h; s0 += l * l; s1 += m * m; s2 += a * a;
-    }
-    E[0][i + 1] = E[0][i] + lg(s0 + s1 + s2); E[1][i + 1] = E[1][i] + lg(s0); E[2][i + 1] = E[2][i] + lg(s1); E[3][i + 1] = E[3][i] + lg(s2);
-  }
-  const w = 20, nov = new Float32Array(n), dif = (e, i) => Math.abs((e[i + w] - e[i]) - (e[i] - e[i - w])) / w;
-  let sum = 0, sq = 0, cnt = 0;
-  for (let i = w; i < n - w; i++) { const v = Math.max(dif(E[0], i), (dif(E[1], i) + dif(E[2], i) + dif(E[3], i)) / 3); nov[i] = v; sum += v; sq += v * v; cnt++; }
-  if (!cnt) return [];
-  const mu = sum / cnt, sd = Math.sqrt(Math.max(0, sq / cnt - mu * mu)), thr = Math.max(mu + sd, .3); // .3 = unos 3 dB
-  const pk = [];
-  for (let i = w; i < n - w; i++) { if (nov[i] < thr) continue; let top = true; for (let k = Math.max(0, i - 30); k <= Math.min(n - 1, i + 30); k++) if (nov[k] > nov[i]) { top = false; break; } if (top) pk.push({ t: i * hop / sr, v: nov[i] }); }
-  return pk.sort((a, z) => z.v - a.v).slice(0, 24).map(x => +x.t.toFixed(2)).sort((a, z) => a - z);
-}
-// Sugerencias para que más cambios de parte caigan justo en los cortes del video:
-//  1. liviana: otro orden de los mismos bloques, o solo otro tempo (lo que caiga en más momentos)
-//  2. rearmar: con el tempo que mejor encaja, partes nuevas que empiezan en los momentos, repitiendo los tracks de la canción
-function vidSuggest() {
-  VD.sug = []; VD.hits = null; VD.nc = 0;
-  const cuts = (VD.cuts || []).filter(c => c > S.vid.off + .3 && c < VD.dur - .3), L = S.song, n = L.length, B = S.bpm;
-  if (!cuts.length || !songMode()) return vidDirtyUI();
-  VD.nc = cuts.length;
-  const lo = Math.max(40, Math.round(B * .8)), hi = Math.min(240, Math.round(B * 1.25)), tolOf = (bs) => clamp(bs / 8, .12, .3);
-  const hitsFor = (bd, bs) => { const tol = tolOf(bs); let h = 0, s = 0; for (const c of cuts) { let d = 1e9; for (const x of bd) { const q = Math.abs(c - x); if (q < d) d = q; } if (d <= tol) h++; s += Math.max(0, 1 - d / bs); } return { h, s: h + s * .01 }; };
-  const bounds = (o, bs) => { const bd = []; let t = S.vid.off; for (let k = 0; k < 400 && t < VD.dur; k++) { for (const i of o) { bd.push(t); t += L[i].n * bs * kOf(L[i].p); } if (!S.songLoop) break; } bd.push(t); return bd; };
-  const score = (o, bs) => hitsFor(bounds(o, bs), bs);
-  const id = [...Array(n)].map((_, i) => i), bs0 = barSec(), cur = score(id, bs0), k0 = id.map(i => L[i].p + 'x' + L[i].n).join(' ');
-  VD.hits = cur.h;
-  const light = [];
-  // 1a. otro orden, con el mismo tempo
-  let best = null;
-  const consider = (o) => {
-    const r = score(o, bs0); if (r.h <= cur.h) return;
-    const moved = o.reduce((a, x, i) => a + (x !== i), 0);
-    if (!best || r.s > best.s + 1e-9 || (Math.abs(r.s - best.s) < 1e-9 && moved < best.moved)) { if (o.map(i => L[i].p + 'x' + L[i].n).join(' ') !== k0) best = { ord: o.slice(), h: r.h, s: r.s, moved }; }
-  };
-  if (n >= 2 && n <= 7) { // todos los órdenes posibles
-    const a = id.slice(), c = Array(n).fill(0); consider(a);
-    for (let i = 0; i < n;) { if (c[i] < i) { const j = i % 2 ? c[i] : 0; [a[i], a[j]] = [a[j], a[i]]; consider(a); c[i]++; i = 0; } else { c[i] = 0; i++; } }
-  } else if (n > 7) { // muchos bloques: cambios de a dos hasta que no mejora
-    let o = id.slice(), sc = cur;
-    for (let it = 0; it < 30; it++) {
-      let bo = null, bsc = sc;
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const q = o.slice(); [q[i], q[j]] = [q[j], q[i]]; const r = score(q, bs0); if (r.s > bsc.s + 1e-9) { bsc = r; bo = q; } }
-      if (!bo) break; o = bo; sc = bsc;
-    }
-    consider(o);
-  }
-  if (best) light.push({ kind: 'ord', h: best.h, ord: best.ord });
-  // 1b. solo otro tempo, con la misma canción
-  let bt = null;
-  for (let T = lo; T <= hi; T++) { if (T === B) continue; const r = score(id, 240 / T); if (r.h > cur.h && (!bt || r.h > bt.h || (r.h === bt.h && Math.abs(T - B) < Math.abs(bt.bpm - B)))) bt = { kind: 'bpm', h: r.h, bpm: T }; }
-  if (bt) light.push(bt);
-  light.sort((a, z) => z.h - a.h || (a.kind === 'ord' ? -1 : 1));
-  // 2. rearmar
-  const re = vidRearm(cuts, lo, hi, tolOf);
-  const top = light[0];
-  VD.sug = [top, re && re.h > cur.h && (!top || re.h > top.h) ? re : null].filter(Boolean);
-  vidDirtyUI();
-}
-function vidRearm(cuts, lo, hi, tolOf) {
-  const B = S.bpm, off = S.vid.off, pats = S.song.map(b => b.p).filter((p, i, a) => i === 0 || p !== a[i - 1]);
-  if (!pats.length) return null;
-  let best = null;
-  for (let T = lo; T <= hi; T++) { // el tempo donde más momentos caen justo al empezar un compás
-    const bs = 240 / T, tol = tolOf(bs), ks = new Set(); let h = 0, err = 0;
-    for (const c of cuts) { const k = Math.round((c - off) / bs), e = Math.abs(c - off - k * bs); if (k >= 1 && e <= tol) { h++; ks.add(k); err += e; } }
-    const sc = h - Math.abs(T - B) / B * .5 - err * .05;
-    if (h && (!best || sc > best.sc)) best = { T, h, sc, ks: [...ks].sort((a, z) => a - z) };
-  }
-  if (!best) return null;
-  const bs = 240 / best.T, end = Math.max(1, Math.ceil((VD.dur - off) / bs - 1e-6)), marks = [0, ...best.ks.filter(k => k < end), end], song = [];
-  let pi = 0, prev = -1;
-  for (let j = 0; j < marks.length - 1; j++) {
-    let g = marks[j + 1] - marks[j], p = pats[pi % pats.length];
-    if (p === prev && pats.length > 1) p = pats[++pi % pats.length]; // dos partes seguidas no repiten track
-    pi++; prev = p;
-    while (g > 0) { const k = Math.min(16, g); song.push({ p, n: k }); g -= k; }
-  }
-  if (song.length > 48) return null;
-  return { kind: 'new', h: best.h, bpm: best.T, song };
-}
-function vidDirtyUI() { if (VD.on) requestAnimationFrame(() => { vidUI(); vidDraw(); }); }
-// la onda de la música: se mezcla aparte (liviano, sin conexión) cuando la canción cambia y no está sonando
-const vidWaveSig = () => vidSig() + ':' + (VD.dur || 0).toFixed(2);
-function vidWantWave() {
-  const sig = vidWaveSig();
-  if (!VD.dur || (VD.mw && VD.mw.sig === sig) || VD.mwBusy === sig) return;
-  clearTimeout(VD.mwT); VD.mwT = setTimeout(() => vidRenderWave(sig), VD.mw ? 700 : 60);
-}
-async function vidRenderWave(sig) {
-  if (!VD.on || VD.run || P.playing || sig !== vidWaveSig()) return;
-  if (XP.busy || VD.mwBusy) { clearTimeout(VD.mwT); VD.mwT = setTimeout(() => vidRenderWave(sig), 1500); return; }
-  VD.mwBusy = sig;
-  try { const R = await renderOffline(vidBlocks(), 11025); VD.mw = { sig, pk: wavePeaks(fitToVideo(R.buf), 1400) }; } catch {}
-  VD.mwBusy = null; vidDirty();
-}
-function layoutVid(aw, ah) {
-  vidEl.classList.toggle('empty', !VD.url);
-  if (!VD.url) { // el video no se guarda: después de recargar hay que elegirlo otra vez (el inicio de la música sí queda)
-    const nm = S.vid.f ? S.vid.f.replace(/:\d+$/, '') : '';
-    vtxt('#vdPick small', nm ? `↻ “${nm.replace(/[<>&]/g, '')}”` : 'Queda en este equipo, no se sube a ningún lado.');
-    return;
-  }
-  const vert = L.vert, short = !vert && ah < 440, stripH = vert ? 100 : short ? 72 : 112;
-  const mw = vert ? aw : aw - (short ? 260 : 306), mh = vert ? clamp(ah - stripH - 250, 170, ah * .55) : ah - stripH - (short ? 8 : 12);
-  let w = Math.max(80, mw), h = w / VD.ar; if (h > mh) { h = Math.max(80, mh); w = h * VD.ar; }
-  vidEl.style.setProperty('--vw', Math.floor(w) + 'px'); vidEl.style.setProperty('--vh', Math.floor(h) + 'px');
-  requestAnimationFrame(vidDraw);
-}
-function setVid(on) {
-  if (on === VD.on) return;
-  if (on && DJ.on) setView(false);
-  ensureAudio();
-  if (!on && VD.run) vidPause();
-  if (on && (P.playing || P.loading)) stop();
-  VD.on = on; setMore(false);
-  app.classList.toggle('vidv', on); vidEl.hidden = !on; board.hidden = on;
-  $('#vGrid').classList.toggle('on', !on && !DJ.on); $('#vVid').classList.toggle('on', on);
-  if (on) { if (S.song.length && !S.songOn) { S.songOn = true; save(); } SG.sel = -1; renderSong(); VD.col = null; }
-  else { songEl.classList.remove('pl'); renderAll(true); setPH(-1); }
-  layout(); vidDirty();
-  if (on && !store.get(LS_PREF + '.vid1')) { store.set(LS_PREF + '.vid1', 1); toast('Video: elegí un video y se ve en sincronía con la canción. EXPORT AUDIO baja el audio para ese video.', 4200); }
-}
-function pickVideo() { $('#vdFile').click(); }
-function vidLoad(f) {
-  if (!isVideoFile(f)) return toast('✕ Video', 1600);
-  if (VD.run) vidPause();
-  if (VD.url) URL.revokeObjectURL(VD.url);
-  const id = `${f.name}:${f.size}`;
-  if (S.vid.f !== id) { S.vid = { f: id, off: 0, m: [] }; save(); } // otro video: arranca de cero (el mismo video conserva dónde empieza la música)
-  VD.url = URL.createObjectURL(f); VD.dur = 0; VD.mw = null; VD.sug = null; VD.file = f;
-  vidV.muted = false; vidV.src = VD.url; vidV.load();
-}
-vidV.addEventListener('loadedmetadata', () => {
-  VD.dur = isFinite(vidV.duration) ? vidV.duration : 0;
-  VD.ar = vidV.videoWidth && vidV.videoHeight ? vidV.videoWidth / vidV.videoHeight : 16 / 9;
-  if (S.vid.off >= VD.dur) S.vid.off = 0;
-  try { vidV.currentTime = .001; } catch {} // el iPhone muestra el primer cuadro
-  layout(); vidDirty(); xRender();
-  if (VD.file) vidAudioWave(VD.file);
-  toast(`Video ${fmtT(VD.dur)} · ▶ con la música. Arrastrá la onda de la música para correrla.`, 3200);
-});
-vidV.addEventListener('seeked', vidDirty);
-vidV.addEventListener('ended', () => { if (VD.run) vidPause(); });
-vidV.addEventListener('waiting', () => { if (VD.run && !VD.sync) { if (P.playing || P.loading) stop(); VD.anchor = null; VD.sync = { vt: vidV.currentTime }; setLever('play'); } });
-vidV.addEventListener('error', () => { if (VD.url) toast('Este navegador no abre ese video. Probá un MP4.', 3000); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && VD.run) vidPause(); });
-// volumen del video aparte de la música: el sonido del video pasa por su propio control
-// (en iPhone el volumen de un video no se puede cambiar de otra forma)
-const vidVolV = () => (PREF.vvol == null ? 1 : PREF.vvol);
-function vidRoute() {
-  if (VD.gain === undefined) {
-    VD.gain = null;
-    try { const c = ensureAudio(), src = c.createMediaElementSource(vidV), gn = c.createGain(); src.connect(gn); gn.connect(c.destination); VD.gain = gn; } catch {}
-  }
-  const v = vidVolV();
-  if (VD.gain) { VD.gain.gain.value = v; vidV.volume = 1; } else vidV.volume = v;
-}
-$('#vdVolV').addEventListener('input', (e) => { PREF.vvol = +e.target.value / 100; store.set(LS_PREF, PREF); vidRoute(); });
-$('#vdVolM').addEventListener('input', (e) => { // es el mismo "Volumen general" del menú
-  S.vol = +e.target.value / 100; $('#vol').value = e.target.value; $('#volO').textContent = e.target.value + '%';
-  if (AU.out) AU.out.gain.setTargetAtTime(S.vol, AU.ctx.currentTime, .02); save();
-});
-$('#vdFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) vidLoad(f); });
-$('#vdPick').addEventListener('click', pickVideo);
-$('#vdNew').addEventListener('click', pickVideo);
-$('#vdBig').addEventListener('click', vidToggle);
-$('#vdPlay').addEventListener('click', vidToggle);
-$('#vdDl').addEventListener('click', () => openExport(true));
-function vidOff(t, quiet) {
-  S.vid.off = clamp(t, 0, Math.max(0, VD.dur - .1)); save(); vidDirty();
-  if (!quiet) toast(`Music start: ${fmtOff(S.vid.off)}`, 1200);
-}
-holdRepeat($('#vdOffM'), () => vidOff(S.vid.off - .05, true));
-holdRepeat($('#vdOffP'), () => vidOff(S.vid.off + .05, true));
-$('#vdOffHere').addEventListener('click', () => vidOff(vidV.currentTime));
-$('#vdSug').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-k]'), x = b && VD.sug && VD.sug[+b.dataset.k]; if (!x) return;
-  pushUndo();
-  if (x.kind === 'ord') S.song = x.ord.map(i => ({ p: S.song[i].p, n: S.song[i].n }));
-  if (x.kind === 'new') { S.song = x.song.map(y => ({ p: y.p, n: y.n })); S.songOn = true; }
-  if (x.bpm) setBpm(x.bpm);
-  SG.sel = -1; VD.sug = []; save(); renderSong();
-  toast(`${x.kind === 'bpm' ? `Tempo ${x.bpm}` : 'SONG'} ✓ · Undo`, 2000);
-});
-$('#vdFit').addEventListener('click', () => {
-  if (!songMode()) return toast('Prendé SONG y armá la canción para usar FIT TEMPO', 2200);
-  const len = VD.dur - S.vid.off; if (len < 1) return;
-  const bpm = Math.round(240 * songBars() / len);
-  if (bpm < 40 || bpm > 240) return toast(`Haría falta tempo ${bpm}: sumá o sacá vueltas a los bloques`, 2600);
-  pushUndo(); setBpm(bpm);
-  toast(`Tempo ${bpm} ✓`, 1600);
-});
-// ondas: tocar o arrastrar arriba va a ese momento; arrastrar la onda de la música la corre
-vidStrip.addEventListener('pointerdown', (e) => {
-  if (!VD.url || !VD.dur) return;
-  e.preventDefault(); try { vidStrip.setPointerCapture(e.pointerId); } catch {}
-  const r = vidStrip.getBoundingClientRect(), D = VD.dur, tAt = (x) => clamp((x - r.left) / r.width * D, 0, D);
-  const lane2 = e.clientY - r.top > r.height / 2, st = { x0: e.clientX, off0: S.vid.off, mode: lane2 ? 'tap' : 'seek', was: VD.run };
-  if (st.was) vidPause();
-  if (!lane2) vidSeek(tAt(e.clientX), true);
-  const mv = (ev) => {
-    if (st.mode === 'tap' && Math.abs(ev.clientX - st.x0) > 6) st.mode = 'off';
-    if (st.mode === 'off') vidOff(st.off0 + (ev.clientX - st.x0) / r.width * D, true);
-    else if (st.mode === 'seek') vidSeek(tAt(ev.clientX), true);
-  };
-  const up = (ev) => {
-    vidStrip.removeEventListener('pointermove', mv); vidStrip.removeEventListener('pointerup', up); vidStrip.removeEventListener('pointercancel', up);
-    if (st.mode === 'tap') vidSeek(tAt(ev.clientX), true);
-    if (st.mode === 'off') toast(`Music start: ${fmtOff(S.vid.off)}`, 1200);
-    vidFollow();
-    if (st.was) vidPlay();
-  };
-  vidStrip.addEventListener('pointermove', mv); vidStrip.addEventListener('pointerup', up); vidStrip.addEventListener('pointercancel', up);
-});
-function vidKeys(e) {
-  const c = e.code, ae = document.activeElement;
-  if (!VD.url) return false;
-  if (c === 'ArrowLeft' || c === 'ArrowRight') { e.preventDefault(); vidSeek(vidV.currentTime + (c === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? barSec() : 1)); vidFollow(); return true; }
-  if (c === 'Enter' && ae && ae.tagName === 'BUTTON') return false;
-  if (['ArrowUp', 'ArrowDown', 'Enter', 'Delete', 'Backspace', 'KeyX'].includes(c)) { e.preventDefault(); return true; } // en video no se edita la grilla escondida
-  return false;
-}
-// el audio para el video: la canción (o el track en loop) desde donde empieza hasta el final del video
-function vidBlocks() {
-  const need = Math.max(1, Math.ceil((VD.dur - S.vid.off) / barSec() - 1e-6)), out = [];
-  let left = need;
-  for (const g of vidSegs()) { if (left <= 0) break; const n = Math.min(g.n, Math.ceil(left / kOf(g.p))); out.push({ p: g.p, n }); left -= n * kOf(g.p); }
-  return out;
-}
-function fitToVideo(buf) {
-  const sr = buf.sampleRate, n = Math.max(1, Math.round(VD.dur * sr)), ch = buf.numberOfChannels;
-  const out = ensureAudio().createBuffer(ch, n, sr), sh = Math.round((S.vid.off - .05) * sr); // renderOffline deja .05 s antes del primer golpe
+function fitAudio(buf, off, dur) {
+  const sr = buf.sampleRate, n = Math.max(1, Math.round(dur * sr)), ch = buf.numberOfChannels;
+  const out = ensureAudio().createBuffer(ch, n, sr), sh = Math.round((off - .05) * sr); // renderOffline deja .05 s antes del primer golpe
   const f = Math.min(n, Math.round(.03 * sr));
   for (let k = 0; k < ch; k++) {
     const a = buf.getChannelData(k), b = out.getChannelData(k), i0 = Math.max(0, -sh), i1 = Math.min(a.length, n - sh);
@@ -8472,6 +8099,15 @@ function fitToVideo(buf) {
     for (let i = 0; i < f; i++) b[n - 1 - i] *= i / f; // sin clic al cortar
   }
   return out;
+}
+async function plugRender(op) {
+  const largo = +op.largo > 0 ? Math.min(+op.largo, 3600) : 0, off = Math.max(0, +op.desde || 0);
+  const blocks = largo ? blocksFor(Math.max(1, Math.ceil((largo - off) / barSec() - 1e-6))) : songMode() ? S.song.map(b => ({ p: b.p, n: b.n })) : [{ p: S.cur, n: 1 }];
+  const R = await renderOffline(blocks, op.sr ? clamp(+op.sr | 0, 8000, 48000) : 0);
+  const buf = largo ? fitAudio(R.buf, off, largo) : R.buf;
+  if (op.formato === 'wav') return toWav(buf);
+  if (op.formato === 'mp3') return toMp3(buf);
+  return buf;
 }
 
 /* ================= frase sobre el logo =================
@@ -8524,7 +8160,7 @@ addEventListener('keydown', (e) => {
   if (isField(document.activeElement)) { if (e.key === 'Escape') { document.activeElement.blur(); closeAll(); } return; }
   const mod = e.ctrlKey || e.metaKey, k = e.key, code = e.code;
   if (k === 'Escape' && moreOpen() && !anyOpen()) { setMore(false); return; }
-  if (k === 'Escape') { if (notesEl.classList.contains('on')) closeNotes(); else if (anyOpen()) closeAll(); else if (VD.run) vidPause(); else stop(); return; }
+  if (k === 'Escape') { if (notesEl.classList.contains('on')) closeNotes(); else if (anyOpen()) closeAll(); else if (PLG.vista && PLG.vista.teclas && PLG.vista.teclas(e) === true) { /* la pantalla del plugin lo usó */ } else stop(); return; }
   if (SH.open && !mod && styleKeys(e)) return;
   if (!mod && $('#voice').classList.contains('on') && !isField(document.activeElement)) {
     if (code === 'Space') { e.preventDefault(); VE.rec ? stopRec() : startRec(); return; }
@@ -8536,10 +8172,9 @@ addEventListener('keydown', (e) => {
   }
   if (anyOpen() && !(k === '?' || k === 'm' || k === 'M')) return;
   const dig = /^(Digit|Numpad)([1-8])$/.exec(code);
-  if (!mod && code === 'KeyB') { if (VD.on) setVid(false); else setView(!DJ.on); return; }
-  if (!mod && code === 'KeyJ') { setVid(!VD.on); return; }
+  if (!mod && code === 'KeyB') { if (PLG.vista) cerrarVista(); else setView(!DJ.on); return; }
   if (!mod && DJ.on && !dig && djKeys(e)) return;
-  if (!mod && VD.on && !dig && vidKeys(e)) return;
+  if (!mod && PLG.vista && !dig && PLG.vista.teclas) { let u = false; try { u = PLG.vista.teclas(e) === true; } catch {} if (u) return; }
   if (mod) {
     const kk = k.toLowerCase();
     if (kk === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
@@ -8614,7 +8249,7 @@ addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; drop.classL
 addEventListener('drop', (e) => {
   e.preventDefault(); dragN = 0; drop.classList.remove('on');
   const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
-  if (isVideoFile(f)) { setVid(true); vidLoad(f); return; }
+  if (PLG.soltar.some(g => { try { return g(f) === true; } catch { return false; } })) return; // un plugin lo usa (por ejemplo, un video)
   f.text().then(importText);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -9151,7 +8786,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const mark = () => fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' })
     .then(r => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length') || '' : ''), () => '');
   if (navigator.onLine) mark().then(m => { mark0 = m; });
-  const safe = () => !P.playing && !anyOpen() && !$('#rec').classList.contains('on') && !VE.rec && !VD.on;
+  const safe = () => !P.playing && !anyOpen() && !$('#rec').classList.contains('on') && !VE.rec && !PLG.vista;
   const apply = () => { if (!upd || !safe()) return; try { sessionStorage.setItem('gp.upd', '1'); } catch {} saveNow(); location.reload(); };
   const check = () => {
     if (!navigator.onLine) return; lastChk = Date.now();
