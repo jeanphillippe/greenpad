@@ -84,14 +84,19 @@ svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-wi
 .rw.mu{opacity:.3}
 #lanes{position:relative;margin-top:8px}
 .ll{height:var(--ln);padding:2px 0}.ll::before{content:"";display:block;height:100%;border-radius:7px;background:color-mix(in srgb,var(--brasa) 6%,transparent)}
-.tk{position:absolute;height:calc(var(--ln) - 4px);border-radius:7px;background:color-mix(in srgb,var(--brasa) 26%,var(--suelo));overflow:hidden;min-width:10px;touch-action:pan-x}
+.tk{position:absolute;height:calc(var(--ln) - 4px);border-radius:7px;background:color-mix(in srgb,var(--brasa) 26%,var(--suelo));overflow:hidden;box-shadow:0 0 0 1px var(--monte);touch-action:pan-x}
 .tk canvas{position:absolute;inset:0;width:100%;height:100%}
 .tk.cp{opacity:.78}.tk.mu{filter:grayscale(1);opacity:.45}.tk.sel{box-shadow:inset 0 0 0 2px var(--brasa)}
 .tk.drag{z-index:3;box-shadow:0 0 0 2px var(--sal),0 8px 20px rgba(0,0,0,.5)}
 .tk.pop{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scaleY(.2)}}
 #rl{position:absolute;height:calc(var(--ln) - 4px);border-radius:7px;background:var(--rojo);min-width:4px}
-#ph{position:absolute;left:0;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--sal);pointer-events:none;opacity:0;will-change:transform}
-#ph.on{opacity:1}
+#ph{position:absolute;left:0;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--sal);pointer-events:none;will-change:transform;z-index:4}
+/* la manija de la línea: se arrastra. Su área es más grande que lo que se ve */
+#phg{position:absolute;left:-21px;top:0;width:44px;height:38px;pointer-events:auto;touch-action:none;cursor:ew-resize}
+#phg::before{content:"";position:absolute;left:14px;top:3px;width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--sal);box-shadow:0 1px 5px rgba(0,0,0,.5)}
+#phg:focus-visible{outline:none}#phg:focus-visible::before{outline:2px solid var(--menta);outline-offset:2px}
+#ph.rec{background:var(--rojo)}#ph.rec #phg{display:none}
+#ph .tip{display:none}#heads,#lanes{cursor:pointer}.in.fit #heads,.in.fit #heads button,.in.fit #lanes{touch-action:pan-y}
 .btl{display:flex;align-items:center;gap:4px;padding:7px 8px 6px;overflow:auto hidden;scrollbar-width:none}
 .btl::-webkit-scrollbar{display:none}
 .btl .nm{height:38px;padding:0 12px;border-radius:12px;background:var(--pasto);font-weight:700;font-size:14px;white-space:nowrap;flex:none}
@@ -223,7 +228,7 @@ svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-wi
   #app.m-take .sbar{display:none}
   /* con el micrófono abierto el tema se achica: quedan a la vista la forma y las tomas */
   #app.m-take #main{padding-bottom:var(--shh,0px)}
-  #app.m-take{--rh:7px;--hh:40px}
+  #app.m-take{--rh:clamp(7px,calc((100vh - 570px)/8),30px);--hh:40px;--ln:max(15px,calc(76px/var(--nl,2)))}
   #app.m-take .cl{padding:.5px 3px .5px 0}#app.m-take .cl i{border-radius:2px;box-shadow:none}#app.m-take .labs button:not(.lm) svg{display:none}#app.m-take .btl,#app.m-take .firma,#app.m-take .cl.own i::after{display:none}
 }
 @supports (height:100dvh){:root{--rh:clamp(26px,calc((100dvh - 345px)/9.5),46px);--ph:clamp(38px,calc((100dvh - 398px)/4),76px)}}
@@ -292,7 +297,7 @@ svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-wi
         <button class="ib" data-a="fit" id="bF" aria-label="Zoom"></button>
         <button class="pill" data-a="add"><span id="bA"></span>Part</button>
       </div>
-      <div class="map"><div class="labs" id="labs"></div><div class="scr" id="scr"><div class="in" id="in"><canvas id="wave"></canvas><div id="heads"></div><div id="rows"></div><div id="lanes"></div><i id="ph"></i></div></div></div>
+      <div class="map"><div class="labs" id="labs"></div><div class="scr" id="scr"><div class="in" id="in"><canvas id="wave"></canvas><div id="heads"></div><div id="rows"></div><div id="lanes"></div><i id="ph"><b id="phg" role="slider" tabindex="0" aria-label="Current position" aria-valuemin="1"></b></i></div></div></div>
       <div class="btl" id="btl"></div>
     </section>
     <section id="loop" aria-label="Loop">
@@ -406,7 +411,7 @@ const TX = {
   micDesk: ['Habilitalo desde el candado de la barra de direcciones y volvé a abrir Mic.', 'Allow it from the lock in the address bar, then open Mic again.', 'Permita pelo cadeado da barra de endereço e abra Mic de novo.'],
   micNone: ['No se encontró un micrófono en este equipo.', 'No microphone was found on this device.', 'Nenhum microfone foi encontrado neste aparelho.'],
   micHttps: ['Para grabar, abrí ONDA desde una dirección https.', 'To record, open ONDA from an https address.', 'Para gravar, abra a ONDA em um endereço https.'],
-  takeHint: ['Tocá el botón rojo: la base arranca y se graba encima desde {0}.', 'Tap the red button: the beat starts and you record over it from {0}.', 'Toque no botão vermelho: a base começa e você grava por cima a partir de {0}.'],
+  takeHint: ['Rec graba desde la línea: {0}. Arrastrala para elegir otro lugar.', 'Rec starts at the line: {0}. Drag it to choose another spot.', 'Rec grava a partir da linha: {0}. Arraste para escolher outro lugar.'],
   takeNow: ['Tocá el botón rojo y se graba desde donde va sonando.', 'Tap the red button to record from where it is playing.', 'Toque no botão vermelho e grave a partir de onde está tocando.'],
   ready: ['Listo', 'Ready', 'Pronto'],
   loading: ['Cargando…', 'Loading…', 'Carregando…'],
@@ -1209,7 +1214,7 @@ function normalize(o) { // lo que llega de un archivo o de una versión anterior
   d.song = o.song.slice(0, 200).filter((b) => b && seen.has(b.p)).map((b) => { let id = idr(b.id) || uid(); if (sb.has(id)) id = uid(); sb.add(id); return { id, p: b.p, bars: Math.round(num(b.bars, 1, 64, 4)), end: ['auto', 'fill', 'cut', 'none'].includes(b.end) ? b.end : 'auto' }; });
   if (!d.song.length) d.song = [{ id: uid(), p: d.parts[0].id, bars: 8, end: 'auto' }];
   d.takes = (Array.isArray(o.takes) ? o.takes : []).slice(0, 80).filter((t) => t && idr(t.au) && idr(t.b)).map((t) => { const f = t.fx || {}; const a = num(t.a, 0, 600, 0);
-    return { id: idr(t.id) || uid(), au: t.au, b: t.b, o: num(t.o, -640, 20000, 0), bpm: num(t.bpm, 40, 220, d.bpm), a, z: Math.max(a + .05, num(t.z, 0, 600, 1)), g: num(t.g, 0, 2, 1), mu: !!t.mu, more: (Array.isArray(t.more) ? t.more : []).filter((x) => idr(x) && x !== t.b).slice(0, 200).concat(t.all === true ? d.song.filter((b) => b.id !== t.b && b.p === (d.song.find((q) => q.id === t.b) || {}).p).map((b) => b.id) : []), nd: Math.round(num(t.nd, -600, 600, 0)), st: Math.round(num(t.st, -12, 12, 0)), lane: Math.round(num(t.lane, 0, 3, 0)), fx: { rev: num(f.rev, 0, 1, 0), eco: num(f.eco, 0, 1, 0), rad: num(f.rad, 0, 1, 0), cor: num(f.cor, 0, 1, 0) } }; });
+    return { id: idr(t.id) || uid(), au: t.au, b: t.b, o: num(t.o, -640, 20000, 0), bpm: num(t.bpm, 40, 220, d.bpm), a, z: Math.max(a + .05, num(t.z, 0, 600, 1)), g: num(t.g, 0, 2, 1), mu: !!t.mu, more: (Array.isArray(t.more) ? t.more : []).filter((x) => idr(x) && x !== t.b).slice(0, 200).concat(t.all === true ? d.song.filter((b) => b.id !== t.b && b.p === (d.song.find((q) => q.id === t.b) || {}).p).map((b) => b.id) : []), nd: Math.round(num(t.nd, -600, 600, 0)), st: Math.round(num(t.st, -12, 12, 0)), lane: Math.round(num(t.lane, 0, 11, 0)), fx: { rev: num(f.rev, 0, 1, 0), eco: num(f.eco, 0, 1, 0), rad: num(f.rad, 0, 1, 0), cor: num(f.cor, 0, 1, 0) } }; });
   d.sel = Math.round(num(o.sel, 0, d.song.length - 1, 0)); return d;
 }
 const getLib = () => { const l = store.get(LS_LIB); return Array.isArray(l) ? l.filter((x) => x && x.id) : []; };
@@ -1486,17 +1491,24 @@ function tick() {
   }
   sweep(); if (P.segs.length > 40) P.segs.splice(0, P.segs.length - 40); P.timer = setTimeout(tick, 25);
 }
-async function play(o) {
+/* ---- la línea: el momento actual del tema ----
+   Se puede mover con el tema parado o sonando. Al parar queda donde estaba: de ahí sigue la música y ahí se graba.
+   Va agarrada a un bloque (b) y a qué distancia de su principio está (o, en pasos), así no se corre si cambia el orden */
+P.cur = { b: null, o: 0 };
+function curPos() { const i = S.song.findIndex((b) => b.id === P.cur.b); return i < 0 ? (C.start[S.sel] || 0) * BAR : C.start[i] * BAR + Math.min(P.cur.o, S.song[i].bars * BAR - 1); }
+function setCur(pos) { pos = clamp(Math.floor(pos + 1e-6), 0, Math.max(0, C.total * BAR - 1)); const i = blockAt(Math.floor(pos / BAR)); P.cur = { b: S.song[i].id, o: pos - C.start[i] * BAR }; return i; }
+async function play(o) { // pos: desde qué paso del tema (si no, desde la línea)
   o = o || {}; const c = ensureAudio(); if (!c) return; if (P.on) halt(); const me = ++P.tok; clearTimeout(P.endT); if (o.mode) P.mode = o.mode;
   P.load = true; compile(); range(); syncPlay(); const w = warmWait(5000); if (w) await w; if (me !== P.tok) return false; // tocar otra vez el botón mientras carga la cancela
   if (!(await clock(c))) { if (me === P.tok) { P.load = false; syncPlay(); toast(T('noClock'), 3500); } return false; }
-  await warmTakes(true); if (me !== P.tok) return false; P.load = false; compile(); range(); P.spots = takeSpots(); P.ids = S.song.map((b) => b.id); P.bar = o.bar != null ? clamp(o.bar, 0, P.z - 1) : P.mode === 'song' ? C.start[S.sel] || 0 : P.a; P.step = 0; P.next = c.currentTime + .09; P.q = []; P.segs = [{ t: P.next, pos: P.bar * BAR, d: spb() }]; P.jump = -1; P.on = true;
-  fxSync(); seekTakes(P.next, P.bar * BAR); wake(); syncPlay(); tick(); loop(); return true;
+  await warmTakes(true); if (me !== P.tok) return false; P.load = false; compile(); range(); P.spots = takeSpots(); P.ids = S.song.map((b) => b.id); const p0 = P.mode === 'song' ? clamp(Math.floor(o.pos != null ? o.pos : curPos()), 0, C.total * BAR - 1) : P.a * BAR; P.bar = Math.floor(p0 / BAR); P.step = p0 % BAR; P.next = c.currentTime + .09; P.q = []; P.segs = [{ t: P.next, pos: p0, d: spb() }]; P.jump = -1; P.on = true;
+  fxSync(); seekTakes(P.next, p0); wake(); syncPlay(); tick(); loop(); return true;
 }
 // el reloj del audio tiene que estar andando antes de arrancar (al abrir el micrófono, algunos teléfonos lo frenan un momento)
 async function clock(c) { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); if (c.state !== 'running') try { await Promise.race([c.resume(), wait(1500)]); } catch {} const t0 = c.currentTime; for (let i = 0; i < 60; i++) { if (c.currentTime > t0) return true; await wait(25); } return false; }
 function halt() { clearTimeout(P.timer); P.on = false; P.tok++; P.load = false; if (!AU.ctx) return; const t = AU.ctx.currentTime; cutTakes(t); for (const x of VG.live) vgFade(x, t, .03); }
-function stop(soft) {
+function stop(soft) { // soft: el tema llegó al final
+  if (P.on || soft) { if (P.mode === 'part') setCur(P.a * BAR); else if (P.mode === 'song') setCur(soft ? 0 : posAt(AU.ctx.currentTime - (AU.ctx.outputLatency || 0))); if (P.mode === 'song') markSel(); }
   if (MIC.starting) { MIC.starting = null; drawSheet(); } if (soft) { clearTimeout(P.timer); P.on = false; } else halt(); P.q = []; P.vis = null; fxSync(); wake(); syncPlay(); if (MIC.rec && MIC.rec.kind === 'take' && !MIC.rec.end) MIC.stopTake(); }
 function restart() { // cambió algo del tema mientras suena: sigue en el mismo lugar, con lo nuevo
   const old = P.on ? (P.mode === 'onda' ? null : blockAt(clamp(P.bar, 0, Math.max(0, C.total - 1)))) : null, id = old != null && P.ids ? P.ids[old] : null, k = old != null ? P.bar - C.start[old] : 0;
@@ -1819,13 +1831,13 @@ const MIC = {
   // primero arranca la música y recién ahí se graba. Mientras carga (starting), el mismo botón o el de abajo cancelan
   async take() {
     if (this.starting) return stop(); if (this.rec) return this.stopTake(); if (this.st !== 'on' || this.busy) return;
-    const own = !P.on, b = SELB().id;
-    if (own) { // arranca un compás antes de la parte, con la música que ya hay ahí
-      const me = this.starting = {}, s = C.start[S.sel] || 0; drawSheet(); syncPlay(); const ok = await play({ mode: P.mode === 'onda' ? 'song' : P.mode, bar: P.mode === 'part' ? s : Math.max(0, s - (s > 0 ? 1 : 0)) });
+    const own = !P.on;
+    if (own) { // la música arranca justo desde la línea
+      const me = this.starting = {}, at = curPos(); drawSheet(); syncPlay(); const ok = await play({ mode: P.mode === 'onda' ? 'song' : P.mode, pos: at });
       if (this.starting !== me) return; this.starting = null; if (!ok || this.st !== 'on') { if (P.on) stop(); drawSheet(); syncPlay(); return; }
     }
-    const r = this.begin('take', 360); r.b = b; r.own = own; r.seg = P.segs[P.segs.length - 1];
-    const i = blockAt(Math.floor(r.seg.pos / BAR)); r.at0 = { b: S.song[i].id, o: r.seg.pos - C.start[i] * BAR }; // agarrada a su parte: si mientras tanto cambia el orden, la toma va con ella
+    const r = this.begin('take', 360); r.own = own; r.seg = P.segs[P.segs.length - 1];
+    const i = blockAt(Math.floor(r.seg.pos / BAR)); r.b = S.song[i].id; r.at0 = { b: S.song[i].id, o: r.seg.pos - C.start[i] * BAR }; // agarrada a su parte: si mientras tanto cambia el orden, la toma va con ella
     drawSheet(); syncPlay(); loop();
   },
   wrap(t) { const r = this.rec; if (r && !r.end) { r.end = t; setTimeout(() => { if (this.rec === r) this.stopTake(); }, Math.max(0, (t - AU.ctx.currentTime + r.lat + .15) * 1000)); } }, // la parte dio la vuelta: la toma termina ahí
@@ -1860,7 +1872,7 @@ const MIC = {
     try { const g = await this.collect(r); await new Promise((q) => setTimeout(q, 20)); if (!understand(g, r)) toast(T('whisNo'), 3400); } catch (e) { console.warn('[ONDA] whisper', e); toast(T('whisNo'), 3400); } finally { this.busy = false; drawSheet(); syncPlay(); }
   },
 };
-function freeLane(tk) { const mine = takeSpots(tk), sp = takeSpots().filter((s) => s.tk !== tk); for (let l = 0; l < 4; l++) if (!sp.some((s) => s.tk.lane === l && mine.some((m) => s.s0 < m.s1 && s.s1 > m.s0))) return l; return 3; }
+function freeLane(tk) { const mine = takeSpots(tk), sp = takeSpots().filter((s) => s.tk !== tk); for (let l = 0; l < 12; l++) if (!sp.some((s) => s.tk.lane === l && mine.some((m) => s.s0 < m.s1 - 2 && s.s1 - 2 > m.s0))) return l; return 11; }
 // parte un sonido donde vuelve a arrancar, en hasta 8 pedazos: [desde, hasta] en segundos
 function slices(pcm, want) {
   const H = 320, F = Math.floor(pcm.length / H), dur = pcm.length / SR, env = new Float32Array(F); let mx = 0; for (let f = 0; f < F; f++) { let e = 0; for (let i = 0; i < H; i += 2) { const v = pcm[f * H + i] / 32768; e += v * v; } env[f] = Math.sqrt(e / (H / 2)); if (env[f] > mx) mx = env[f]; }
@@ -1907,7 +1919,7 @@ async function openFile(txt) {
   for (const [id, v] of Object.entries(o.audio || {})) if (/^[\w-]{1,60}$/.test(id) && typeof v === 'string' && audioIn(s).includes(id)) try { const u = un64(v), p = new Int16Array(u.buffer, 0, u.length >> 1); addAud(id, p); await DB.put(id, { pcm: u.buffer, t: Date.now() }); } catch (e) { console.warn('[ONDA]', e); }
   openSong(s); toast(s.name);
 }
-async function openSong(s, fresh) { if (MIC.fin || (MIC.rec && MIC.rec.kind === 'take')) await MIC.stopTake(); if (fresh) ensureAudio(); stop(); saveNow(); S = s; demo = false; $('#intro').hidden = true; H.u = []; H.r = []; P.mode = 'song'; MIC.cut = null; ED.layer = 'onda'; ED.t = 0; ED.scroll = 0; changed(true); fxSync(); warm(); loadAudio(); saveNow(); if (fresh) play({ mode: 'song', bar: 0 }); }
+async function openSong(s, fresh) { if (MIC.fin || (MIC.rec && MIC.rec.kind === 'take')) await MIC.stopTake(); if (fresh) ensureAudio(); stop(); saveNow(); S = s; P.cur = { b: null, o: 0 }; demo = false; $('#intro').hidden = true; H.u = []; H.r = []; P.mode = 'song'; MIC.cut = null; ED.layer = 'onda'; ED.t = 0; ED.scroll = 0; changed(true); fxSync(); warm(); loadAudio(); saveNow(); if (fresh) play({ mode: 'song', bar: 0 }); }
 const readFile = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => { const f = i.files[0]; if (f) f.text().then(openFile); }; i.click(); };
 
 /* ---- PAMPAD guarda en este mismo equipo: se leen sus beats sin tocarlos ---- */
@@ -1955,25 +1967,34 @@ function drawHead() { $('#stN').textContent = S.style || 'Groove'; $('#stB').tex
 function ticks(t, r) { let s = ''; const c = COL[t]; for (let i = 0; i < LOOP; i++) { const v = r[i]; if (!v) continue; if (TR[t].mel) s += `<rect x="${i * 4 + .5}" y="${84 - v * 9}" width="3.2" height="16" rx="1"/>`; else s += `<rect x="${i * 4 + .5}" y="${v === 2 ? 42 : 24}" width="${v > 2 ? 3.6 : 2.2}" height="${v === 2 ? 34 : 52}" rx="1"/>`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 100" preserveAspectRatio="none" fill="${c}">${s}</svg>`)}")`; }
 const energy = (p) => p.on.reduce((a, x, t) => a + (x && has(p.own[t] || S.loop[t]) ? [1.3, 1.3, .8, .7, 1.2, 1, 1, 1.1][t] : 0), 0) / 8.4 * (KINDS[p.k] ? KINDS[p.k].v : 1);
 function drawSong() {
+  app.style.setProperty('--nl', laneN()); $('#in').classList.toggle('fit', ED.fit);
   const W = scr.clientWidth || 300, tot = C.total || 1; ED.pxb = ED.fit ? Math.max(2.2, W / tot) : Math.max(W / tot, WIDE.matches ? 26 : 15); const px = ED.pxb, fw = tot * px; box.style.width = fw + 'px';
   $('#labs').innerHTML = TR.map((x, t) => `<button class="${S.inst[t].mu ? 'mu' : ''}" style="--c:${COL[t]}" data-a="lab" data-t="${t}" aria-label="${x.n}: edit">${ico(['bd', 'sn', 'hh', 'pc', 'bs', 'gt', 'ch', 'ld'][t])}</button>`).join('') + '<span class="gap"></span>' + Array.from({ length: laneN() }, (_, i) => `<button class="lm" data-a="${i ? 'mic' : 'mic'}" aria-label="Record">${i ? '' : ico('mic')}</button>`).join('');
   const w = (b) => `width:${(b.bars * px).toFixed(2)}px`, cnt = {}; $('#heads').innerHTML = S.song.map((b, i) => { const p = partOf(b); cnt[p.id] = (cnt[p.id] || 0) + 1; const wd = b.bars * px; return `<button class="hd${i === S.sel ? ' sel' : ''}" style="${w(b)}" data-a="sel" data-i="${i}" aria-label="${esc(p.n)}, ${b.bars} bars">${wd > 17 ? esc(wd < p.n.length * 6.6 + 9 ? p.n.slice(0, Math.max(1, Math.floor((wd - 8) / 7))) : p.n) : ''}${wd > 82 ? `<i>${b.bars}</i>` : ''}</button>`; }).join('');
   $('#rows').innerHTML = TR.map((x, t) => { const m = {}; return `<div class="rw${S.inst[t].mu ? ' mu' : ''}" style="--c:${COL[t]}">` + S.song.map((b, i) => { const p = partOf(b), on = p.on[t], own = !!p.own[t], r = p.own[t] || S.loop[t]; const bg = on ? (m[p.id] || (m[p.id] = ticks(t, r))) : ''; return `<button class="cl${on ? ' on' : ''}${own && on ? ' own' : ''}${i === S.sel ? ' sel' : ''}" style="${w(b)}" data-a="cell" data-t="${t}" data-i="${i}" aria-pressed="${on}" aria-label="${x.n}, ${esc(p.n)}"><i${on ? ` style='background-image:${bg};background-size:${(px * 2).toFixed(2)}px 100%'` : ''}></i></button>`; }).join('') + '</div>'; }).join('');
-  drawWave(fw); drawLanes(); drawTools(); $('#tAll').textContent = mmss(tot * barSec());
+  drawWave(fw); drawLanes(); drawTools(); drawCur(); $('#tAll').textContent = mmss(tot * barSec());
 }
-const laneN = () => clamp(S.takes.reduce((a, t) => Math.max(a, t.lane + 2), 2), 2, 4);
+const laneN = () => clamp(S.takes.reduce((a, t) => Math.max(a, t.lane + 2), 2), 2, 12);
 function fitCanvas(cv, w, h) { const d = Math.min(devicePixelRatio || 1, 2, 8000 / Math.max(1, w)); cv.width = Math.max(1, Math.round(w * d)); cv.height = Math.max(1, Math.round(h * d)); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return g; }
 // la forma del tema: una sola onda, más alta donde suena más
 function drawWave(fw) {
-  const cv = $('#wave'), h = parseFloat(getComputedStyle(app).getPropertyValue('--hh')) || 46, g = fitCanvas(cv, fw, h); cv.style.width = fw + 'px'; const E = S.song.map((b) => energy(partOf(b))), px = ED.pxb, base = h - 1, top = h - 18, at = (x) => { const bar = x / px, i = blockAt(Math.min(C.total - 1, Math.floor(bar))), a = C.start[i], z = a + S.song[i].bars, k = Math.min(1.2, S.song[i].bars / 3), l = bar - a, r = z - bar; let e = E[i]; if (l < k && i) e = E[i - 1] + (E[i] - E[i - 1]) * (.5 + l / k / 2); else if (r < k && E[i + 1] != null) e = E[i + 1] + (E[i] - E[i + 1]) * (.5 + r / k / 2); return e; };
+  const cv = $('#wave'), h = cv.offsetHeight || 44, g = fitCanvas(cv, fw, h); cv.style.width = fw + 'px'; const E = S.song.map((b) => energy(partOf(b))), px = ED.pxb, base = h - 1, top = h - 18, at = (x) => { const bar = x / px, i = blockAt(Math.min(C.total - 1, Math.floor(bar))), a = C.start[i], z = a + S.song[i].bars, k = Math.min(1.2, S.song[i].bars / 3), l = bar - a, r = z - bar; let e = E[i]; if (l < k && i) e = E[i - 1] + (E[i] - E[i - 1]) * (.5 + l / k / 2); else if (r < k && E[i + 1] != null) e = E[i + 1] + (E[i] - E[i + 1]) * (.5 + r / k / 2); return e; };
   const len = clamp(px * 2, 9, 30); g.beginPath(); g.moveTo(0, base); for (let x = 0; x <= fw; x += 1.5) { const e = at(x), y = base - (h - top) * (.12 + .82 * e) * (.62 + .38 * Math.sin(x / len * Math.PI * 2 - 1.5)); g.lineTo(x, y); } g.lineTo(fw, base); g.closePath(); const gr = g.createLinearGradient(0, top, 0, base); gr.addColorStop(0, 'rgba(91,227,160,.55)'); gr.addColorStop(1, 'rgba(91,227,160,.08)'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#5be3a0'; g.lineWidth = 1.6; g.stroke();
 }
 function drawPeaks(cv, au, a, z, w, h, color) { const e = AUD.get(au), g = fitCanvas(cv, w, h); if (!e) return; const n = e.pk.length, m = h / 2; g.fillStyle = color; for (let x = 0; x < w; x += 2) { const i0 = Math.floor((a + (z - a) * x / w) * 50), i1 = Math.max(i0 + 1, Math.floor((a + (z - a) * (x + 2) / w) * 50)); let p = 0; for (let i = i0; i < i1 && i < n; i++) p = Math.max(p, e.pk[i] || 0); const y = Math.max(.6, p / 255 * (m - 2)); g.fillRect(x, m - y, 1.4, y * 2); } }
+const laneH = () => { const e = $('.ll'); return (e && e.offsetHeight) || 34; }; // lo que mide de verdad un renglón de tomas
 function drawLanes() {
-  const L = $('#lanes'), n = laneN(), ln = parseFloat(getComputedStyle(app).getPropertyValue('--ln')) || 34, u = ED.pxb / BAR; L.innerHTML = '<div class="ll"></div>'.repeat(n);
-  for (const sp of takeSpots()) { const e = document.createElement('div'), w = Math.max(10, (sp.s1 - sp.s0) * u); e.className = `tk${sp.main ? '' : ' cp'}${sp.tk.mu ? ' mu' : ''}${ED.sheet === 'take' && ED.arg === sp.tk.id ? ' sel' : ''}`; e.dataset.id = sp.tk.id; e.dataset.b = S.song[sp.bi].id; e.style.cssText = `left:${sp.s0 * u}px;width:${w}px;top:${sp.tk.lane * ln + 2}px`; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Take'); e.innerHTML = '<canvas></canvas>'; L.appendChild(e); drawPeaks(e.firstChild, sp.tk.au, sp.tk.a, sp.tk.z, w, ln - 4, '#ff8a5c'); }
+  const L = $('#lanes'), n = laneN(), u = ED.pxb / BAR; L.innerHTML = '<div class="ll"></div>'.repeat(n); const ln = laneH();
+  for (const sp of takeSpots()) { const e = document.createElement('div'), w = Math.max(5, (sp.s1 - sp.s0) * u - 1); e.className = `tk${sp.main ? '' : ' cp'}${sp.tk.mu ? ' mu' : ''}${ED.sheet === 'take' && ED.arg === sp.tk.id ? ' sel' : ''}`; e.dataset.id = sp.tk.id; e.dataset.b = S.song[sp.bi].id; e.style.cssText = `left:${sp.s0 * u}px;width:${w}px;top:${sp.tk.lane * ln + 2}px`; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Take'); e.innerHTML = '<canvas></canvas>'; L.appendChild(e); drawPeaks(e.firstChild, sp.tk.au, sp.tk.a, sp.tk.z, w, ln - 4, '#ff8a5c'); }
 }
 function popTake(id) { requestAnimationFrame(() => $$(`.tk[data-id="${id}"]`).forEach((e) => { e.classList.add('pop'); if (!ED.fit) e.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); })); }
+// la línea cuando el tema está parado (sonando la mueve frame)
+function putLine(pos) { $('#ph').style.transform = `translateX(${pos / BAR * ED.pxb}px)`; $('#tNow').textContent = mmss(pos * spb()); }
+function drawCur() { if (!P.on || P.mode === 'onda') putLine(curPos()); const g = $('#phg'); g.setAttribute('aria-valuemax', C.total); g.setAttribute('aria-valuenow', Math.floor(curPos() / BAR) + 1); g.setAttribute('aria-valuetext', curName()); }
+const curName = () => { const p = curPos(), i = blockAt(Math.floor(p / BAR)); return `${mmss(p * spb())} (${blockNames()[i][1]})`; };
+// la parte donde está la línea pasa a ser la elegida, sin volver a dibujar todo
+function markSel() { const i = blockAt(Math.floor(curPos() / BAR)); if (i !== S.sel) { S.sel = i; $$('#heads .hd').forEach((e, k) => e.classList.toggle('sel', k === i)); $$('#rows .cl').forEach((e) => e.classList.toggle('sel', +e.dataset.i === i)); drawTools(); save(); } drawCur(); if (ED.sheet === 'mic' && !MIC.rec) { const h = $('#mhint'); if (h && !P.on) h.textContent = T('takeHint', curName()); } }
+function moveCur(pos) { setCur(pos); markSel(); if (P.on && P.mode === 'song') play({ mode: 'song' }); }
 function drawTools() {
   const b = SELB(), p = partOf(b), i = LENS.indexOf(b.bars);
   $('#btl').innerHTML = `<button class="nm" data-a="part">${esc(p.n)}</button><span class="bars"><button class="ib" data-a="bars" data-d="-1" aria-label="Shorter"${b.bars <= 1 ? ' disabled' : ''}>${ico('minus')}</button><b>${b.bars} bar${b.bars > 1 ? 's' : ''}</b><button class="ib" data-a="bars" data-d="1" aria-label="Longer"${b.bars >= 32 ? ' disabled' : ''}>${ico('plus')}</button></span><button class="ib" data-a="from" aria-label="Play from here">${ico('play')}</button><button class="ib" data-a="dup" aria-label="Copy">${ico('copy')}</button><button class="ib" data-a="mv" data-d="-1" aria-label="Move left"${S.sel ? '' : ' disabled'}>${ico('left')}</button><button class="ib" data-a="mv" data-d="1" aria-label="Move right"${S.sel < S.song.length - 1 ? '' : ' disabled'}>${ico('right')}</button><button class="ib" data-a="delb" aria-label="Delete part"${S.song.length > 1 ? '' : ' disabled'}>${ico('trash')}</button>`;
@@ -2094,7 +2115,7 @@ const SHEETS = {
     if (M.tool === 'whis') h += `<button class="hold${r ? ' on' : ''}" id="hold" aria-label="Hold and hum"${on && !M.busy ? '' : ' disabled'}><canvas id="lv"></canvas>${ico('boca')}</button><p>${on ? esc(T('whisHint')) : esc(T('micAsk'))}</p><div class="chips" style="flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none">${[['auto', 'Auto'], ['kit', 'Drums'], [4, 'Bass'], [5, 'Guitar'], [6, 'Chords'], [7, 'Melody'], [3, 'Perc']].map(([k, n]) => chip(String(M.dest == null ? 'auto' : M.dest) === String(k), 'dest', `data-n="${k}"`, n, 'hu')).join('')}</div>`;
     else {
       h += `<div class="mc"><div class="lvl${r ? ' rec' : ''}"><canvas id="lv"></canvas><span id="lt">${M.busy ? '…' : wt ? T('loading') : r ? '0:00' : on ? T('ready') : ''}</span></div><div class="rcol"><button class="recb${r ? ' on' : ''}${wt ? ' wait' : ''}" data-a="${M.tool}" aria-label="${r ? 'Stop' : wt ? 'Cancel' : 'Record'}"${on && !M.busy ? '' : ' disabled'}></button><span>${r ? 'Stop' : wt ? 'Cancel' : 'Rec'}</span></div></div>`;
-      if (M.tool === 'take') h += lt && on && !M.busy ? `<div class="rw2" style="margin-top:10px"><button class="ch hu on" data-a="tplay" data-id="${lt.id}" style="display:inline-flex;align-items:center;gap:6px">${ico('play')}Listen</button><button class="ch" data-a="tredo" style="display:inline-flex;align-items:center;gap:6px">${ico('mic')}Redo</button><button class="ch" data-a="tedit" style="display:inline-flex;align-items:center;gap:6px">${ico('copy')}Copy or move</button></div>` : `<p>${esc(!on ? T('micAsk') : r ? T('takeOn') : wt ? T('takeWait') : P.on ? T('takeNow') : T('takeHint', partOf(SELB()).n))}</p>`;
+      if (M.tool === 'take') h += lt && on && !M.busy ? `<div class="rw2" style="margin-top:10px"><button class="ch hu on" data-a="tplay" data-id="${lt.id}" style="display:inline-flex;align-items:center;gap:6px">${ico('play')}Listen</button><button class="ch" data-a="tedit" style="display:inline-flex;align-items:center;gap:6px">${ico('copy')}Copy or move</button><button class="ch" data-a="tdrop" aria-label="Delete this take" style="padding:0 11px">${ico('trash')}</button></div><p id="mhint">${esc(P.on ? T('takeNow') : T('takeHint', curName()))}</p>` : `<p id="mhint">${esc(!on ? T('micAsk') : r ? T('takeOn') : wt ? T('takeWait') : P.on ? T('takeNow') : T('takeHint', curName()))}</p>`;
       else h += M.cut ? `<div class="rw2" style="margin:10px 0">${M.cut.sl.map((_, i) => `<button class="ch" data-a="hearc" data-i="${i}">${i + 1}</button>`).join('')}</div><p>${esc(T('chopTo'))}</p><div class="ins" style="display:grid;padding:0">${TR.map((x, i) => `<button class="it" style="--c:${COL[i]};background:var(--pasto)" data-a="putc" data-t="${i}" aria-label="${x.n}">${ico(['bd', 'sn', 'hh', 'pc', 'bs', 'gt', 'ch', 'ld'][i])}</button>`).join('')}</div>` : `<p>${esc(on ? T('chopHint') : T('micAsk'))}</p>`;
     }
     return h + `<button class="big" data-a="hp" style="padding:6px 4px;min-height:42px;font-size:13.5px;font-weight:500;color:var(--hoja)"${r || wt ? ' disabled' : ''}>${ico(PREF.hp ? 'head' : 'spk')}<span>${esc(T(PREF.hp ? 'hpOn' : 'hpOff'))}</span></button>`;
@@ -2106,7 +2127,7 @@ const SHEETS = {
   exp: () => head('Download', 'menu') + (EX.busy ? `<div class="bar"><i id="xb" style="width:${EX.k * 100}%"></i></div><p>${mmss(songBars() * barSec())}</p>` : `<h3>What</h3><div class="chips">${[['all', 'Everything'], ['beat', 'Just the beat'], ['takes', 'Just the takes']].map(([k, n]) => chip(EX.what === k, 'xw', `data-n="${k}"`, n)).join('')}</div><div class="rw2" style="margin-top:16px"><button class="cta" data-a="xgo" data-n="mp3">MP3</button><button class="cta" data-a="xgo" data-n="wav" style="background:var(--pasto);color:var(--sal)">WAV</button></div>${EX.url ? `<audio controls src="${EX.url}" style="width:100%;margin-top:16px"></audio><div class="rw2" style="margin-top:10px"><button class="ch on" data-a="xdl">Download ${esc(EX.name)}</button>${EX.share ? '<button class="ch" data-a="xsh">Share</button>' : ''}</div>` : ''}`),
 };
 // las tomas se graban viendo el tema
-function showSong() { if (WIDE.matches || ED.view === 'song') return; ED.view = 'song'; app.dataset.v = 'song'; ED.auto = false; if (P.mode === 'onda') setMode('song'); syncPlay(); }
+function showSong() { if (WIDE.matches || ED.view === 'song') return; ED.view = 'song'; app.dataset.v = 'song'; const auto = ED.auto; ED.auto = false; if (P.mode === 'onda' || (P.mode === 'part' && auto)) setMode('song'); syncPlay(); }
 const EX = { busy: false, k: 0, what: 'all', url: null, name: '', blob: null, share: false };
 function openSheet(n, arg) { const was = ED.sheet; if (n === 'mic' && MIC.tool === 'take') showSong(); ED.sheet = n; ED.arg = arg == null ? null : arg; if (was === 'mic' && n !== 'mic') MIC.off(); sheet.hidden = false; sheet.scrollTop = 0; app.classList.toggle('m-take', n === 'mic' || n === 'take'); drawSheet(); if (n === 'mic' && MIC.st !== 'on') MIC.arm(); after(was, n); }
 function closeSheet() { const was = ED.sheet; ED.sheet = null; ED.arg = null; if (was === 'mic') MIC.off(); if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur(); sheet.hidden = true; app.classList.remove('m-take'); after(was, null); }
@@ -2123,11 +2144,11 @@ function setBpm(v) { S.bpm = Math.round(clamp(v, 40, 220)); drawHead(); fxSync()
 let tapL = [];
 const A = {
   menu: () => (ED.sheet === 'menu' ? closeSheet() : openSheet('menu')), onda: () => (ED.sheet === 'onda' ? closeSheet() : openSheet('onda')), open: (e) => openSheet(e.dataset.s), close: closeSheet, undo, redo,
-  play: () => (MIC.rec && MIC.rec.kind === 'chop' ? MIC.stopChop() : P.on || P.load ? stop() : play({ mode: P.mode })), rew: () => { S.sel = 0; follow(); if (P.on && P.mode === 'song') P.jump = 0; else scr.scrollTo({ left: 0 }); drawSong(); drawSheet(); },
+  play: () => (MIC.rec && MIC.rec.kind === 'chop' ? MIC.stopChop() : P.on || P.load ? stop() : play({ mode: P.mode })), rew: () => { if (P.on && P.mode === 'part') { S.sel = 0; follow(); drawSong(); } else moveCur(0); scr.scrollTo({ left: 0 }); },
   rep: () => setMode(P.mode === 'song' ? (ED.layer === 'onda' && ED.view === 'loop' && !WIDE.matches ? 'onda' : 'part') : 'song'),
   vsong: () => { ED.view = 'song'; app.dataset.v = 'song'; if (P.mode === 'onda' || (P.mode === 'part' && ED.auto)) setMode('song'); ED.auto = false; drawSong(); syncPlay(); }, vloop: () => { if (ED.view === 'loop') return; ED.view = 'loop'; app.dataset.v = 'loop'; if (ED.sheet && ED.sheet !== 'onda') closeSheet(); if (P.mode === 'song') { ED.auto = true; setMode(ED.layer === 'onda' ? 'onda' : 'part'); } drawLoop(); syncPlay(); },
   mic: () => (ED.sheet === 'mic' ? (MIC.starting ? stop() : MIC.rec ? MIC.stopAny() : closeSheet()) : openSheet('mic')),
-  sel: (e) => selBlock(+e.dataset.i), from: () => play({ mode: P.mode === 'part' ? 'part' : 'song', bar: C.start[S.sel] }), fit: () => { ED.fit = !ED.fit; drawSong(); if (!ED.fit) scr.scrollLeft = Math.max(0, C.start[S.sel] * ED.pxb - 60); else scr.scrollLeft = 0; }, length: () => openSheet('length'), add: () => openSheet('add'), part: () => openSheet('part'),
+  sel: (e, ev) => { if (ev && ev.detail) return; selBlock(+e.dataset.i); }, from: () => { setCur(C.start[S.sel] * BAR); play({ mode: P.mode === 'part' ? 'part' : 'song' }); }, fit: () => { ED.fit = !ED.fit; drawSong(); if (!ED.fit) scr.scrollLeft = Math.max(0, C.start[S.sel] * ED.pxb - 60); else scr.scrollLeft = 0; }, length: () => openSheet('length'), add: () => openSheet('add'), part: () => openSheet('part'),
   cell: (e) => { const t = +e.dataset.t, i = +e.dataset.i, p = partOf(S.song[i]); if (ED.skip) { ED.skip = false; return; } mark(); if (!(P.on && P.mode === 'part')) S.sel = i; if (!p.on[t] && !has(p.own[t] || S.loop[t])) { ED.t = t; ED.layer = p.id; A.vloop(); drawLoop(); return; } p.on[t] = !p.on[t]; changed(); },
   lab: (e) => { ED.t = +e.dataset.t; if (WIDE.matches) { drawLoop(); if (!P.on) preview(ED.t); } else { ED.layer = 'onda'; A.vloop(); drawLoop(); } },
   bars: (e) => { const b = SELB(), d = +e.dataset.d; mark(); b.bars = d > 0 ? LENS.find((x) => x > b.bars) || 32 : [...LENS].reverse().find((x) => x < b.bars) || 1; changed(); },
@@ -2151,11 +2172,11 @@ const A = {
   pon: () => { mark(); const p = layerPart(); p.on[ED.t] = !p.on[ED.t]; changed(); }, same: () => { mark(); delete layerPart().own[ED.t]; changed(); }, idea: () => { mark(); const p = layerPart(), r = idea(ED.t); if (p) { p.own[ED.t] = r; p.on[ED.t] = true; } else { S.loop[ED.t] = r; joinParts(ED.t); } changed(); if (!P.on) play({ mode: p ? 'part' : 'onda' }); }, wipe: () => { mark(); const p = layerPart(); if (p) p.own[ED.t] = zero(); else S.loop[ED.t] = zero(); changed(); },
   tool: (e) => { MIC.tool = e.dataset.k; MIC.cut = null; if (MIC.st === 'off') MIC.arm(); if (MIC.tool === 'take') showSong(); drawSheet(); drawSong(); }, take: () => MIC.take(), chop: () => MIC.chop(), rearm: () => MIC.arm(), dest: (e) => { const n = e.dataset.n; MIC.dest = /^\d$/.test(n) ? +n : n; drawSheet(); }, hp: () => { PREF.hp = !PREF.hp; savePref(); (MIC.fin || Promise.resolve()).then(() => { MIC.shut(); if (ED.sheet === 'mic') MIC.arm(); else drawSheet(); }); }, hearc: (e) => hear(MIC.cut.au, MIC.cut.sl, +e.dataset.i),
   putc: (e) => { const c = MIC.cut, t = +e.dataset.t; MIC.cut = null; closeSheet(); putSample(t, c.au, c.sl); A.vloop(); drawLoop(); if (!P.on) play({ mode: 'onda' }); },
-  tplay: (e) => { const id = e.dataset.id || ED.arg, l = takeSpots().filter((x) => x.tk.id === id), sp = l.find((x) => S.song[x.bi].id === ED.at) || l[0]; if (sp) play({ mode: 'song', bar: Math.max(0, Math.floor(sp.s0 / BAR)) }); },
+  tplay: (e) => { const id = e.dataset.id || ED.arg, l = takeSpots().filter((x) => x.tk.id === id), sp = l.find((x) => S.song[x.bi].id === ED.at) || l[0]; if (sp) play({ mode: 'song', pos: Math.max(0, sp.s0) }); },
   tin: (e) => { const t = tkNow(), id = e.dataset.b, l = placesOf(t), has_ = l.includes(id); if (has_ && l.length < 2) return toast(T('last1'), 2600); mark(); setPlaces(t, has_ ? l.filter((x) => x !== id) : [...l, id]); ED.at = has_ ? null : id; t.lane = freeLane(t); retake(); drawSheet(); },
   tall: () => { const t = tkNow(), l = placesOf(t), p = S.song.find((b) => b.id === t.b).p, same = S.song.filter((b) => b.p === p).map((b) => b.id), full = same.every((x) => l.includes(x)); mark(); setPlaces(t, full ? [t.b, ...l.filter((x) => !same.includes(x))] : [...l, ...same.filter((x) => !l.includes(x))]); t.lane = freeLane(t); retake(); drawSheet(); },
   tcopy: () => { const t = tkNow(), last = Math.max(...takeSpots(t).map((s) => s.bi)), b = S.song[Math.min(last + 1, S.song.length - 1)], q = clone(t); mark(); q.id = uid(); setPlaces(q, [b.id]); S.takes.push(q); q.lane = freeLane(q); ED.arg = q.id; ED.at = b.id; retake(); drawLanes(); drawSheet(); popTake(q.id); toast(T('copied', blockNames().find((x) => x[0] === b.id)[1]), 2600); },
-  tredo: () => { const t = S.takes.find((q) => q.id === MIC.last); if (!t || MIC.rec) return; mark(); S.sel = Math.max(0, S.song.findIndex((b) => b.id === t.b)); S.takes = S.takes.filter((q) => q !== t); if (P.on) stop(); changed(); MIC.take(); }, tedit: () => openSheet('take', MIC.last), tmu: () => { mark(); tkNow().mu = !tkNow().mu; retake(); drawSheet(); }, tdel: () => { mark(); S.takes = S.takes.filter((t) => t.id !== ED.arg); closeSheet(); retake(); toast('Take deleted'); },
+  tdrop: () => { const t = S.takes.find((q) => q.id === MIC.last); if (!t || MIC.rec) return; const s = takeSpots(t)[0]; mark(); if (P.on) stop(); if (s) setCur(s.s0); S.takes = S.takes.filter((q) => q !== t); changed(); markSel(); drawSheet(); toast('Take deleted'); }, tedit: () => openSheet('take', MIC.last), tmu: () => { mark(); tkNow().mu = !tkNow().mu; retake(); drawSheet(); }, tdel: () => { mark(); S.takes = S.takes.filter((t) => t.id !== ED.arg); closeSheet(); retake(); toast('Take deleted'); },
   tnd: (e) => { mark(); const t = tkNow(); t.nd = clamp(t.nd + +e.dataset.d, -600, 600); PREF.nd = t.nd; savePref(); retake(); drawSheet(); }, tbt: (e) => { mark(); moveTake(tkNow(), +e.dataset.d); retake(); drawSheet(); }, tst: (e) => { mark(); const t = tkNow(); t.st = clamp(t.st + +e.dataset.d, -12, 12); warmTakes(true).then(retake); drawSheet(); },
   tchop: () => { const t = tkNow(), a = AUD.get(t.au); if (!a) return; const i0 = Math.floor(t.a * SR), sl = slices(a.pcm.subarray(i0, Math.floor(t.z * SR))).map(([p, q]) => [p + t.a, q + t.a]); MIC.tool = 'chop'; MIC.cut = { au: t.au, sl }; ED.sheet = 'mic'; ED.arg = null; drawSheet(); },
   newsong: (e) => { closeSheet(); openSong(newSong(ONDAS.find((o) => o.n === e.dataset.n), 2.5), true); }, opens: (e) => { const s = normalize(getLib().find((x) => x.id === e.dataset.id)); closeSheet(); if (s && s.id !== S.id) openSong(s); }, dels: (e) => { const s = getLib().find((x) => x.id === e.dataset.id); if (s && confirm(T('delSong', s.name))) { store.set(LS_LIB, getLib().filter((x) => x.id !== s.id)); drawSheet(); } },
@@ -2173,14 +2194,14 @@ function moveTake(t, d, at) {
   const l = placesOf(t); if (l.length > 1) { if (!at) { t.o += d; return t; } const q = clone(t); q.id = uid(); setPlaces(q, [at]); setPlaces(t, l.filter((x) => x !== at)); S.takes.push(q); t = q; } else if (l.length) setPlaces(t, l);
   const b = S.song.findIndex((x) => x.id === t.b); if (b < 0) return; const s = clamp(C.start[b] * BAR + t.o + d, -t.a * t.bpm / 15, C.total * BAR - 1), k = t.a * t.bpm / 15, bi = blockAt(clamp(Math.floor((s + k + 2) / BAR), 0, C.total - 1)); t.b = S.song[bi].id; t.o = s - C.start[bi] * BAR; t.lane = freeLane(t); return t;
 }
-function setMode(m) { const was = P.mode; P.mode = m; if (P.on && m !== was) { if (m === 'song' && was === 'part') { P.a = 0; P.z = C.total; retake(); } else if (m === 'part' && was === 'song') { const i = ED.view === 'loop' && !WIDE.matches ? S.sel : blockAt(Math.min(P.bar, C.total - 1)); S.sel = i; drawSong(); drawSheet(); range(); if (P.bar < P.a || P.bar >= P.z) P.jump = P.a; } else play({ mode: m, bar: m === 'song' ? C.start[S.sel] : null }); } syncPlay(); }
+function setMode(m) { const was = P.mode; P.mode = m; if (P.on && m !== was) { if (m === 'song' && was === 'part') { P.a = 0; P.z = C.total; retake(); } else if (m === 'part' && was === 'song') { const i = ED.view === 'loop' && !WIDE.matches ? S.sel : blockAt(Math.min(P.bar, C.total - 1)); S.sel = i; drawSong(); drawSheet(); range(); if (P.bar < P.a || P.bar >= P.z) P.jump = P.a; } else play({ mode: m }); } syncPlay(); }
 const follow = () => { if (P.on && P.mode === 'part') { range(); P.jump = P.bar >= P.a && P.bar < P.z ? -1 : P.a; } }; // si se está repitiendo una parte, pasa a la elegida al terminar el compás
-function selBlock(i) { S.sel = i; follow(); if (ED.layer !== 'onda') { ED.layer = partOf(SELB()).id; drawLoop(); } drawSong(); if (ED.sheet === 'part' || (ED.sheet === 'mic' && !MIC.rec)) drawSheet(); save(); }
+function selBlock(i) { S.sel = i; follow(); setCur(C.start[i] * BAR); if (P.on && P.mode === 'song' && !(MIC.rec && MIC.rec.kind === 'take')) play({ mode: 'song' }); if (ED.layer !== 'onda') { ED.layer = partOf(SELB()).id; drawLoop(); } drawSong(); if (ED.sheet === 'part' || (ED.sheet === 'mic' && !MIC.rec)) drawSheet(); save(); }
 const seeSel = () => { if (!ED.fit) scr.scrollTo({ left: Math.max(0, C.start[S.sel] * ED.pxb - 60), behavior: 'smooth' }); };
 
 function syncPlay() {
   const b = $('#play'); b.classList.toggle('on', P.on || P.load || !!(MIC.rec && MIC.rec.kind === 'chop')); b.classList.toggle('load', P.load); b.classList.toggle('rec', !!(MIC.rec && MIC.rec.kind === 'take')); b.setAttribute('aria-label', P.on || P.load ? 'Stop' : 'Play'); $('#dR').classList.toggle('on', P.mode !== 'song'); $('#dR').setAttribute('aria-pressed', P.mode !== 'song'); $('#dS').classList.toggle('on', ED.view === 'song'); $('#dL').classList.toggle('on', ED.view === 'loop');
-  const m = $('#dM'); m.classList.toggle('live', MIC.st === 'on' && !MIC.rec); m.classList.toggle('rec', !!MIC.rec); $('#ph').classList.toggle('on', P.on && P.mode !== 'onda'); if (ED.sheet === 'mic' && !MIC.rec && ED.pOn !== P.on) { ED.pOn = P.on; drawSheet(); } if (!P.on) { clearNow(); $('#tNow').textContent = mmss((C.start[S.sel] || 0) * barSec()); }
+  const m = $('#dM'); m.classList.toggle('live', MIC.st === 'on' && !MIC.rec); m.classList.toggle('rec', !!MIC.rec); $('#ph').classList.toggle('rec', !!(MIC.rec && MIC.rec.kind === 'take')); if (!P.on) drawCur(); if (ED.sheet === 'mic' && !MIC.rec && ED.pOn !== P.on) { ED.pOn = P.on; drawSheet(); } if (!P.on) { clearNow(); }
 }
 
 /* ================= cuadro a cuadro ================= */
@@ -2192,7 +2213,7 @@ function frame() {
     while (P.q.length && P.q[0].t <= now) P.vis = P.q.shift(); const v = P.vis;
     if (v && P.on) {
       const pos = v.pos + clamp((now - v.t) / v.d, 0, 1), bar = Math.floor(v.pos / BAR), B = barsNow()[bar];
-      if (P.mode !== 'onda') { const x = pos / BAR * ED.pxb; $('#ph').style.transform = `translateX(${x}px)`; $('#tNow').textContent = mmss(pos * spb()); if (!ED.fit && performance.now() - ED.scrT > 2500) { const w = scr.clientWidth, sx = scr.scrollLeft; if (x > sx + w * .85 || x < sx) scr.scrollLeft = Math.max(0, x - w * .15); } }
+      if (P.mode !== 'onda' && !ED.scrub) { const x = pos / BAR * ED.pxb; $('#ph').style.transform = `translateX(${x}px)`; $('#tNow').textContent = mmss(pos * spb()); if (!ED.fit && performance.now() - ED.scrT > 2500) { const w = scr.clientWidth, sx = scr.scrollLeft; if (x > sx + w * .85 || x < sx) scr.scrollLeft = Math.max(0, x - w * .15); } }
       const s = v.pos % LOOP, onda = P.mode === 'onda' || !layerPart() || (B && S.song[B.bi] && S.song[B.bi].p === ED.layer);
       if (B && s !== GR.now) { const ls = (B.k % 2) * BAR + (v.pos % BAR); clearNow(); if (onda) { GR.now = ls; for (let t = 0; t < NT; t++) GR.p[t][ls].classList.add('now'); const cd = $$('#chd .cd')[B.k % 4]; if (cd) cd.classList.add('now'); } }
     }
@@ -2212,13 +2233,21 @@ function meter() {
   else { const m = Math.floor((w - 24) / 8), on = Math.min(1, Math.pow(MIC.lv, .55) * 1.1) * m; for (let i = 0; i < m; i++) { g.fillStyle = i < on && MIC.lv > .004 ? (i > m * .88 ? '#f2453d' : '#ff8a5c') : '#28493b'; g.fillRect(12 + i * 8, h - 24, 5, 12); } } // sin grabar solo se ve el nivel: nada que parezca una grabación
   const lt = $('#lt'); if (lt && r) lt.textContent = mmss(r.n / AU.ctx.sampleRate); if (r && r.kind === 'take' && r.seg) recBar(r);
 }
-function recBar(r) { let e = $('#rl'); if (!e) { e = document.createElement('i'); e.id = 'rl'; const ln = parseFloat(getComputedStyle(app).getPropertyValue('--ln')) || 34, a = r.seg.pos, l = [0, 1, 2, 3].find((k) => !P.spots.some((s) => s.tk.lane === k && s.s1 > a)) || 0; e.style.top = Math.min(l, laneN() - 1) * ln + 2 + 'px'; e.style.left = a / BAR * ED.pxb + 'px'; $('#lanes').appendChild(e); } e.style.width = Math.max(4, (posAt(AU.ctx.currentTime) - r.seg.pos) / BAR * ED.pxb) + 'px'; }
+function recBar(r) { let e = $('#rl'); if (!e) { e = document.createElement('i'); e.id = 'rl'; const ln = laneH(), a = r.seg.pos, l = Array.from({ length: 12 }, (_, i) => i).find((k) => !P.spots.some((s) => s.tk.lane === k && s.s1 > a)) || 0; e.style.top = Math.min(l, laneN() - 1) * ln + 2 + 'px'; e.style.left = a / BAR * ED.pxb + 'px'; $('#lanes').appendChild(e); } e.style.width = Math.max(4, (posAt(AU.ctx.currentTime) - r.seg.pos) / BAR * ED.pxb) + 'px'; }
 
 /* ================= entradas ================= */
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b, e); else if (ED.sheet && !WIDE.matches && !['mic', 'take'].includes(ED.sheet) && !e.target.closest('#sheet') && b == null && e.target.closest('#main')) closeSheet(); });
 $('#grid').addEventListener('pointerdown', padDown); $('#grid').addEventListener('pointermove', padMove); for (const v of ['pointerup', 'pointercancel']) $('#grid').addEventListener(v, padUp);
 $('#grid').addEventListener('keydown', (e) => { const el = e.target.closest('.pd'); if (el && (e.key === 'Enter')) { e.preventDefault(); const t = +el.dataset.t, s = +el.dataset.s, n = ED.note[t]; mark(); ED.t = t; setCell(t, s, rowNow(t)[s] === n ? 0 : n); changed(); GR.p[t][s].focus(); } });
 scr.addEventListener('pointerdown', () => { ED.scrT = performance.now(); }); scr.addEventListener('wheel', () => { ED.scrT = performance.now(); }, { passive: true });
+// la línea: se arrastra de su manija, o se toca (o arrastra, con el tema entero a la vista) en los nombres de las partes o entre las tomas
+{ let d = null; const at = (x) => { const px = ED.pxb, sn = px >= 14 ? 4 : px >= 6 ? 8 : BAR; return clamp(Math.round((x - box.getBoundingClientRect().left) / px * BAR / sn) * sn, 0, C.total * BAR - 1); }, busy = () => MIC.starting || (MIC.rec && MIC.rec.kind === 'take');
+  const go = (e) => { d.pos = at(e.clientX); if (P.on) putLine(d.pos); else { setCur(d.pos); markSel(); } };
+  box.addEventListener('pointerdown', (e) => { if ((e.pointerType === 'mouse' && e.button) || busy()) return; const g = e.target.id === 'phg', in_ = g || (!e.target.closest('.tk') && e.target.closest('#heads,#lanes')); if (!in_) return; d = { id: e.pointerId, x: e.clientX, live: g || ED.fit || e.pointerType === 'mouse', pos: null }; if (d.live) { ED.scrub = true; try { box.setPointerCapture(e.pointerId); } catch {} if (!g) go(e); } });
+  box.addEventListener('pointermove', (e) => { if (!d || e.pointerId !== d.id) return; if (d.live) { if (d.pos != null || Math.abs(e.clientX - d.x) > 3) go(e); } else if (Math.abs(e.clientX - d.x) > 9) d = null; });
+  const end = (e) => { if (!d || e.pointerId !== d.id) return; const q = d; if (!q.live && e.type === 'pointerup') go(e); d = null; ED.scrub = false; if (q.pos == null) return; if (P.on && P.mode === 'part') { const i = blockAt(Math.floor(q.pos / BAR)); if (i !== S.sel) selBlock(i); return; } moveCur(q.pos); if (ED.layer !== 'onda') { ED.layer = partOf(SELB()).id; drawLoop(); } if (ED.sheet === 'part') drawSheet(); };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  $('#phg').addEventListener('keydown', (e) => { const k = { ArrowLeft: -4, ArrowRight: 4, PageUp: -BAR, PageDown: BAR, Home: -1e9, End: 1e9 }[e.key]; if (!k || busy()) return; e.preventDefault(); e.stopPropagation(); moveCur(clamp(curPos() + k, 0, C.total * BAR - 1)); }); }
 // mantener apretado un bloque del mapa abre su loop
 { let h = 0, x = 0, y = 0; $('#rows').addEventListener('pointerdown', (e) => { const c = e.target.closest('.cl'); clearTimeout(h); ED.skip = false; if (!c) return; x = e.clientX; y = e.clientY; h = setTimeout(() => { ED.skip = true; S.sel = +c.dataset.i; follow(); ED.t = +c.dataset.t; ED.layer = partOf(SELB()).id; if (WIDE.matches) { drawSong(); drawLoop(); } else A.vloop(); }, 420); }); const end = () => clearTimeout(h); addEventListener('pointerup', end); addEventListener('pointercancel', end); addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 9) end(); }); $('#rows').addEventListener('contextmenu', (e) => e.preventDefault()); }
 // las tomas: un toque abre sus controles, mantener y arrastrar las corre (con el mouse, arrastrar directo)
